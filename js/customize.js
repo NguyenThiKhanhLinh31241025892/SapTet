@@ -77,8 +77,8 @@
     const catClass = CATEGORY_CLASS[product.category] || "";
 
     return `
-        <article class="product-card ${catClass}" style="--i:${index + 1}" data-id="${id}">
-          <a href="#" class="card-media" data-action="detail" data-id="${id}" aria-label="Xem chi tiết ${name}">
+        <article class="product-card st-glass-card st-glass-card--cream st-hover-card ${catClass}" data-reveal="up" data-reveal-delay="${index % 4 + 1}" style="--i:${index + 1}" data-id="${id}">
+          <a href="#" class="card-media st-image-surface" data-action="detail" data-id="${id}" aria-label="Xem chi tiết ${name}">
             <img src="${escapeHTML(product.image)}" alt="${name}" loading="lazy">
             <span class="card-tag">${escapeHTML(product.category)}</span>
           </a>
@@ -87,9 +87,9 @@
             <p class="card-price">${formatVND(product.price)}</p>
           </div>
           <div class="card-actions">
-            <button type="button" class="btn btn-outline" data-action="detail" data-id="${id}" aria-label="Xem chi tiết ${name}">Xem chi tiết</button>
+            <button type="button" class="st-btn st-btn--outline st-btn--md" data-action="detail" data-id="${id}" aria-label="Xem chi tiết ${name}">Xem chi tiết</button>
             <div class="pick-cell">
-              <button type="button" class="btn btn-pick" data-action="add" data-id="${id}" aria-label="Chọn ${name}">+ Chọn sản phẩm</button>
+              <button type="button" class="st-btn st-btn--primary st-btn--md btn-pick" data-action="add" data-id="${id}" aria-label="Chọn ${name}">+ Chọn sản phẩm</button>
               <div class="qty-control" role="group" aria-label="Số lượng ${name}" hidden>
                 <button type="button" data-action="dec" data-id="${id}" aria-label="Giảm số lượng ${name}">−</button>
                 <span class="qty-value" aria-live="polite">1</span>
@@ -117,6 +117,9 @@
 
     grid.innerHTML = items.map(renderCard).join("");
     grid.querySelectorAll(".product-card").forEach((card) => cards.set(card.dataset.id, card));
+    if (window.SapTetUI && typeof window.SapTetUI.reveal === "function") {
+      window.SapTetUI.reveal(grid);
+    }
   }
 
   /* ===== Tìm kiếm, lọc danh mục và sắp xếp món quà lẻ (không đổi lựa chọn đã chọn) ===== */
@@ -165,6 +168,9 @@
       emptyState.style.display = matched === 0 ? "block" : "none";
     }
     if (customResults) customResults.textContent = `Hiển thị ${matched}/${items.length} sản phẩm`;
+    if (window.SapTetUI && typeof window.SapTetUI.reveal === "function") {
+      window.SapTetUI.reveal(grid);
+    }
   }
 
   /* ===== Mẫu hộp ===== */

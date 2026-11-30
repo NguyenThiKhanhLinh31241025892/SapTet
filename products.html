@@ -7,9 +7,10 @@
   <meta name="description" content="Khám phá các combo hộp quà Tết phối sẵn tại Sắp Tết.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/products.css">
+  <link rel="stylesheet" href="css/hover-motion.css">
 </head>
 <body class="page-products">
 <header class="site-header">
@@ -67,21 +68,30 @@
             </nav>
         </div>
     </header>
+
+<!-- BREADCRUMB: matches the About page navigation pattern -->
+<nav class="breadcrumb products-breadcrumb" aria-label="Đường dẫn trang">
+  <ol class="products-breadcrumb__inner">
+    <li><a href="index.html">Trang chủ</a></li>
+    <li aria-current="page">Hộp quà Tết</li>
+  </ol>
+</nav>
+
 <main>
-  <section class="catalog-hero">
+  <section class="catalog-hero" data-reveal="fade" data-parallax="0.055">
     <div class="catalog-container">
       <p class="catalog-eyebrow">Sắp Tết · Bộ sưu tập quà Tết</p>
       <h1>Hộp quà Tết phối sẵn</h1>
       <p>Khám phá những combo được Sắp Tết tuyển chọn và kết hợp chỉn chu, sẵn sàng trao gửi yêu thương trong dịp đầu xuân.</p>
-      <a class="catalog-cta" href="customize.html">Tự thiết kế hộp quà →</a>
+      <a class="catalog-cta st-btn st-btn--primary st-btn--lg" href="customize.html">Tự thiết kế hộp quà →</a>
     </div>
   </section>
 
-  <section class="catalog-products">
+  <section class="catalog-products" data-reveal="up">
     <div class="catalog-container">
       <h2>Khám phá các combo hộp quà</h2>
       <p class="catalog-subtitle">Tìm hộp quà theo tên, danh mục hoặc mức giá phù hợp.</p>
-      <div class="catalog-controls" role="search" aria-label="Tìm kiếm, lọc và sắp xếp hộp quà">
+      <div class="catalog-controls st-glass-panel st-glass-panel--cream" data-reveal="up" role="search" aria-label="Tìm kiếm, lọc và sắp xếp hộp quà">
         <label class="catalog-control"><span>Tìm theo tên</span>
           <input id="combo-search" type="search" placeholder="Ví dụ: Phúc Lộc" autocomplete="off">
         </label>
@@ -104,10 +114,10 @@
     </div>
   </section>
 
-  <section class="catalog-container catalog-bottom">
+  <section class="catalog-container catalog-bottom st-glass-panel st-glass-panel--cream" data-reveal="scale">
     <h2>Muốn tự tay phối một hộp quà?</h2>
     <p>Lựa chọn bao bì và những món quà phù hợp với sở thích của bạn.</p>
-    <a class="catalog-cta catalog-cta--outline" href="customize.html">Bắt đầu tự thiết kế →</a>
+    <a class="catalog-cta catalog-cta--outline st-btn st-btn--primary st-btn--lg" href="customize.html">Bắt đầu tự thiết kế →</a>
   </section>
 </main>
 <footer class="site-footer" id="lien-he">
@@ -182,6 +192,7 @@
   </div>
 </footer>
 <script src="data/products.js"></script>
+<script src="js/shared-ui.js"></script>
 <script src="js/cart.js"></script>
 <script src="js/products-page.js"></script>
 </body>

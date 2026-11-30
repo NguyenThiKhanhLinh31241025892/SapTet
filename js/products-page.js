@@ -29,27 +29,30 @@
   function renderProducts(list) {
     if (!comboList) return;
     if (!Array.isArray(list) || list.length === 0) {
-      comboList.innerHTML = '<p class="catalog-empty">Không tìm thấy hộp quà phù hợp với điều kiện đã chọn.</p>';
+      comboList.innerHTML = '<p class="catalog-empty st-state st-state--empty">Không tìm thấy hộp quà phù hợp với điều kiện đã chọn.</p>';
       return;
     }
-    comboList.innerHTML = list.map((product) => {
+    comboList.innerHTML = list.map((product, index) => {
       const id = escapeHTML(product.id);
       const name = escapeHTML(product.name);
       const detailURL = `product-detail.html?id=${encodeURIComponent(product.id)}`;
       return `
-        <article class="catalog-card">
-          <a class="catalog-card__image" href="${detailURL}" aria-label="Xem chi tiết ${name}">
+        <article class="catalog-card st-glass-card st-glass-card--wine st-hover-card" data-reveal="up" data-reveal-delay="${index % 4 + 1}">
+          <a class="catalog-card__image st-image-surface" href="${detailURL}" aria-label="Xem chi tiết ${name}">
             <img src="${escapeHTML(product.image)}" alt="${name}" loading="lazy">
           </a>
           <div class="catalog-card__body">
             <p class="catalog-card__tag">${escapeHTML(product.category)}</p>
             <h3>${name}</h3>
             <p class="catalog-card__price">${formatVND(product.price)}</p>
-            <a class="catalog-card__link" href="${detailURL}">Xem chi tiết →</a>
-            <button type="button" class="catalog-card__add" data-add-cart="${id}">Thêm vào giỏ hàng</button>
+            <a class="st-btn st-btn--outline st-btn--sm catalog-card__link" href="${detailURL}">Xem chi tiết →</a>
+            <button type="button" class="st-btn st-btn--primary st-btn--md st-btn--full catalog-card__add" data-add-cart="${id}">Thêm vào giỏ hàng</button>
           </div>
         </article>`;
     }).join("");
+    if (window.SapTetUI && typeof window.SapTetUI.reveal === "function") {
+      window.SapTetUI.reveal(comboList);
+    }
   }
 
   function applyFilters() {
@@ -94,9 +97,19 @@
     }
     const ok = window.addToCart(id);
     const chosen = combos.find((product) => product.id === id);
-    notice.textContent = ok && chosen
-      ? `Đã thêm ${chosen.name} vào giỏ. Nhấn biểu tượng giỏ hàng để xem.`
-      : "Không thể thêm sản phẩm vào giỏ hàng.";
+    if (ok && chosen) {
+      if (window.SapTetUI && typeof window.SapTetUI.toast === "function") {
+        window.SapTetUI.toast({ message: `Đã thêm ${chosen.name} vào giỏ hàng.`, type: "success" });
+        notice.textContent = "";
+      } else {
+        notice.textContent = `Đã thêm ${chosen.name} vào giỏ. Nhấn biểu tượng giỏ hàng để xem.`;
+      }
+    } else if (window.SapTetUI && typeof window.SapTetUI.toast === "function") {
+      notice.textContent = "";
+      window.SapTetUI.toast({ message: "Không thể thêm sản phẩm vào giỏ hàng.", type: "error" });
+    } else {
+      notice.textContent = "Không thể thêm sản phẩm vào giỏ hàng.";
+    }
   });
   applyFilters();
 })();

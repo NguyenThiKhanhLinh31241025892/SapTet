@@ -7,9 +7,10 @@
   <meta name="description" content="Xem lại các hộp quà Tết bạn đã chọn tại Sắp Tết.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/cart.css">
+  <link rel="stylesheet" href="css/hover-motion.css">
 </head>
 <body class="page-cart">
 <header class="site-header">
@@ -69,20 +70,20 @@
         </div>
     </header>
 <main>
-  <section class="cart-hero">
-    <div class="cart-hero__inner">
+  <section class="cart-hero" data-reveal="fade" data-parallax="0.05">
+    <div class="cart-hero__inner" data-reveal="up">
       <p class="cart-eyebrow">Sắp Tết · Giỏ hàng</p>
       <h1 id="cart-heading" tabindex="-1">Giỏ hàng của bạn</h1>
       <p>Xem lại các món quà bạn đã chọn.</p>
     </div>
   </section>
 
-  <section class="cart-container" aria-label="Nội dung giỏ hàng">
+  <section class="cart-container" data-reveal="up" aria-label="Nội dung giỏ hàng">
     <!-- Có sản phẩm: js/cart-page.js vẽ danh sách và tóm tắt vào đây -->
     <div class="cart-layout" id="cart-layout" hidden>
       <ul class="cart-list" id="cart-list" aria-label="Sản phẩm trong giỏ hàng"></ul>
 
-      <aside class="cart-summary" aria-labelledby="summary-heading">
+      <aside class="cart-summary st-glass-panel st-glass-panel--wine" aria-labelledby="summary-heading">
         <h2 id="summary-heading">Tóm tắt giỏ hàng</h2>
         <dl aria-live="polite" aria-atomic="true">
           <div class="cart-summary__row">
@@ -94,15 +95,15 @@
             <dd id="summary-total">0đ</dd>
           </div>
         </dl>
-        <a class="cart-btn cart-btn--ghost" href="products.html">Tiếp tục mua sắm</a>
+        <a class="st-btn st-btn--outline st-btn--md cart-btn cart-btn--ghost" href="products.html">Tiếp tục mua sắm</a>
       </aside>
     </div>
 
     <!-- Giỏ trống -->
-    <div class="cart-empty" id="cart-empty" role="status">
+    <div class="cart-empty st-state st-state--empty st-glass-panel st-glass-panel--cream" id="cart-empty" role="status">
       <h2>Giỏ hàng của bạn đang trống</h2>
       <p>Hãy chọn vài hộp quà Tết để bắt đầu nhé.</p>
-      <a class="cart-btn cart-btn--primary" href="products.html">Khám phá hộp quà →</a>
+      <a class="st-btn st-btn--primary st-btn--md cart-btn cart-btn--primary" href="products.html">Khám phá hộp quà →</a>
     </div>
   </section>
 </main>
@@ -181,6 +182,7 @@
 <!-- Thứ tự bắt buộc: dữ liệu -> logic giỏ hàng -> vẽ trang -->
 <script src="data/products.js"></script>
  <script src="js/cart-storage.js"></script>
+<script src="js/shared-ui.js"></script>
 <script src="js/cart.js"></script>
 <script src="js/cart-page.js"></script>
 </body>
