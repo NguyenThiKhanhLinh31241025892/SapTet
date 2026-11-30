@@ -623,3 +623,62 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ========================================================================== */
+/* VISUAL MIGRATION 3.1 — PRODUCT DETAIL                                     */
+/* Product-first composition with Homepage glass, gold rim and image shine.  */
+/* ========================================================================== */
+
+.page-product-detail { background: #FFFDF8; }
+.detail-main {
+    position: relative;
+    isolation: isolate;
+    background:
+        radial-gradient(ellipse at 5% 8%, rgba(200,161,90,.15), transparent 28%),
+        radial-gradient(ellipse at 100% 82%, rgba(181,5,0,.06), transparent 30%),
+        #FFFDF8;
+}
+.detail-image-frame {
+    border: 1px solid rgba(200,161,90,.74);
+    border-radius: 26px;
+    background:
+        radial-gradient(circle at 52% 42%, rgba(255,255,255,.98), rgba(255,244,222,.84) 70%),
+        linear-gradient(145deg, #FFFDF8, #F7E5CE);
+    box-shadow: 0 22px 56px rgba(95,17,12,.13), inset 0 1px 0 #fff;
+}
+.detail-image-frame img { transition: transform 760ms var(--st-ease-enter), filter 760ms var(--st-ease-standard); }
+.detail-image-frame:hover img { transform: scale(1.055) translateY(-3px); filter: drop-shadow(0 24px 22px rgba(69,30,20,.18)); }
+.detail-image-frame .st-image-shine { border-radius: inherit; }
+.detail-information {
+    padding: clamp(24px, 3.2vw, 42px);
+    border-radius: 24px;
+    box-shadow: 0 20px 48px rgba(95,17,12,.10), inset 0 1px 0 rgba(255,255,255,.92);
+}
+.detail-information h1 { font-weight: 800; letter-spacing: -.03em; }
+.detail-category { background: linear-gradient(135deg, #FFF6E5, #F8E7CC); border-color: rgba(200,161,90,.72); }
+.detail-price { color: #A9140B; text-shadow: 0 4px 16px rgba(181,5,0,.08); }
+.detail-purchase .detail-add-button { min-width: min(100%, 260px); border-radius: 12px; }
+.detail-not-found {
+    border: 1px solid rgba(200,161,90,.65);
+    border-radius: 22px;
+    background: linear-gradient(145deg, rgba(255,253,248,.96), rgba(255,241,222,.88));
+    box-shadow: 0 20px 50px rgba(95,17,12,.10);
+}
+.detail-breadcrumb a { transition: color 220ms ease, text-shadow 220ms ease; }
+.detail-breadcrumb a:hover { color: #B50500; text-shadow: 0 0 12px rgba(200,161,90,.32); }
+
+@media (max-width: 760px) {
+    .detail-image-frame { min-height: 390px; padding: 28px; border-radius: 20px; }
+    .detail-information { border-radius: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .detail-image-frame img { transition: none !important; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .detail-image-frame:hover .st-image-shine {
+    opacity: 1;
+    animation: st-image-shimmer var(--st-shine-duration) var(--st-ease-enter) both;
+  }
+}

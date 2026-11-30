@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/detail.css">
+  <link rel="stylesheet" href="css/hover-motion.css">
 </head>
 <body class="page-product-detail">
 <header class="site-header">
@@ -80,8 +81,9 @@
     </nav>
 
     <section class="detail-view" id="detail-view" aria-labelledby="detail-name" hidden>
-      <div class="detail-gallery">
-        <div class="detail-image-frame">
+      <div class="detail-gallery" data-reveal="left">
+        <div class="detail-image-frame" data-parallax="0.028">
+          <span class="st-image-shine" aria-hidden="true"></span>
           <span class="detail-image-kicker">SẮP TẾT · GIFT COLLECTION</span>
           <span class="detail-image-ornament" aria-hidden="true">✦</span>
           <img id="detail-image" src="" alt="" fetchpriority="high">
@@ -90,7 +92,7 @@
         <p class="detail-gallery-note">Một lựa chọn quà Tết được Sắp Tết tuyển chọn và phối sẵn.</p>
       </div>
 
-      <div class="detail-information">
+      <div class="detail-information st-glass-panel st-glass-panel--cream" data-reveal="right">
         <p class="detail-eyebrow">BỘ SƯU TẬP HỘP QUÀ TẾT</p>
         <p class="detail-code">Mã combo: <strong id="detail-id"></strong></p>
         <h1 id="detail-name"></h1>
@@ -110,7 +112,7 @@
         </div>
 
         <div class="detail-purchase">
-          <button class="detail-add-button" id="detail-add-button" type="button">
+          <button class="st-btn st-btn--primary st-btn--lg detail-add-button" id="detail-add-button" type="button">
             <span>Thêm vào giỏ hàng</span>
             <span class="detail-add-arrow" aria-hidden="true">→</span>
           </button>
@@ -121,12 +123,12 @@
       </div>
     </section>
 
-    <section class="detail-not-found" id="detail-not-found" role="alert" hidden>
+    <section class="detail-not-found" data-reveal="scale" id="detail-not-found" role="alert" hidden>
       <span class="detail-not-found__ornament" aria-hidden="true">✦</span>
       <p class="detail-eyebrow">SẮP TẾT · GIFT COLLECTION</p>
       <h1>Không tìm thấy hộp quà</h1>
       <p id="detail-error-message">Mã combo không hợp lệ hoặc hộp quà hiện không có trong danh sách.</p>
-      <a class="detail-add-button detail-add-button--link" href="products.html">Quay lại danh sách hộp quà <span aria-hidden="true">→</span></a>
+      <a class="st-btn st-btn--primary st-btn--lg detail-add-button detail-add-button--link" href="products.html">Quay lại danh sách hộp quà <span aria-hidden="true">→</span></a>
     </section>
   </div>
 </main>
@@ -205,6 +207,7 @@
 
 <!-- Dữ liệu phải được tải trước file xử lý trang chi tiết. -->
 <script src="data/products.js"></script>
+<script src="js/shared-ui.js"></script>
 <script src="js/cart.js"></script>
 <script src="js/detail.js"></script>
 </body>

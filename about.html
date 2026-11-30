@@ -9,9 +9,10 @@
     <!-- Tải font Be Vietnam Pro từ Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/about.css">
+  <link rel="stylesheet" href="css/hover-motion.css">
 </head>
 
 <body class="page-about">
@@ -84,7 +85,7 @@
     </nav>
 
     <!-- SECTION 1: HERO / EDITORIAL COVER -->
-    <section class="about-section about-section--red about-hero" aria-labelledby="about-hero-title">
+    <section class="about-section about-section--red about-hero" data-reveal="fade" data-parallax="0.045" aria-labelledby="about-hero-title">
         <div class="about-container about-split">
             <div class="about-hero__text">
                 <h1 id="about-hero-title" class="about-title about-title--xl">
@@ -97,16 +98,18 @@
                     Mỗi hộp quà là một cách để mình nhớ về nhau trong những ngày đầu năm.
                 </p>
             </div>
-            <figure class="about-media">
-                <img src="images/about-hero.png"
-                     alt="Hộp quà Tết màu đỏ với họa tiết hoa văn rực rỡ trên nền đỏ"
-                     width="368" height="368">
+            <figure class="about-media st-hover-card">
+                <div class="about-media__visual st-image-surface">
+                    <img src="images/about-hero.png"
+                         alt="Hộp quà Tết màu đỏ với họa tiết hoa văn rực rỡ trên nền đỏ"
+                         width="368" height="368">
+                </div>
             </figure>
         </div>
     </section>
 
     <!-- SECTION 2: BRAND MANIFESTO -->
-    <section class="about-section about-section--cream" aria-labelledby="manifesto-title">
+    <section class="about-section about-section--cream" data-reveal="up" aria-labelledby="manifesto-title">
         <div class="about-container">
             <header class="about-heading about-heading--center">
                 <h2 id="manifesto-title" class="about-title">Một món quà, nhiều điều muốn nói.</h2>
@@ -116,8 +119,8 @@
             </header>
 
             <ul class="about-grid about-grid--3">
-                <li class="about-card">
-                    <figure class="about-card__media">
+                <li class="about-card st-glass-card st-glass-card--cream st-hover-card" data-reveal="up">
+                    <figure class="about-card__media st-image-surface" data-reveal="scale">
                         <img src="images/about-loi-chuc.webp"
                              alt="Bà lì xì cho cháu gái trong buổi sum họp đầu năm của gia đình"
                              width="1674" height="928" loading="lazy">
@@ -127,8 +130,8 @@
                         <p>Những điều khó nói thành lời.</p>
                     </div>
                 </li>
-                <li class="about-card">
-                    <figure class="about-card__media">
+                <li class="about-card st-glass-card st-glass-card--cream st-hover-card" data-reveal="up">
+                    <figure class="about-card__media st-image-surface" data-reveal="scale">
                         <img src="images/about-quan-tam.png"
                              alt="Giỏ quà Tết với bánh kẹo, trà và phong bao lì xì"
                              width="800" height="500" loading="lazy">
@@ -138,8 +141,8 @@
                         <p>Chọn quà theo người nhận.</p>
                     </div>
                 </li>
-                <li class="about-card">
-                    <figure class="about-card__media">
+                <li class="about-card st-glass-card st-glass-card--cream st-hover-card" data-reveal="up">
+                    <figure class="about-card__media st-image-surface" data-reveal="scale">
                         <img src="images/about-nep-tet.png"
                              alt="Ông bà và hai cháu cùng gói bánh chưng trước hiên nhà ngày Tết"
                              width="941" height="615" loading="lazy">
@@ -154,12 +157,14 @@
     </section>
 
     <!-- SECTION 3: OUR STORY -->
-    <section class="about-section about-section--dark" aria-labelledby="story-title">
+    <section class="about-section about-section--dark" data-reveal="up" aria-labelledby="story-title">
         <div class="about-container about-split about-split--reverse">
-            <figure class="about-media about-media--wide">
-                <img src="images/about-cau-chuyen.png"
-                     alt="Khu chợ hoa Tết nhộn nhịp với cúc vàng, cúc đỏ và người đi chợ"
-                     width="1200" height="675" loading="lazy">
+            <figure class="about-media about-media--wide st-hover-card">
+                <div class="about-media__visual st-image-surface">
+                    <img src="images/about-cau-chuyen.png"
+                         alt="Khu chợ hoa Tết nhộn nhịp với cúc vàng, cúc đỏ và người đi chợ"
+                         width="1200" height="675" loading="lazy">
+                </div>
             </figure>
             <div class="about-story__text">
                 <h2 id="story-title" class="about-title">Vì sao là Sắp Tết?</h2>
@@ -177,15 +182,15 @@
     </section>
 
     <!-- SECTION 4: THE DETAILS -->
-    <section class="about-section about-section--cream" aria-labelledby="details-title">
+    <section class="about-section about-section--cream" data-reveal="up" aria-labelledby="details-title">
         <div class="about-container">
             <header class="about-heading about-heading--center">
                 <h2 id="details-title" class="about-title">Chúng mình tin vào những điều nhỏ.</h2>
             </header>
 
             <ul class="about-grid about-grid--3">
-                <li class="about-card">
-                    <figure class="about-card__media">
+                <li class="about-card st-glass-card st-glass-card--cream st-hover-card" data-reveal="up">
+                    <figure class="about-card__media st-image-surface" data-reveal="scale">
                         <img src="images/about-chon-loc.webp"
                              alt="Hộp quà Tết mở nắp với rượu vang, mứt, bánh quy và trà được sắp xếp gọn gàng"
                              width="1200" height="1200" loading="lazy">
@@ -195,8 +200,8 @@
                         <p>Sự chỉn chu trong từng lựa chọn sản phẩm.</p>
                     </div>
                 </li>
-                <li class="about-card">
-                    <figure class="about-card__media">
+                <li class="about-card st-glass-card st-glass-card--cream st-hover-card" data-reveal="up">
+                    <figure class="about-card__media st-image-surface" data-reveal="scale">
                         <img src="images/about-ca-nhan-hoa.webp"
                              alt="Hộp quà đỏ xếp sẵn các sản phẩm bồi bổ sức khỏe cạnh cành hoa mai trắng"
                              width="1920" height="1920" loading="lazy">
@@ -206,8 +211,8 @@
                         <p>Mỗi hộp quà có thể mang một ý nghĩa riêng.</p>
                     </div>
                 </li>
-                <li class="about-card">
-                    <figure class="about-card__media">
+                <li class="about-card st-glass-card st-glass-card--cream st-hover-card" data-reveal="up">
+                    <figure class="about-card__media st-image-surface" data-reveal="scale">
                         <img src="images/about-trao-gui.png"
                              alt="Hai thế hệ trong gia đình cùng trao nhận hộp quà Tết"
                              width="850" height="567" loading="lazy">
@@ -222,7 +227,7 @@
     </section>
 
     <!-- SECTION 5: A GIFT, YOUR WAY -->
-    <section class="about-section about-section--red" aria-labelledby="gift-title">
+    <section class="about-section about-section--red" data-reveal="up" aria-labelledby="gift-title">
         <div class="about-container about-split">
             <div class="about-gift__text">
                 <h2 id="gift-title" class="about-title">Món quà của bạn, câu chuyện của bạn.</h2>
@@ -231,28 +236,30 @@
                     hoặc tự chọn sản phẩm và mẫu hộp theo sở thích.
                 </p>
                 <div class="about-actions">
-                    <a href="products.html" class="btn btn--light">
+                    <a href="products.html" class="st-btn st-btn--light-on-dark st-btn--md">
                         Khám phá sản phẩm <span aria-hidden="true">→</span>
                     </a>
-                    <a href="customize.html" class="btn btn--outline">
+                    <a href="customize.html" class="st-btn st-btn--outline-light st-btn--md">
                         Tự thiết kế hộp quà <span aria-hidden="true">→</span>
                     </a>
                 </div>
             </div>
-            <figure class="about-media">
-                <img src="images/about-hop-qua.png"
-                     alt="Hộp quà Tết mở nắp với chín hũ hạt dinh dưỡng xếp ngay ngắn"
-                     width="900" height="900" loading="lazy">
+            <figure class="about-media st-hover-card">
+                <div class="about-media__visual st-image-surface">
+                    <img src="images/about-hop-qua.png"
+                         alt="Hộp quà Tết mở nắp với chín hũ hạt dinh dưỡng xếp ngay ngắn"
+                         width="900" height="900" loading="lazy">
+                </div>
             </figure>
         </div>
     </section>
 
     <!-- SECTION 6: CLOSING STATEMENT -->
-    <section class="about-section about-section--cream about-closing" aria-labelledby="closing-title">
+    <section class="about-section about-section--cream about-closing" data-reveal="scale" aria-labelledby="closing-title">
         <div class="about-container about-heading about-heading--center">
             <h2 id="closing-title" class="about-title about-title--xl">Tết đang đến gần.</h2>
             <p class="about-lead">Và có những điều thật đẹp khi được trao đi.</p>
-            <a href="products.html" class="btn btn--primary">
+            <a href="products.html" class="st-btn st-btn--primary st-btn--md">
                 Bắt đầu chọn quà <span aria-hidden="true">→</span>
             </a>
         </div>
@@ -334,6 +341,7 @@
 </footer>
 
 <script src="data/products.js"></script>
+<script src="js/shared-ui.js"></script>
 <script src="js/cart.js"></script>
 </body>
 </html>

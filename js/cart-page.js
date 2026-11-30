@@ -39,8 +39,8 @@ function renderCartItem({ product, quantity, lineTotal }) {
     : "";
 
   return `
-    <li class="cart-item">
-      <div class="cart-item__image">
+    <li class="cart-item st-glass-card st-glass-card--cream st-hover-card" data-reveal="up">
+      <div class="cart-item__image st-image-surface">
         <img src="${escapeHTML(product.image)}" alt="${name}" loading="lazy">
       </div>
       <div class="cart-item__info">
@@ -72,6 +72,9 @@ function renderCart() {
   cartLayout.hidden = isEmpty;
   cartEmpty.hidden = !isEmpty;
   cartList.innerHTML = items.map(renderCartItem).join("");
+  if (!isEmpty && window.SapTetUI && typeof window.SapTetUI.reveal === "function") {
+    window.SapTetUI.reveal(cartList);
+  }
   summaryCount.textContent = getCartCount();
   summaryTotal.textContent = formatPrice(getCartTotal());
 }
