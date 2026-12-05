@@ -1,0 +1,186 @@
+-- =====================================================================
+-- seed.sql - Dữ liệu mẫu cho website Sắp Tết (chạy SAU schema.sql)
+-- Gồm: 13 combo, 20 món lẻ, 3 mẫu hộp, 3 thiệp, 3 voucher.
+-- Thiệp nằm trong bảng Products với category = 'Thiệp'.
+-- Dữ liệu Users/Orders/Payments/Reviews là DEMO (nhãn [DEMO]),
+-- chỉ dùng để Test/KPI, KHÔNG phải khách hàng hay đánh giá thật.
+-- =====================================================================
+USE sap_tet;
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+TRUNCATE TABLE Reviews; TRUNCATE TABLE Shipping; TRUNCATE TABLE Payments;
+TRUNCATE TABLE Order_Items; TRUNCATE TABLE Orders; TRUNCATE TABLE Cart_Items;
+TRUNCATE TABLE Carts; TRUNCATE TABLE GiftBox_Items; TRUNCATE TABLE Combo_Products;
+TRUNCATE TABLE GiftBoxes; TRUNCATE TABLE Combos; TRUNCATE TABLE Products;
+TRUNCATE TABLE Vouchers; TRUNCATE TABLE Users;
+SET FOREIGN_KEY_CHECKS = 1;
+
+-- Voucher khuyến mãi
+INSERT INTO Vouchers (voucher_id, code, discount_type, discount_value, min_order_value, start_date, end_date, usage_limit) VALUES
+  (1, 'TET10', 'Phần trăm', 10, 200000, '2026-12-01', '2027-02-28', 500),
+  (2, 'FREESHIP', 'Số tiền', 30000, 300000, '2026-12-01', '2027-02-28', 300),
+  (3, 'HOPQUA50', 'Số tiền', 50000, 800000, '2026-12-15', '2027-02-10', 100);
+
+-- 20 món lẻ (id 1-20) + 3 thiệp (id 21-23)
+INSERT INTO Products (product_id, name, description, price, stock, category, image_url, is_active, taste, recipient, is_vegetarian, shelf_life_days) VALUES
+  (1, 'Mứt gừng dẻo 250g', 'Mứt gừng dẻo cay nhẹ, sên đường thủ công', 65000, 120, 'Mứt Tết', '/images/products/p01.jpg', 1, 'Ngọt', 'Gia đình', 1, 90),
+  (2, 'Mứt dừa non 300g', 'Mứt dừa non sợi dai, vị ngọt thanh', 70000, 110, 'Mứt Tết', '/images/products/p02.jpg', 1, 'Ngọt', 'Gia đình', 1, 90),
+  (3, 'Mứt bí đao 250g', 'Mứt bí đao trắng giòn nhẹ', 55000, 100, 'Mứt Tết', '/images/products/p03.jpg', 1, 'Ngọt', 'Gia đình', 1, 90),
+  (4, 'Mứt hạt sen 250g', 'Hạt sen sên đường, truyền thống ngày Tết', 85000, 90, 'Mứt Tết', '/images/products/p04.jpg', 1, 'Ngọt', 'Người lớn tuổi', 1, 120),
+  (5, 'Mứt cà rốt 250g', 'Mứt cà rốt sợi màu cam tươi', 60000, 100, 'Mứt Tết', '/images/products/p05.jpg', 1, 'Ngọt', 'Gia đình', 1, 90),
+  (6, 'Hạt điều rang muối 250g', 'Hạt điều Bình Phước rang muối giòn', 95000, 150, 'Hạt dinh dưỡng', '/images/products/p06.jpg', 1, 'Mặn', 'Đối tác', 1, 180),
+  (7, 'Hạt macca nứt vỏ 200g', 'Macca Đắk Lắk nứt vỏ, béo bùi', 150000, 80, 'Hạt dinh dưỡng', '/images/products/p07.jpg', 1, 'Béo bùi', 'Đối tác', 1, 180),
+  (8, 'Hạt dưa đỏ 300g', 'Hạt dưa đỏ rang thơm, món nhâm nhi ngày Tết', 60000, 140, 'Hạt dinh dưỡng', '/images/products/p08.jpg', 1, 'Mặn', 'Gia đình', 1, 180),
+  (9, 'Hạt hướng dương vị dừa 250g', 'Hạt hướng dương tẩm vị dừa béo', 65000, 130, 'Hạt dinh dưỡng', '/images/products/p09.jpg', 1, 'Ngọt', 'Bạn bè', 1, 150),
+  (10, 'Hạt óc chó 200g', 'Óc chó tách vỏ, giàu dinh dưỡng', 130000, 70, 'Hạt dinh dưỡng', '/images/products/p10.jpg', 1, 'Béo bùi', 'Người lớn tuổi', 1, 180),
+  (11, 'Nho khô 200g', 'Nho khô không hạt, ngọt tự nhiên', 75000, 120, 'Trái cây sấy', '/images/products/p11.jpg', 1, 'Ngọt', 'Gia đình', 1, 240),
+  (12, 'Chà là Medjool 250g', 'Chà là Medjool mềm, ngọt đậm', 140000, 60, 'Trái cây sấy', '/images/products/p12.jpg', 1, 'Ngọt', 'Đối tác', 1, 180),
+  (13, 'Bánh quy bơ lạt 200g', 'Bánh quy bơ giòn tan, ít ngọt', 80000, 100, 'Bánh kẹo', '/images/products/p13.jpg', 1, 'Béo bùi', 'Bạn bè', 0, 120),
+  (14, 'Kẹo dừa Bến Tre 250g', 'Kẹo dừa dẻo thơm, đặc sản Bến Tre', 55000, 160, 'Bánh kẹo', '/images/products/p14.jpg', 1, 'Ngọt', 'Gia đình', 1, 120),
+  (15, 'Kẹo đậu phộng 200g', 'Kẹo đậu phộng giòn, mạch nha', 45000, 150, 'Bánh kẹo', '/images/products/p15.jpg', 1, 'Ngọt', 'Bạn bè', 1, 120),
+  (16, 'Sô-cô-la đen 70% 100g', 'Sô-cô-la đen 70% cacao, vị đắng nhẹ', 90000, 90, 'Bánh kẹo', '/images/products/p16.jpg', 1, 'Đắng nhẹ', 'Đồng nghiệp', 1, 270),
+  (17, 'Trà sen 100g', 'Trà ướp hương sen tự nhiên', 160000, 70, 'Trà & mật ong', '/images/products/p17.jpg', 1, 'Thanh nhẹ', 'Người lớn tuổi', 1, 360),
+  (18, 'Trà ô long 100g', 'Trà ô long Lâm Đồng, hậu ngọt', 180000, 60, 'Trà & mật ong', '/images/products/p18.jpg', 1, 'Thanh nhẹ', 'Đối tác', 1, 360),
+  (19, 'Mật ong rừng 250ml', 'Mật ong rừng nguyên chất', 170000, 80, 'Trà & mật ong', '/images/products/p19.jpg', 1, 'Ngọt', 'Người lớn tuổi', 0, 540),
+  (20, 'Trà hoa cúc sấy 80g', 'Hoa cúc sấy khô, dùng pha trà', 95000, 85, 'Trà & mật ong', '/images/products/p20.jpg', 1, 'Thanh nhẹ', 'Đồng nghiệp', 1, 360),
+  (21, 'Thiệp chúc Xuân hoa mai', 'Thiệp giấy mỹ thuật in hoa mai vàng, kèm phong bì', 15000, 200, 'Thiệp', '/images/products/p21.jpg', 1, NULL, NULL, NULL, NULL),
+  (22, 'Thiệp thư pháp giấy dó', 'Thiệp giấy dó in chữ thư pháp Phúc - Lộc - Thọ', 20000, 150, 'Thiệp', '/images/products/p22.jpg', 1, NULL, NULL, NULL, NULL),
+  (23, 'Thiệp lì xì Tết', 'Thiệp gập kiểu bao lì xì, có chỗ viết lời chúc', 12000, 250, 'Thiệp', '/images/products/p23.jpg', 1, NULL, NULL, NULL, NULL);
+
+-- 13 combo; giá = tổng giá món lẻ trừ discount_percent, làm tròn nghìn
+INSERT INTO Combos (combo_id, name, description, price, discount_percent, image_url, is_active, stock, category, taste, recipient, is_vegetarian, shelf_life_days) VALUES
+  (1, 'Combo Khởi Xuân', 'Mứt gừng, mứt dừa và kẹo dừa cho khay bánh mứt đầu năm', 180000, 5, '/images/combos/c01.jpg', 1, 60, 'Truyền thống', 'Ngọt', 'Gia đình', 1, 90),
+  (2, 'Combo An Khang', 'Hạt điều, óc chó và nho khô giàu dinh dưỡng', 276000, 8, '/images/combos/c02.jpg', 1, 55, 'Dinh dưỡng', 'Ngọt', 'Gia đình', 1, 180),
+  (3, 'Combo Thịnh Vượng', 'Macca, chà là và sô-cô-la đen, quà tặng đối tác', 342000, 10, '/images/combos/c03.jpg', 1, 40, 'Quà biếu', 'Đắng nhẹ', 'Đối tác', 1, 180),
+  (4, 'Combo Trà Xuân', 'Trà sen, trà ô long và bánh quy bơ', 386000, 8, '/images/combos/c04.jpg', 1, 45, 'Trà & mật ong', 'Thanh nhẹ', 'Bạn bè', 0, 120),
+  (5, 'Combo Mứt Truyền Thống', 'Đủ 5 loại mứt Tết cổ truyền', 295000, 12, '/images/combos/c05.jpg', 1, 50, 'Truyền thống', 'Ngọt', 'Gia đình', 1, 90),
+  (6, 'Combo Hạt Dinh Dưỡng', 'Điều, macca, hạt dưa và óc chó', 392000, 10, '/images/combos/c06.jpg', 1, 45, 'Dinh dưỡng', 'Béo bùi', 'Gia đình', 1, 180),
+  (7, 'Combo Ngọt Ngào', 'Kẹo dừa, kẹo đậu phộng, sô-cô-la và hạt hướng dương', 242000, 5, '/images/combos/c07.jpg', 1, 70, 'Ngọt ngào', 'Ngọt', 'Bạn bè', 1, 120),
+  (8, 'Combo Biếu Ông Bà', 'Mứt hạt sen, trà sen và mật ong rừng', 374000, 10, '/images/combos/c08.jpg', 1, 35, 'Quà biếu', 'Ngọt', 'Người lớn tuổi', 0, 120),
+  (9, 'Combo Đồng Nghiệp Vui Xuân', 'Bánh quy, kẹo, sô-cô-la và trà hoa cúc', 285000, 8, '/images/combos/c09.jpg', 1, 65, 'Quà biếu', 'Đắng nhẹ', 'Đồng nghiệp', 0, 120),
+  (10, 'Combo Chay Thanh Tịnh', 'Mứt, trà sen và trà hoa cúc thuần chay', 392000, 10, '/images/combos/c10.jpg', 1, 40, 'Chay', 'Ngọt', 'Gia đình', 1, 90),
+  (11, 'Combo Quà Đối Tác', 'Macca, chà là, trà ô long và sô-cô-la', 493000, 12, '/images/combos/c11.jpg', 1, 30, 'Quà biếu', 'Đắng nhẹ', 'Đối tác', 1, 180),
+  (12, 'Combo Sum Vầy', 'Mứt bí, hạt dưa, hướng dương và kẹo cho cả nhà', 258000, 8, '/images/combos/c12.jpg', 1, 80, 'Truyền thống', 'Ngọt', 'Gia đình', 1, 90),
+  (13, 'Combo Mật Ong & Trà', 'Mật ong rừng, trà sen và trà hoa cúc', 382000, 10, '/images/combos/c13.jpg', 1, 35, 'Trà & mật ong', 'Thanh nhẹ', 'Người lớn tuổi', 0, 360);
+
+-- Thành phần của từng combo
+INSERT INTO Combo_Products (combo_id, product_id, quantity) VALUES
+  (1, 1, 1),
+  (1, 2, 1),
+  (1, 14, 1),
+  (2, 6, 1),
+  (2, 10, 1),
+  (2, 11, 1),
+  (3, 7, 1),
+  (3, 12, 1),
+  (3, 16, 1),
+  (4, 17, 1),
+  (4, 18, 1),
+  (4, 13, 1),
+  (5, 1, 1),
+  (5, 2, 1),
+  (5, 3, 1),
+  (5, 4, 1),
+  (5, 5, 1),
+  (6, 6, 1),
+  (6, 7, 1),
+  (6, 8, 1),
+  (6, 10, 1),
+  (7, 14, 1),
+  (7, 15, 1),
+  (7, 16, 1),
+  (7, 9, 1),
+  (8, 4, 1),
+  (8, 17, 1),
+  (8, 19, 1),
+  (9, 13, 1),
+  (9, 15, 1),
+  (9, 16, 1),
+  (9, 20, 1),
+  (10, 1, 1),
+  (10, 3, 1),
+  (10, 5, 1),
+  (10, 17, 1),
+  (10, 20, 1),
+  (11, 7, 1),
+  (11, 12, 1),
+  (11, 18, 1),
+  (11, 16, 1),
+  (12, 3, 1),
+  (12, 8, 1),
+  (12, 9, 1),
+  (12, 14, 1),
+  (12, 15, 1),
+  (13, 19, 1),
+  (13, 17, 1),
+  (13, 20, 1);
+
+-- 3 mẫu hộp quà; giá = tổng thành phần + 15% công đóng gói, làm tròn 10 nghìn
+INSERT INTO GiftBoxes (giftbox_id, name, description, price, size, theme, image_url, stock) VALUES
+  (1, 'Hộp Xuân An Khang', 'Hộp nhỏ gọn, hợp biếu bạn bè và đồng nghiệp', 400000, 'Nhỏ', 'Truyền thống', '/images/giftboxes/g01.jpg', 50),
+  (2, 'Hộp Phú Quý', 'Hộp vừa, chọn lọc món cao cấp để biếu đối tác', 1040000, 'Vừa', 'Sang trọng', '/images/giftboxes/g02.jpg', 35),
+  (3, 'Hộp Đoàn Viên', 'Hộp lớn đủ đầy cho cả gia đình sum họp', 1230000, 'Lớn', 'Gia đình', '/images/giftboxes/g03.jpg', 25);
+
+-- Thành phần của từng hộp quà
+INSERT INTO GiftBox_Items (giftbox_item_id, giftbox_id, product_id, combo_id, quantity) VALUES
+  (1, 1, NULL, 1, 1),
+  (2, 1, 17, NULL, 1),
+  (3, 2, NULL, 3, 1),
+  (4, 2, NULL, 4, 1),
+  (5, 2, 19, NULL, 1),
+  (6, 3, NULL, 5, 1),
+  (7, 3, NULL, 6, 1),
+  (8, 3, NULL, 7, 1),
+  (9, 3, 12, NULL, 1);
+
+-- ===================== DEMO (chỉ để test) =====================
+
+-- [DEMO] người dùng thử nghiệm
+INSERT INTO Users (user_id, full_name, email, password_hash, phone, address, role, created_at) VALUES
+  (1, '[DEMO] Nguyễn Văn An', 'demo.an@demo.local', 'DEMO_NOT_A_REAL_HASH', '0900000001', '[DEMO] 12 Nguyễn Huệ, Quận 1, TP.HCM', 'Khách hàng', '2026-11-20 09:00:00'),
+  (2, '[DEMO] Trần Thị Bình', 'demo.binh@demo.local', 'DEMO_NOT_A_REAL_HASH', '0900000002', '[DEMO] 45 Lê Lợi, Quận 3, TP.HCM', 'Khách hàng', '2026-11-21 10:30:00'),
+  (3, '[DEMO] Lê Hoàng Cường', 'demo.cuong@demo.local', 'DEMO_NOT_A_REAL_HASH', '0900000003', '[DEMO] 8 Trần Hưng Đạo, Quận 5, TP.HCM', 'Khách hàng', '2026-11-22 14:15:00'),
+  (4, '[DEMO] Phạm Mai Dung', 'demo.dung@demo.local', 'DEMO_NOT_A_REAL_HASH', '0900000004', '[DEMO] 99 Võ Văn Tần, Quận 3, TP.HCM', 'Khách hàng', '2026-11-23 16:45:00'),
+  (5, '[DEMO] Quản trị thử nghiệm', 'demo.admin@demo.local', 'DEMO_NOT_A_REAL_HASH', NULL, NULL, 'Quản trị viên', '2026-11-19 08:00:00');
+
+-- [DEMO] đơn hàng thử nghiệm
+INSERT INTO Orders (order_id, user_id, voucher_id, total_amount, discount_amount, status, order_date, note) VALUES
+  (1, 1, NULL, 390000, 0, 'Hoàn tất', '2026-11-24 09:10:00', '[DEMO] Đơn thử nghiệm - giao giờ hành chính'),
+  (2, 2, 1, 954000, 106000, 'Đang giao', '2026-11-24 11:20:00', '[DEMO] Đơn thử nghiệm dùng voucher TET10'),
+  (3, 3, NULL, 460000, 0, 'Chờ xác nhận', '2026-11-25 15:05:00', '[DEMO] Đơn thử nghiệm - chưa thanh toán'),
+  (4, 4, 2, 1224000, 30000, 'Hoàn tất', '2026-11-25 19:40:00', '[DEMO] Đơn thử nghiệm dùng voucher FREESHIP'),
+  (5, 1, NULL, 374000, 0, 'Đã hủy', '2026-11-26 08:30:00', '[DEMO] Đơn thử nghiệm - khách hủy'),
+  (6, 2, NULL, 345000, 0, 'Hoàn tất', '2026-11-27 13:25:00', '[DEMO] Đơn thử nghiệm - mua lẻ');
+
+-- [DEMO] chi tiết đơn
+INSERT INTO Order_Items (order_item_id, order_id, product_id, combo_id, giftbox_id, quantity, unit_price) VALUES
+  (1, 1, NULL, 1, NULL, 2, 180000),
+  (2, 1, 21, NULL, NULL, 2, 15000),
+  (3, 2, NULL, NULL, 2, 1, 1040000),
+  (4, 2, 22, NULL, NULL, 1, 20000),
+  (5, 3, NULL, 5, NULL, 1, 295000),
+  (6, 3, 14, NULL, NULL, 3, 55000),
+  (7, 4, NULL, NULL, 3, 1, 1230000),
+  (8, 4, 23, NULL, NULL, 2, 12000),
+  (9, 5, NULL, 8, NULL, 1, 374000),
+  (10, 6, 17, NULL, NULL, 1, 160000),
+  (11, 6, 19, NULL, NULL, 1, 170000),
+  (12, 6, 21, NULL, NULL, 1, 15000);
+
+-- [DEMO] thanh toán thử nghiệm
+INSERT INTO Payments (payment_id, order_id, method, amount, status, transaction_code, paid_at) VALUES
+  (1, 1, 'Chuyển khoản', 390000, 'Thành công', 'DEMO-TXN-0001', '2026-11-24 09:10:00'),
+  (2, 2, 'Ví điện tử', 954000, 'Thành công', 'DEMO-TXN-0002', '2026-11-24 11:20:00'),
+  (3, 3, 'Tiền mặt khi nhận hàng', 460000, 'Chờ thanh toán', NULL, NULL),
+  (4, 4, 'Chuyển khoản', 1224000, 'Thành công', 'DEMO-TXN-0004', '2026-11-25 19:40:00'),
+  (5, 5, 'Ví điện tử', 374000, 'Thất bại', NULL, NULL),
+  (6, 6, 'Chuyển khoản', 345000, 'Thành công', 'DEMO-TXN-0006', '2026-11-27 13:25:00');
+
+-- [DEMO] đánh giá thử nghiệm - không phải đánh giá thật
+INSERT INTO Reviews (review_id, user_id, product_id, combo_id, giftbox_id, rating, comment, created_at) VALUES
+  (1, 1, NULL, 1, NULL, 5, '[DEMO] Bài test hiển thị đánh giá 5 sao. Đây không phải đánh giá của khách thật.', '2026-11-26 10:00:00'),
+  (2, 2, NULL, NULL, 2, 4, '[DEMO] Bài test hiển thị đánh giá 4 sao. Đây không phải đánh giá của khách thật.', '2026-11-27 09:30:00'),
+  (3, 4, NULL, NULL, 3, 5, '[DEMO] Bài test hiển thị đánh giá 5 sao. Đây không phải đánh giá của khách thật.', '2026-11-27 20:00:00'),
+  (4, 2, 17, NULL, NULL, 3, '[DEMO] Bài test hiển thị đánh giá 3 sao. Đây không phải đánh giá của khách thật.', '2026-11-28 08:15:00'),
+  (5, 1, NULL, 5, NULL, 4, '[DEMO] Bài test hiển thị đánh giá 4 sao. Đây không phải đánh giá của khách thật.', '2026-11-28 18:45:00'),
+  (6, 4, 21, NULL, NULL, 5, '[DEMO] Bài test hiển thị đánh giá 5 sao. Đây không phải đánh giá của khách thật.', '2026-11-29 07:50:00');
