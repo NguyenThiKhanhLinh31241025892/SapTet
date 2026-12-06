@@ -7,9 +7,10 @@
     <!-- Tải font Be Vietnam Pro từ Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/customize.css">
+  <link rel="stylesheet" href="css/hover-motion.css">
 </head>
 <body class="page-customize">
 
@@ -75,12 +76,12 @@
     <a href="index.html">Trang chủ</a> <span>/</span> <span aria-current="page">Tự thiết kế hộp quà</span>
   </nav>
 
-  <h1 class="page-title">Tự thiết kế hộp quà Tết</h1>
+  <h1 class="page-title" data-reveal="fade">Tự thiết kế hộp quà Tết</h1>
 
   <div class="layout">
 
     <!-- RIGHT (wireframe): 02 — CHỌN SẢN PHẨM -->
-    <section class="panel products-panel" id="san-pham" aria-labelledby="ttl-sp">
+    <section class="panel products-panel st-glass-panel st-glass-panel--cream" data-reveal="up" id="san-pham" aria-labelledby="ttl-sp">
       <h2 class="panel-title" id="ttl-sp">02 — Chọn sản phẩm</h2>
 
       <input type="radio" name="filter" id="f-all" class="filter-input" checked>
@@ -116,13 +117,13 @@
 
       <div class="product-grid" id="product-grid"></div>
 
-      <p class="empty-state">Danh mục này sẽ sớm có sản phẩm mới. Sắp Tết đang chọn lọc thêm cho bạn.</p>
+      <p class="empty-state st-state st-state--empty">Danh mục này sẽ sớm có sản phẩm mới. Sắp Tết đang chọn lọc thêm cho bạn.</p>
 
       <a href="#san-pham" class="more-link">Xem thêm sản phẩm →</a>
     </section>
 
     <!-- LEFT (wireframe): tóm tắt lựa chọn -->
-    <aside class="panel summary-panel" aria-labelledby="ttl-sum">
+    <aside class="panel summary-panel st-glass-panel st-glass-panel--wine" data-reveal="right" aria-labelledby="ttl-sum">
       <h2 class="panel-title" id="ttl-sum">01 — Chọn mẫu hộp quà</h2>
 
       <input type="radio" name="box" id="box-1" value="box-001" class="box-input" checked>
@@ -130,24 +131,24 @@
       <input type="radio" name="box" id="box-3" value="box-003" class="box-input">
 
       <div class="box-options" role="group" aria-label="Chọn mẫu hộp">
-        <label for="box-1" class="box-option">
+        <label for="box-1" class="box-option st-hover-card">
           <img src="images/hop-qua-mau-01.png" alt="Mẫu hộp quà Tết 01">
           <span class="box-name">Mẫu hộp 01</span>
           <small class="box-price"></small>
         </label>
-        <label for="box-2" class="box-option">
+        <label for="box-2" class="box-option st-hover-card">
           <img src="images/hop-qua-mau-02.png" alt="Mẫu hộp quà Tết 02">
           <span class="box-name">Mẫu hộp 02</span>
           <small class="box-price"></small>
         </label>
-        <label for="box-3" class="box-option">
+        <label for="box-3" class="box-option st-hover-card">
           <img src="images/hop-qua-mau-03.png" alt="Mẫu hộp quà Tết 03">
           <span class="box-name">Mẫu hộp 03</span>
           <small class="box-price"></small>
         </label>
       </div>
 
-      <div class="gift-visual">
+      <div class="gift-visual st-glass-panel st-glass-panel--cream">
         <img class="big-box big-box-1" src="images/hop-qua-mau-01.png" alt="Mẫu hộp quà Tết 01">
         <img class="big-box big-box-2" src="images/hop-qua-mau-02.png" alt="Mẫu hộp quà Tết 02">
         <img class="big-box big-box-3" src="images/hop-qua-mau-03.png" alt="Mẫu hộp quà Tết 03">
@@ -162,11 +163,11 @@
 
         <div class="budget">
           <label for="budget-input">Ngân sách của bạn (đồng)</label>
-          <input type="text" id="budget-input" inputmode="numeric" autocomplete="off" placeholder="Ví dụ: 1.000.000" aria-describedby="budget-status" aria-invalid="false">
+          <input class="st-input" type="text" id="budget-input" inputmode="numeric" autocomplete="off" placeholder="Ví dụ: 1.000.000" aria-describedby="budget-status" aria-invalid="false">
           <p id="budget-status" class="budget-status" role="status" aria-live="polite"></p>
         </div>
       </div>
-      <button type="button" id="custom-add-cart" class="btn btn-solid btn-full">Thêm hộp quà tự phối vào giỏ hàng</button>
+      <button type="button" id="custom-add-cart" class="st-btn st-btn--primary st-btn--md st-btn--full">Thêm hộp quà tự phối vào giỏ hàng</button>
       <p id="custom-cart-status" class="custom-cart-status" role="status" aria-live="polite"></p>
     </aside>
 
@@ -174,14 +175,14 @@
 </main>
 
   <!-- Popup chi tiết: một popup dùng chung, nội dung do js/customize.js điền từ data/products.js -->
-  <div class="modal" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <button type="button" class="modal-backdrop" data-action="close" aria-label="Đóng" tabindex="-1"></button>
-    <div class="modal-box">
-      <div class="modal-head">
+  <div class="modal st-modal" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="modal-backdrop st-modal__backdrop" data-action="close" aria-label="Đóng" tabindex="-1"></button>
+    <div class="modal-box st-modal__dialog">
+      <div class="modal-head st-modal__header">
         <h2>Chi tiết sản phẩm</h2>
-        <button type="button" class="modal-close" data-action="close" aria-label="Đóng">× Đóng</button>
+        <button type="button" class="modal-close st-modal__close" data-action="close" aria-label="Đóng">× Đóng</button>
       </div>
-      <div class="modal-grid">
+      <div class="modal-grid st-modal__body">
         <img id="modal-image" src="" alt="">
         <div class="modal-info">
           <h3 id="modal-title"></h3>
@@ -189,8 +190,8 @@
           <p class="modal-desc" id="modal-desc"></p>
         </div>
       </div>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-solid modal-pick" id="modal-add" data-action="add">+ Chọn sản phẩm này</button>
+      <div class="modal-actions st-modal__footer">
+        <button type="button" class="st-btn st-btn--primary st-btn--md modal-pick" id="modal-add" data-action="add">+ Chọn sản phẩm này</button>
         <div class="modal-qty" id="modal-qty" hidden>
           <span>✓ Đã chọn sản phẩm này</span>
           <div class="qty-control" role="group" aria-label="Số lượng sản phẩm đang xem">
@@ -278,6 +279,7 @@
 
 <!-- Thứ tự bắt buộc: dữ liệu -> JavaScript của trang -->
 <script src="data/products.js"></script>
+<script src="js/shared-ui.js"></script>
 <script src="js/cart.js"></script>
 <script src="js/customize.js"></script>
 </body>
