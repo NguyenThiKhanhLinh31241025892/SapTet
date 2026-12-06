@@ -22,46 +22,46 @@ INSERT INTO Vouchers (voucher_id, code, discount_type, discount_value, min_order
   (3, 'HOPQUA50', 'Số tiền', 50000, 800000, '2026-12-15', '2027-02-10', 100);
 
 -- 20 món lẻ (id 1-20) + 3 thiệp (id 21-23)
-INSERT INTO Products (product_id, name, description, price, stock, category, image_url, is_active, taste, recipient, is_vegetarian, shelf_life_days) VALUES
-  (1, 'Mứt gừng dẻo 250g', 'Mứt gừng dẻo cay nhẹ, sên đường thủ công', 65000, 120, 'Mứt Tết', '/images/products/p01.jpg', 1, 'Ngọt', 'Gia đình', 1, 90),
-  (2, 'Mứt dừa non 300g', 'Mứt dừa non sợi dai, vị ngọt thanh', 70000, 110, 'Mứt Tết', '/images/products/p02.jpg', 1, 'Ngọt', 'Gia đình', 1, 90),
-  (3, 'Mứt bí đao 250g', 'Mứt bí đao trắng giòn nhẹ', 55000, 100, 'Mứt Tết', '/images/products/p03.jpg', 1, 'Ngọt', 'Gia đình', 1, 90),
-  (4, 'Mứt hạt sen 250g', 'Hạt sen sên đường, truyền thống ngày Tết', 85000, 90, 'Mứt Tết', '/images/products/p04.jpg', 1, 'Ngọt', 'Người lớn tuổi', 1, 120),
-  (5, 'Mứt cà rốt 250g', 'Mứt cà rốt sợi màu cam tươi', 60000, 100, 'Mứt Tết', '/images/products/p05.jpg', 1, 'Ngọt', 'Gia đình', 1, 90),
-  (6, 'Hạt điều rang muối 250g', 'Hạt điều Bình Phước rang muối giòn', 95000, 150, 'Hạt dinh dưỡng', '/images/products/p06.jpg', 1, 'Mặn', 'Đối tác', 1, 180),
-  (7, 'Hạt macca nứt vỏ 200g', 'Macca Đắk Lắk nứt vỏ, béo bùi', 150000, 80, 'Hạt dinh dưỡng', '/images/products/p07.jpg', 1, 'Béo bùi', 'Đối tác', 1, 180),
-  (8, 'Hạt dưa đỏ 300g', 'Hạt dưa đỏ rang thơm, món nhâm nhi ngày Tết', 60000, 140, 'Hạt dinh dưỡng', '/images/products/p08.jpg', 1, 'Mặn', 'Gia đình', 1, 180),
-  (9, 'Hạt hướng dương vị dừa 250g', 'Hạt hướng dương tẩm vị dừa béo', 65000, 130, 'Hạt dinh dưỡng', '/images/products/p09.jpg', 1, 'Ngọt', 'Bạn bè', 1, 150),
-  (10, 'Hạt óc chó 200g', 'Óc chó tách vỏ, giàu dinh dưỡng', 130000, 70, 'Hạt dinh dưỡng', '/images/products/p10.jpg', 1, 'Béo bùi', 'Người lớn tuổi', 1, 180),
-  (11, 'Nho khô 200g', 'Nho khô không hạt, ngọt tự nhiên', 75000, 120, 'Trái cây sấy', '/images/products/p11.jpg', 1, 'Ngọt', 'Gia đình', 1, 240),
-  (12, 'Chà là Medjool 250g', 'Chà là Medjool mềm, ngọt đậm', 140000, 60, 'Trái cây sấy', '/images/products/p12.jpg', 1, 'Ngọt', 'Đối tác', 1, 180),
-  (13, 'Bánh quy bơ lạt 200g', 'Bánh quy bơ giòn tan, ít ngọt', 80000, 100, 'Bánh kẹo', '/images/products/p13.jpg', 1, 'Béo bùi', 'Bạn bè', 0, 120),
-  (14, 'Kẹo dừa Bến Tre 250g', 'Kẹo dừa dẻo thơm, đặc sản Bến Tre', 55000, 160, 'Bánh kẹo', '/images/products/p14.jpg', 1, 'Ngọt', 'Gia đình', 1, 120),
-  (15, 'Kẹo đậu phộng 200g', 'Kẹo đậu phộng giòn, mạch nha', 45000, 150, 'Bánh kẹo', '/images/products/p15.jpg', 1, 'Ngọt', 'Bạn bè', 1, 120),
-  (16, 'Sô-cô-la đen 70% 100g', 'Sô-cô-la đen 70% cacao, vị đắng nhẹ', 90000, 90, 'Bánh kẹo', '/images/products/p16.jpg', 1, 'Đắng nhẹ', 'Đồng nghiệp', 1, 270),
-  (17, 'Trà sen 100g', 'Trà ướp hương sen tự nhiên', 160000, 70, 'Trà & mật ong', '/images/products/p17.jpg', 1, 'Thanh nhẹ', 'Người lớn tuổi', 1, 360),
-  (18, 'Trà ô long 100g', 'Trà ô long Lâm Đồng, hậu ngọt', 180000, 60, 'Trà & mật ong', '/images/products/p18.jpg', 1, 'Thanh nhẹ', 'Đối tác', 1, 360),
-  (19, 'Mật ong rừng 250ml', 'Mật ong rừng nguyên chất', 170000, 80, 'Trà & mật ong', '/images/products/p19.jpg', 1, 'Ngọt', 'Người lớn tuổi', 0, 540),
-  (20, 'Trà hoa cúc sấy 80g', 'Hoa cúc sấy khô, dùng pha trà', 95000, 85, 'Trà & mật ong', '/images/products/p20.jpg', 1, 'Thanh nhẹ', 'Đồng nghiệp', 1, 360),
-  (21, 'Thiệp chúc Xuân hoa mai', 'Thiệp giấy mỹ thuật in hoa mai vàng, kèm phong bì', 15000, 200, 'Thiệp', '/images/products/p21.jpg', 1, NULL, NULL, NULL, NULL),
-  (22, 'Thiệp thư pháp giấy dó', 'Thiệp giấy dó in chữ thư pháp Phúc - Lộc - Thọ', 20000, 150, 'Thiệp', '/images/products/p22.jpg', 1, NULL, NULL, NULL, NULL),
-  (23, 'Thiệp lì xì Tết', 'Thiệp gập kiểu bao lì xì, có chỗ viết lời chúc', 12000, 250, 'Thiệp', '/images/products/p23.jpg', 1, NULL, NULL, NULL, NULL);
+INSERT INTO Products (product_id, product_code, name, description, price, stock, category, image_url, is_active, taste, recipient, is_vegetarian, shelf_life_days) VALUES
+  (1, 'SP-001', 'Mứt gừng dẻo 250g', 'Mứt gừng dẻo cay nhẹ, sên đường thủ công', 65000, 120, 'Mứt Tết', '/images/products/p01.jpg', 1, 'Ngọt', 'Gia đình', 1, 90),
+  (2, 'SP-002', 'Mứt dừa non 300g', 'Mứt dừa non sợi dai, vị ngọt thanh', 70000, 110, 'Mứt Tết', '/images/products/p02.jpg', 1, 'Ngọt', 'Gia đình', 1, 90),
+  (3, 'SP-003', 'Mứt bí đao 250g', 'Mứt bí đao trắng giòn nhẹ', 55000, 100, 'Mứt Tết', '/images/products/p03.jpg', 1, 'Ngọt', 'Gia đình', 1, 90),
+  (4, 'SP-004', 'Mứt hạt sen 250g', 'Hạt sen sên đường, truyền thống ngày Tết', 85000, 90, 'Mứt Tết', '/images/products/p04.jpg', 1, 'Ngọt', 'Người lớn tuổi', 1, 120),
+  (5, 'SP-005', 'Mứt cà rốt 250g', 'Mứt cà rốt sợi màu cam tươi', 60000, 100, 'Mứt Tết', '/images/products/p05.jpg', 1, 'Ngọt', 'Gia đình', 1, 90),
+  (6, 'SP-006', 'Hạt điều rang muối 250g', 'Hạt điều Bình Phước rang muối giòn', 95000, 150, 'Hạt dinh dưỡng', '/images/products/p06.jpg', 1, 'Mặn', 'Đối tác', 1, 180),
+  (7, 'SP-007', 'Hạt macca nứt vỏ 200g', 'Macca Đắk Lắk nứt vỏ, béo bùi', 150000, 80, 'Hạt dinh dưỡng', '/images/products/p07.jpg', 1, 'Béo bùi', 'Đối tác', 1, 180),
+  (8, 'SP-008', 'Hạt dưa đỏ 300g', 'Hạt dưa đỏ rang thơm, món nhâm nhi ngày Tết', 60000, 140, 'Hạt dinh dưỡng', '/images/products/p08.jpg', 1, 'Mặn', 'Gia đình', 1, 180),
+  (9, 'SP-009', 'Hạt hướng dương vị dừa 250g', 'Hạt hướng dương tẩm vị dừa béo', 65000, 130, 'Hạt dinh dưỡng', '/images/products/p09.jpg', 1, 'Ngọt', 'Bạn bè', 1, 150),
+  (10, 'SP-010', 'Hạt óc chó 200g', 'Óc chó tách vỏ, giàu dinh dưỡng', 130000, 70, 'Hạt dinh dưỡng', '/images/products/p10.jpg', 1, 'Béo bùi', 'Người lớn tuổi', 1, 180),
+  (11, 'SP-011', 'Nho khô 200g', 'Nho khô không hạt, ngọt tự nhiên', 75000, 120, 'Trái cây sấy', '/images/products/p11.jpg', 1, 'Ngọt', 'Gia đình', 1, 240),
+  (12, 'SP-012', 'Chà là Medjool 250g', 'Chà là Medjool mềm, ngọt đậm', 140000, 60, 'Trái cây sấy', '/images/products/p12.jpg', 1, 'Ngọt', 'Đối tác', 1, 180),
+  (13, 'SP-013', 'Bánh quy bơ lạt 200g', 'Bánh quy bơ giòn tan, ít ngọt', 80000, 100, 'Bánh kẹo', '/images/products/p13.jpg', 1, 'Béo bùi', 'Bạn bè', 0, 120),
+  (14, 'SP-014', 'Kẹo dừa Bến Tre 250g', 'Kẹo dừa dẻo thơm, đặc sản Bến Tre', 55000, 160, 'Bánh kẹo', '/images/products/p14.jpg', 1, 'Ngọt', 'Gia đình', 1, 120),
+  (15, 'SP-015', 'Kẹo đậu phộng 200g', 'Kẹo đậu phộng giòn, mạch nha', 45000, 150, 'Bánh kẹo', '/images/products/p15.jpg', 1, 'Ngọt', 'Bạn bè', 1, 120),
+  (16, 'SP-016', 'Sô-cô-la đen 70% 100g', 'Sô-cô-la đen 70% cacao, vị đắng nhẹ', 90000, 90, 'Bánh kẹo', '/images/products/p16.jpg', 1, 'Đắng nhẹ', 'Đồng nghiệp', 1, 270),
+  (17, 'SP-017', 'Trà sen 100g', 'Trà ướp hương sen tự nhiên', 160000, 70, 'Trà & mật ong', '/images/products/p17.jpg', 1, 'Thanh nhẹ', 'Người lớn tuổi', 1, 360),
+  (18, 'SP-018', 'Trà ô long 100g', 'Trà ô long Lâm Đồng, hậu ngọt', 180000, 60, 'Trà & mật ong', '/images/products/p18.jpg', 1, 'Thanh nhẹ', 'Đối tác', 1, 360),
+  (19, 'SP-019', 'Mật ong rừng 250ml', 'Mật ong rừng nguyên chất', 170000, 80, 'Trà & mật ong', '/images/products/p19.jpg', 1, 'Ngọt', 'Người lớn tuổi', 0, 540),
+  (20, 'SP-020', 'Trà hoa cúc sấy 80g', 'Hoa cúc sấy khô, dùng pha trà', 95000, 85, 'Trà & mật ong', '/images/products/p20.jpg', 1, 'Thanh nhẹ', 'Đồng nghiệp', 1, 360),
+  (21, 'TH-001', 'Thiệp chúc Xuân hoa mai', 'Thiệp giấy mỹ thuật in hoa mai vàng, kèm phong bì', 15000, 200, 'Thiệp', '/images/products/p21.jpg', 1, NULL, NULL, NULL, NULL),
+  (22, 'TH-002', 'Thiệp thư pháp giấy dó', 'Thiệp giấy dó in chữ thư pháp Phúc - Lộc - Thọ', 20000, 150, 'Thiệp', '/images/products/p22.jpg', 1, NULL, NULL, NULL, NULL),
+  (23, 'TH-003', 'Thiệp lì xì Tết', 'Thiệp gập kiểu bao lì xì, có chỗ viết lời chúc', 12000, 250, 'Thiệp', '/images/products/p23.jpg', 1, NULL, NULL, NULL, NULL);
 
 -- 13 combo; giá = tổng giá món lẻ trừ discount_percent, làm tròn nghìn
-INSERT INTO Combos (combo_id, name, description, price, discount_percent, image_url, is_active, stock, category, taste, recipient, is_vegetarian, shelf_life_days) VALUES
-  (1, 'Combo Khởi Xuân', 'Mứt gừng, mứt dừa và kẹo dừa cho khay bánh mứt đầu năm', 180000, 5, '/images/combos/c01.jpg', 1, 60, 'Truyền thống', 'Ngọt', 'Gia đình', 1, 90),
-  (2, 'Combo An Khang', 'Hạt điều, óc chó và nho khô giàu dinh dưỡng', 276000, 8, '/images/combos/c02.jpg', 1, 55, 'Dinh dưỡng', 'Ngọt', 'Gia đình', 1, 180),
-  (3, 'Combo Thịnh Vượng', 'Macca, chà là và sô-cô-la đen, quà tặng đối tác', 342000, 10, '/images/combos/c03.jpg', 1, 40, 'Quà biếu', 'Đắng nhẹ', 'Đối tác', 1, 180),
-  (4, 'Combo Trà Xuân', 'Trà sen, trà ô long và bánh quy bơ', 386000, 8, '/images/combos/c04.jpg', 1, 45, 'Trà & mật ong', 'Thanh nhẹ', 'Bạn bè', 0, 120),
-  (5, 'Combo Mứt Truyền Thống', 'Đủ 5 loại mứt Tết cổ truyền', 295000, 12, '/images/combos/c05.jpg', 1, 50, 'Truyền thống', 'Ngọt', 'Gia đình', 1, 90),
-  (6, 'Combo Hạt Dinh Dưỡng', 'Điều, macca, hạt dưa và óc chó', 392000, 10, '/images/combos/c06.jpg', 1, 45, 'Dinh dưỡng', 'Béo bùi', 'Gia đình', 1, 180),
-  (7, 'Combo Ngọt Ngào', 'Kẹo dừa, kẹo đậu phộng, sô-cô-la và hạt hướng dương', 242000, 5, '/images/combos/c07.jpg', 1, 70, 'Ngọt ngào', 'Ngọt', 'Bạn bè', 1, 120),
-  (8, 'Combo Biếu Ông Bà', 'Mứt hạt sen, trà sen và mật ong rừng', 374000, 10, '/images/combos/c08.jpg', 1, 35, 'Quà biếu', 'Ngọt', 'Người lớn tuổi', 0, 120),
-  (9, 'Combo Đồng Nghiệp Vui Xuân', 'Bánh quy, kẹo, sô-cô-la và trà hoa cúc', 285000, 8, '/images/combos/c09.jpg', 1, 65, 'Quà biếu', 'Đắng nhẹ', 'Đồng nghiệp', 0, 120),
-  (10, 'Combo Chay Thanh Tịnh', 'Mứt, trà sen và trà hoa cúc thuần chay', 392000, 10, '/images/combos/c10.jpg', 1, 40, 'Chay', 'Ngọt', 'Gia đình', 1, 90),
-  (11, 'Combo Quà Đối Tác', 'Macca, chà là, trà ô long và sô-cô-la', 493000, 12, '/images/combos/c11.jpg', 1, 30, 'Quà biếu', 'Đắng nhẹ', 'Đối tác', 1, 180),
-  (12, 'Combo Sum Vầy', 'Mứt bí, hạt dưa, hướng dương và kẹo cho cả nhà', 258000, 8, '/images/combos/c12.jpg', 1, 80, 'Truyền thống', 'Ngọt', 'Gia đình', 1, 90),
-  (13, 'Combo Mật Ong & Trà', 'Mật ong rừng, trà sen và trà hoa cúc', 382000, 10, '/images/combos/c13.jpg', 1, 35, 'Trà & mật ong', 'Thanh nhẹ', 'Người lớn tuổi', 0, 360);
+INSERT INTO Combos (combo_id, combo_code, name, description, price, discount_percent, image_url, is_active, stock, category, taste, recipient, is_vegetarian, shelf_life_days) VALUES
+  (1, 'CB-001', 'Combo Khởi Xuân', 'Mứt gừng, mứt dừa và kẹo dừa cho khay bánh mứt đầu năm', 180000, 5, '/images/combos/c01.jpg', 1, 60, 'Truyền thống', 'Ngọt', 'Gia đình', 1, 90),
+  (2, 'CB-002', 'Combo An Khang', 'Hạt điều, óc chó và nho khô giàu dinh dưỡng', 276000, 8, '/images/combos/c02.jpg', 1, 55, 'Dinh dưỡng', 'Béo bùi', 'Gia đình', 1, 180),
+  (3, 'CB-003', 'Combo Thịnh Vượng', 'Macca, chà là và sô-cô-la đen, quà tặng đối tác', 342000, 10, '/images/combos/c03.jpg', 1, 40, 'Quà biếu', 'Béo bùi', 'Đối tác', 1, 180),
+  (4, 'CB-004', 'Combo Trà Xuân', 'Trà sen, trà ô long và bánh quy bơ', 386000, 8, '/images/combos/c04.jpg', 1, 45, 'Trà & mật ong', 'Thanh nhẹ', 'Bạn bè', 0, 120),
+  (5, 'CB-005', 'Combo Mứt Truyền Thống', 'Đủ 5 loại mứt Tết cổ truyền', 295000, 12, '/images/combos/c05.jpg', 1, 50, 'Truyền thống', 'Ngọt', 'Gia đình', 1, 90),
+  (6, 'CB-006', 'Combo Hạt Dinh Dưỡng', 'Điều, macca, hạt dưa và óc chó', 392000, 10, '/images/combos/c06.jpg', 1, 45, 'Dinh dưỡng', 'Béo bùi', 'Gia đình', 1, 180),
+  (7, 'CB-007', 'Combo Ngọt Ngào', 'Kẹo dừa, kẹo đậu phộng, sô-cô-la và hạt hướng dương', 242000, 5, '/images/combos/c07.jpg', 1, 70, 'Ngọt ngào', 'Ngọt', 'Bạn bè', 1, 120),
+  (8, 'CB-008', 'Combo Biếu Ông Bà', 'Mứt hạt sen, trà sen và mật ong rừng', 374000, 10, '/images/combos/c08.jpg', 1, 35, 'Quà biếu', 'Ngọt', 'Người lớn tuổi', 0, 120),
+  (9, 'CB-009', 'Combo Đồng Nghiệp Vui Xuân', 'Bánh quy, kẹo, sô-cô-la và trà hoa cúc', 285000, 8, '/images/combos/c09.jpg', 1, 65, 'Quà biếu', 'Béo bùi', 'Đồng nghiệp', 0, 120),
+  (10, 'CB-010', 'Combo Chay Thanh Tịnh', 'Mứt, trà sen và trà hoa cúc thuần chay', 392000, 10, '/images/combos/c10.jpg', 1, 40, 'Chay', 'Ngọt', 'Gia đình', 1, 90),
+  (11, 'CB-011', 'Combo Quà Đối Tác', 'Macca, chà là, trà ô long và sô-cô-la', 493000, 12, '/images/combos/c11.jpg', 1, 30, 'Quà biếu', 'Béo bùi', 'Đối tác', 1, 180),
+  (12, 'CB-012', 'Combo Sum Vầy', 'Mứt bí, hạt dưa, hướng dương và kẹo cho cả nhà', 258000, 8, '/images/combos/c12.jpg', 1, 80, 'Truyền thống', 'Ngọt', 'Gia đình', 1, 90),
+  (13, 'CB-013', 'Combo Mật Ong & Trà', 'Mật ong rừng, trà sen và trà hoa cúc', 382000, 10, '/images/combos/c13.jpg', 1, 35, 'Trà & mật ong', 'Thanh nhẹ', 'Người lớn tuổi', 0, 360);
 
 -- Thành phần của từng combo
 INSERT INTO Combo_Products (combo_id, product_id, quantity) VALUES
@@ -116,10 +116,10 @@ INSERT INTO Combo_Products (combo_id, product_id, quantity) VALUES
   (13, 20, 1);
 
 -- 3 mẫu hộp quà; giá = tổng thành phần + 15% công đóng gói, làm tròn 10 nghìn
-INSERT INTO GiftBoxes (giftbox_id, name, description, price, size, theme, image_url, stock) VALUES
-  (1, 'Hộp Xuân An Khang', 'Hộp nhỏ gọn, hợp biếu bạn bè và đồng nghiệp', 400000, 'Nhỏ', 'Truyền thống', '/images/giftboxes/g01.jpg', 50),
-  (2, 'Hộp Phú Quý', 'Hộp vừa, chọn lọc món cao cấp để biếu đối tác', 1040000, 'Vừa', 'Sang trọng', '/images/giftboxes/g02.jpg', 35),
-  (3, 'Hộp Đoàn Viên', 'Hộp lớn đủ đầy cho cả gia đình sum họp', 1230000, 'Lớn', 'Gia đình', '/images/giftboxes/g03.jpg', 25);
+INSERT INTO GiftBoxes (giftbox_id, box_code, name, description, price, size, theme, image_url, stock) VALUES
+  (1, 'GB-001', 'Hộp Xuân An Khang', 'Hộp nhỏ gọn, hợp biếu bạn bè và đồng nghiệp', 400000, 'Nhỏ', 'Truyền thống', '/images/giftboxes/g01.jpg', 50),
+  (2, 'GB-002', 'Hộp Phú Quý', 'Hộp vừa, chọn lọc món cao cấp để biếu đối tác', 1040000, 'Vừa', 'Sang trọng', '/images/giftboxes/g02.jpg', 35),
+  (3, 'GB-003', 'Hộp Đoàn Viên', 'Hộp lớn đủ đầy cho cả gia đình sum họp', 1230000, 'Lớn', 'Gia đình', '/images/giftboxes/g03.jpg', 25);
 
 -- Thành phần của từng hộp quà
 INSERT INTO GiftBox_Items (giftbox_item_id, giftbox_id, product_id, combo_id, quantity) VALUES
