@@ -1,22 +1,19 @@
-const cors = require("cors");
 const express = require("express");
 const path = require("node:path");
+const cors = require("cors");
 
 require("dotenv").config({
     path: path.join(__dirname, ".env"),
     quiet: true
 });
 
-const healthRoutes = require(
-    "./src/routes/health.routes"
-);
+const healthRoutes = require("./src/routes/health.routes");
+const productRoutes = require("./src/routes/products");
 
 const {
     notFound,
     errorHandler
-} = require(
-    "./src/middleware/error.middleware"
-);
+} = require("./src/middleware/error.middleware");
 
 const {
     closeDatabase
@@ -27,25 +24,16 @@ const app = express();
 const PORT = Number(process.env.PORT || 3000);
 
 app.disable("x-powered-by");
-const allowedOrigins = (
-    process.env.FRONTEND_ORIGINS ||
-    "http://127.0.0.1:5500"
-).split(",").map(origin => origin.trim());
 
+// Cho phép CORS kèm credentials để api-client.js gọi API mượt mà
 app.use(cors({
-    origin: allowedOrigins,
-    credentials: true,
-    methods: [
-        "GET",
-        "POST",
-        "PATCH",
-        "DELETE",
-        "OPTIONS"
-    ],
-    allowedHeaders: [
-        "Content-Type",
-        "X-CSRF-Token"
-    ]
+    origin: function (origin, callback) {
+        if (!origin || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+            return callback(null, true);
+        }
+        return callback(new Error("Not allowed by CORS"));
+    },
+    credentials: true
 }));
 
 // Cho phép API đọc dữ liệu JSON
@@ -55,6 +43,9 @@ app.use(express.json({
 
 // Đăng ký Health API
 app.use("/api/health", healthRoutes);
+
+// Đăng ký Products API
+app.use("/api/products", productRoutes);
 
 // Xử lý API không tồn tại và lỗi
 app.use(notFound);

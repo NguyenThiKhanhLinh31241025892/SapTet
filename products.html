@@ -12,111 +12,11 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/products.css">
   <link rel="stylesheet" href="css/hover-motion.css">
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/products.css">
-  <script src="js/api-config.js"></script>
-  <script src="js/api-client.js"></script>
-  <script src="js/products-page.js"></script>
 </head>
 
 <body class="page-products">
-<header class="site-header">
-        <div class="header-container">
-
-            <!-- Logo -->
-            <a href="index.html" class="logo" aria-label="Sắp Tết - Trang chủ">
-                <img src="images/logo-sap-tet.png" alt="Sắp Tết">
-            </a>
-
-            <!-- Navigation -->
-            <nav class="main-nav" aria-label="Điều hướng chính">
-                <a href="index.html" class="nav-link">Trang chủ</a>
-                <a href="products.html" class="nav-link active" aria-current="page">Hộp quà Tết</a>
-                <a href="customize.html" class="nav-link">Tự thiết kế hộp quà</a>
-                <a href="about.html" class="nav-link">Về Sắp Tết</a>
-                <a href="cart.html" class="nav-link cart-link" aria-label="Giỏ hàng" data-cart-link>
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                    >
-                        <circle cx="8" cy="21" r="1"></circle>
-                        <circle cx="19" cy="21" r="1"></circle>
-                        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
-                    </svg>
-                    <span class="cart-count" data-cart-count hidden>0</span>
-                </a>
-                
-                <span class="login-link login-placeholder" title="Đăng nhập chưa được triển khai trong Buổi 2">
-                    <svg
-                        class="login-icon"
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="22"
-                        height="22"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                    >
-                        <circle cx="12" cy="8" r="4"></circle>
-                        <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>
-                    </svg>
-
-                    <span class="login-text">Tài khoản (demo)</span>
-                </span>
-            </nav>
-        </div>
-    </header>
-
-<!-- BREADCRUMB: matches the About page navigation pattern -->
-<nav class="breadcrumb products-breadcrumb" aria-label="Đường dẫn trang">
-  <ol class="products-breadcrumb__inner">
-    <li><a href="index.html">Trang chủ</a></li>
-    <li aria-current="page">Hộp quà Tết</li>
-  </ol>
-</nav>
-
-<main>
-  <section class="catalog-hero" data-reveal="fade" data-parallax="0.055">
-    <div class="catalog-container">
-      <p class="catalog-eyebrow">Sắp Tết · Bộ sưu tập quà Tết</p>
-      <h1>Hộp quà Tết phối sẵn</h1>
-      <p>Khám phá những combo được Sắp Tết tuyển chọn và kết hợp chỉn chu, sẵn sàng trao gửi yêu thương trong dịp đầu xuân.</p>
-      <a class="catalog-cta st-btn st-btn--primary st-btn--lg" href="customize.html">Tự thiết kế hộp quà →</a>
-    </div>
-  </section>
-
-  <section class="catalog-products" data-reveal="up">
-    <div class="catalog-container">
-      <h2>Khám phá các combo hộp quà</h2>
-      <p class="catalog-subtitle">Tìm hộp quà theo tên, danh mục hoặc mức giá phù hợp.</p>
-      <div class="catalog-controls st-glass-panel st-glass-panel--cream" data-reveal="up" role="search" aria-label="Tìm kiếm, lọc và sắp xếp hộp quà">
-        <label class="catalog-control"><span>Tìm theo tên</span>
-          <input id="combo-search" type="search" placeholder="Ví dụ: Phúc Lộc" autocomplete="off">
-        </label>
-        <label class="catalog-control"><span>Danh mục</span>
-          <select id="combo-category"><option value="">Tất cả danh mục</option></select>
-        </label>
-        <label class="catalog-control"><span>Sắp xếp theo giá</span>
-          <select id="combo-sort">
-            <option value="default">Mặc định</option>
-            <option value="asc">Giá tăng dần</option>
-            <option value="desc">Giá giảm dần</option>
-          </select>
-        </label>
   <header class="site-header">
     <div class="header-container">
-
       <!-- Logo -->
       <a href="index.html" class="logo" aria-label="Sắp Tết - Trang chủ">
         <img src="images/logo-sap-tet.png" alt="Sắp Tết">
@@ -145,28 +45,36 @@
             <circle cx="12" cy="8" r="4"></circle>
             <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>
           </svg>
-
           <span class="login-text">Tài khoản (demo)</span>
         </span>
       </nav>
     </div>
   </header>
+
+  <!-- BREADCRUMB -->
+  <nav class="breadcrumb products-breadcrumb" aria-label="Đường dẫn trang">
+    <ol class="products-breadcrumb__inner">
+      <li><a href="index.html">Trang chủ</a></li>
+      <li aria-current="page">Hộp quà Tết</li>
+    </ol>
+  </nav>
+
   <main>
-    <section class="catalog-hero">
+    <section class="catalog-hero" data-reveal="fade" data-parallax="0.055">
       <div class="catalog-container">
         <p class="catalog-eyebrow">Sắp Tết · Bộ sưu tập quà Tết</p>
         <h1>Hộp quà Tết phối sẵn</h1>
-        <p>Khám phá những combo được Sắp Tết tuyển chọn và kết hợp chỉn chu, sẵn sàng trao gửi yêu thương trong dịp đầu
-          xuân.</p>
-        <a class="catalog-cta" href="customize.html">Tự thiết kế hộp quà →</a>
+        <p>Khám phá những combo được Sắp Tết tuyển chọn và kết hợp chỉn chu, sẵn sàng trao gửi yêu thương trong dịp đầu xuân.</p>
+        <a class="catalog-cta st-btn st-btn--primary st-btn--lg" href="customize.html">Tự thiết kế hộp quà →</a>
       </div>
     </section>
 
-    <section class="catalog-products">
+    <section class="catalog-products" data-reveal="up">
       <div class="catalog-container">
         <h2>Khám phá các combo hộp quà</h2>
         <p class="catalog-subtitle">Tìm hộp quà theo tên, danh mục hoặc mức giá phù hợp.</p>
-        <div class="catalog-controls" role="search" aria-label="Tìm kiếm, lọc và sắp xếp hộp quà">
+        <div class="catalog-controls st-glass-panel st-glass-panel--cream" data-reveal="up" role="search"
+          aria-label="Tìm kiếm, lọc và sắp xếp hộp quà">
           <label class="catalog-control"><span>Tìm theo tên</span>
             <input id="combo-search" type="search" placeholder="Ví dụ: Phúc Lộc" autocomplete="off">
           </label>
@@ -189,37 +97,17 @@
           <p class="catalog-empty">Đang tải danh sách hộp quà...</p>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section class="catalog-container catalog-bottom st-glass-panel st-glass-panel--cream" data-reveal="scale">
-    <h2>Muốn tự tay phối một hộp quà?</h2>
-    <p>Lựa chọn bao bì và những món quà phù hợp với sở thích của bạn.</p>
-    <a class="catalog-cta catalog-cta--outline st-btn st-btn--primary st-btn--lg" href="customize.html">Bắt đầu tự thiết kế →</a>
-  </section>
-</main>
-<footer class="site-footer" id="lien-he">
-  <div class="footer-main">
-
-    <!-- LEFT: BRAND -->
-    <div class="footer-brand">
-      <a href="index.html" class="footer-logo" aria-label="Sắp Tết - Trang chủ">
-        <img
-          src="images/sap-tet-logo-white.png"
-          alt="Sắp Tết"
-        >
-      </a>
     </section>
 
-    <section class="catalog-container catalog-bottom">
+    <section class="catalog-container catalog-bottom st-glass-panel st-glass-panel--cream" data-reveal="scale">
       <h2>Muốn tự tay phối một hộp quà?</h2>
       <p>Lựa chọn bao bì và những món quà phù hợp với sở thích của bạn.</p>
-      <a class="catalog-cta catalog-cta--outline" href="customize.html">Bắt đầu tự thiết kế →</a>
+      <a class="catalog-cta catalog-cta--outline st-btn st-btn--primary st-btn--lg" href="customize.html">Bắt đầu tự thiết kế →</a>
     </section>
   </main>
+
   <footer class="site-footer" id="lien-he">
     <div class="footer-main">
-
       <!-- LEFT: BRAND -->
       <div class="footer-brand">
         <a href="index.html" class="footer-logo" aria-label="Sắp Tết - Trang chủ">
@@ -240,10 +128,8 @@
 
       <!-- RIGHT: NAVIGATION + CONNECTION -->
       <div class="footer-right">
-
         <!-- DISCOVER + SUPPORT -->
         <div class="footer-navigation">
-
           <div class="footer-column">
             <h3>Khám phá</h3>
             <a href="index.html">Trang chủ</a>
@@ -258,25 +144,18 @@
             <span class="footer-placeholder" title="Nội dung đang hoàn thiện">Câu hỏi thường gặp</span>
             <a href="#lien-he">Liên hệ</a>
           </div>
-
         </div>
 
         <!-- CONNECT -->
         <div class="footer-connect">
           <h3>Kết nối với Sắp Tết</h3>
-
-          <p>
-            Cùng Sắp Tết trao gửi những món quà
-            xuân ý nghĩa.
-          </p>
-
+          <p>Cùng Sắp Tết trao gửi những món quà xuân ý nghĩa.</p>
           <div class="footer-socials">
             <span class="footer-social-placeholder" title="Đang cập nhật kênh Facebook">Facebook</span>
             <span class="footer-social-placeholder" title="Đang cập nhật kênh Instagram">Instagram</span>
             <span class="footer-social-placeholder" title="Đang cập nhật kênh Email">Email</span>
           </div>
         </div>
-
       </div>
     </div>
 
@@ -284,19 +163,12 @@
     <div class="footer-bottom">
       <p>© 2026 Sắp Tết. All rights reserved.</p>
     </div>
-  </div>
-
-  <!-- COPYRIGHT -->
-  <div class="footer-bottom">
-    <p>© 2026 Sắp Tết. All rights reserved.</p>
-  </div>
-</footer>
-<script src="data/products.js"></script>
-<script src="js/shared-ui.js"></script>
-<script src="js/cart.js"></script>
-<script src="js/products-page.js"></script>
   </footer>
+
   <script src="data/products.js"></script>
+  <script src="js/api-config.js"></script>
+<script src="js/api-client.js"></script>
+  <script src="js/shared-ui.js"></script>
   <script src="js/cart.js"></script>
   <script src="js/products-page.js"></script>
 </body>
