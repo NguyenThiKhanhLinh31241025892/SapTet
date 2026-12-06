@@ -1,20 +1,25 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Chi tiết hộp quà Tết | Sắp Tết</title>
-  <meta name="description" content="Khám phá thông tin chi tiết các combo hộp quà Tết phối sẵn tại Sắp Tết.">
-  <meta name="theme-color" content="#fffdf8">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/detail.css">
-  <link rel="stylesheet" href="css/hover-motion.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết hộp quà Tết | Sắp Tết</title>
+    <meta name="description" content="Khám phá thông tin chi tiết các combo hộp quà Tết phối sẵn tại Sắp Tết.">
+    <meta name="theme-color" content="#fffdf8">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/detail.css">
+    <link rel="stylesheet" href="css/hover-motion.css">
+    <script src="js/api-config.js"></script>
+    <script src="js/api-client.js"></script>
 </head>
+
 <body class="page-product-detail">
-<header class="site-header">
+    <header class="site-header">
         <div class="header-container">
 
             <!-- Logo -->
@@ -29,37 +34,20 @@
                 <a href="customize.html" class="nav-link">Tự thiết kế hộp quà</a>
                 <a href="about.html" class="nav-link">Về Sắp Tết</a>
                 <a href="cart.html" class="nav-link cart-link" aria-label="Giỏ hàng" data-cart-link>
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                    >
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="8" cy="21" r="1"></circle>
                         <circle cx="19" cy="21" r="1"></circle>
-                        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
+                        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12">
+                        </path>
                     </svg>
                     <span class="cart-count" data-cart-count hidden>0</span>
                 </a>
-                
+
                 <span class="login-link login-placeholder" title="Đăng nhập chưa được triển khai trong Buổi 2">
-                    <svg
-                        class="login-icon"
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="22"
-                        height="22"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                    >
+                    <svg class="login-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
                         <circle cx="12" cy="8" r="4"></circle>
                         <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>
                     </svg>
@@ -70,145 +58,145 @@
         </div>
     </header>
 
-<main class="detail-main">
-  <div class="detail-container">
-    <nav class="detail-breadcrumb" aria-label="Đường dẫn trang">
-      <a href="index.html">Trang chủ</a>
-      <span aria-hidden="true">/</span>
-      <a href="products.html">Hộp quà Tết</a>
-      <span aria-hidden="true">/</span>
-      <span id="detail-breadcrumb-name">Chi tiết combo</span>
-    </nav>
+    <main class="detail-main">
+        <div class="detail-container">
+            <nav class="detail-breadcrumb" aria-label="Đường dẫn trang">
+                <a href="index.html">Trang chủ</a>
+                <span aria-hidden="true">/</span>
+                <a href="products.html">Hộp quà Tết</a>
+                <span aria-hidden="true">/</span>
+                <span id="detail-breadcrumb-name">Chi tiết combo</span>
+            </nav>
 
-    <section class="detail-view" id="detail-view" aria-labelledby="detail-name" hidden>
-      <div class="detail-gallery" data-reveal="left">
-        <div class="detail-image-frame" data-parallax="0.028">
-          <span class="st-image-shine" aria-hidden="true"></span>
-          <span class="detail-image-kicker">SẮP TẾT · GIFT COLLECTION</span>
-          <span class="detail-image-ornament" aria-hidden="true">✦</span>
-          <img id="detail-image" src="" alt="" fetchpriority="high">
-          <span class="detail-image-caption">COMBO HỘP QUÀ PHỐI SẴN</span>
+            <section class="detail-view" id="detail-view" aria-labelledby="detail-name" hidden>
+                <div class="detail-gallery" data-reveal="left">
+                    <div class="detail-image-frame" data-parallax="0.028">
+                        <span class="st-image-shine" aria-hidden="true"></span>
+                        <span class="detail-image-kicker">SẮP TẾT · GIFT COLLECTION</span>
+                        <span class="detail-image-ornament" aria-hidden="true">✦</span>
+                        <img id="detail-image" src="" alt="" fetchpriority="high">
+                        <span class="detail-image-caption">COMBO HỘP QUÀ PHỐI SẴN</span>
+                    </div>
+                    <p class="detail-gallery-note">Một lựa chọn quà Tết được Sắp Tết tuyển chọn và phối sẵn.</p>
+                </div>
+
+                <div class="detail-information st-glass-panel st-glass-panel--cream" data-reveal="right">
+                    <p class="detail-eyebrow">BỘ SƯU TẬP HỘP QUÀ TẾT</p>
+                    <p class="detail-code">Mã combo: <strong id="detail-id"></strong></p>
+                    <h1 id="detail-name"></h1>
+                    <p class="detail-category" id="detail-category"></p>
+                    <p class="detail-price" id="detail-price"></p>
+                    <p class="detail-description" id="detail-description"></p>
+
+                    <div class="detail-highlights" aria-label="Thông tin sản phẩm">
+                        <div class="detail-highlight">
+                            <span class="detail-highlight__icon" aria-hidden="true">✦</span>
+                            <span>Combo hộp quà phối sẵn</span>
+                        </div>
+                        <div class="detail-highlight">
+                            <span class="detail-highlight__icon" aria-hidden="true">✦</span>
+                            <span>Thông tin lấy trực tiếp từ dữ liệu sản phẩm</span>
+                        </div>
+                    </div>
+
+                    <div class="detail-purchase">
+                        <button class="st-btn st-btn--primary st-btn--lg detail-add-button" id="detail-add-button"
+                            type="button">
+                            <span>Thêm vào giỏ hàng</span>
+                            <span class="detail-add-arrow" aria-hidden="true">→</span>
+                        </button>
+                        <p class="detail-status" id="detail-status" role="status" aria-live="polite"></p>
+                    </div>
+
+                    <a class="detail-back-link" href="products.html">← Quay lại danh sách hộp quà</a>
+                </div>
+            </section>
+
+            <section class="detail-not-found" data-reveal="scale" id="detail-not-found" role="alert" hidden>
+                <span class="detail-not-found__ornament" aria-hidden="true">✦</span>
+                <p class="detail-eyebrow">SẮP TẾT · GIFT COLLECTION</p>
+                <h1>Không tìm thấy hộp quà</h1>
+                <p id="detail-error-message">Mã combo không hợp lệ hoặc hộp quà hiện không có trong danh sách.</p>
+                <a class="st-btn st-btn--primary st-btn--lg detail-add-button detail-add-button--link"
+                    href="products.html">Quay lại danh sách hộp quà <span aria-hidden="true">→</span></a>
+            </section>
         </div>
-        <p class="detail-gallery-note">Một lựa chọn quà Tết được Sắp Tết tuyển chọn và phối sẵn.</p>
-      </div>
+    </main>
 
-      <div class="detail-information st-glass-panel st-glass-panel--cream" data-reveal="right">
-        <p class="detail-eyebrow">BỘ SƯU TẬP HỘP QUÀ TẾT</p>
-        <p class="detail-code">Mã combo: <strong id="detail-id"></strong></p>
-        <h1 id="detail-name"></h1>
-        <p class="detail-category" id="detail-category"></p>
-        <p class="detail-price" id="detail-price"></p>
-        <p class="detail-description" id="detail-description"></p>
+    <footer class="site-footer" id="lien-he">
+        <div class="footer-main">
 
-        <div class="detail-highlights" aria-label="Thông tin sản phẩm">
-          <div class="detail-highlight">
-            <span class="detail-highlight__icon" aria-hidden="true">✦</span>
-            <span>Combo hộp quà phối sẵn</span>
-          </div>
-          <div class="detail-highlight">
-            <span class="detail-highlight__icon" aria-hidden="true">✦</span>
-            <span>Thông tin lấy trực tiếp từ dữ liệu sản phẩm</span>
-          </div>
+            <!-- LEFT: BRAND -->
+            <div class="footer-brand">
+                <a href="index.html" class="footer-logo" aria-label="Sắp Tết - Trang chủ">
+                    <img src="images/sap-tet-logo-white.png" alt="Sắp Tết">
+                </a>
+
+                <p class="footer-tagline">
+                    Gói trọn yêu thương,<br>
+                    trao gửi ngày xuân.
+                </p>
+
+                <p class="footer-description">
+                    Mỗi món quà là một lời chúc,
+                    mỗi lần trao tay là một khoảnh khắc
+                    yêu thương được gìn giữ.
+                </p>
+            </div>
+
+            <!-- RIGHT: NAVIGATION + CONNECTION -->
+            <div class="footer-right">
+
+                <!-- DISCOVER + SUPPORT -->
+                <div class="footer-navigation">
+
+                    <div class="footer-column">
+                        <h3>Khám phá</h3>
+                        <a href="index.html">Trang chủ</a>
+                        <a href="products.html">Bộ sưu tập quà Tết</a>
+                        <a href="customize.html">Tự thiết kế hộp quà</a>
+                        <a href="about.html#story-title">Câu chuyện Sắp Tết</a>
+                    </div>
+
+                    <div class="footer-column">
+                        <h3>Hỗ trợ</h3>
+                        <span class="footer-placeholder" title="Nội dung đang hoàn thiện">Hướng dẫn đặt quà</span>
+                        <span class="footer-placeholder" title="Nội dung đang hoàn thiện">Câu hỏi thường gặp</span>
+                        <a href="#lien-he">Liên hệ</a>
+                    </div>
+
+                </div>
+
+                <!-- CONNECT -->
+                <div class="footer-connect">
+                    <h3>Kết nối với Sắp Tết</h3>
+
+                    <p>
+                        Cùng Sắp Tết trao gửi những món quà
+                        xuân ý nghĩa.
+                    </p>
+
+                    <div class="footer-socials">
+                        <span class="footer-social-placeholder" title="Đang cập nhật kênh Facebook">Facebook</span>
+                        <span class="footer-social-placeholder" title="Đang cập nhật kênh Instagram">Instagram</span>
+                        <span class="footer-social-placeholder" title="Đang cập nhật kênh Email">Email</span>
+                    </div>
+                </div>
+
+            </div>
         </div>
 
-        <div class="detail-purchase">
-          <button class="st-btn st-btn--primary st-btn--lg detail-add-button" id="detail-add-button" type="button">
-            <span>Thêm vào giỏ hàng</span>
-            <span class="detail-add-arrow" aria-hidden="true">→</span>
-          </button>
-          <p class="detail-status" id="detail-status" role="status" aria-live="polite"></p>
+        <!-- COPYRIGHT -->
+        <div class="footer-bottom">
+            <p>© 2026 Sắp Tết. All rights reserved.</p>
         </div>
+    </footer>
 
-        <a class="detail-back-link" href="products.html">← Quay lại danh sách hộp quà</a>
-      </div>
-    </section>
-
-    <section class="detail-not-found" data-reveal="scale" id="detail-not-found" role="alert" hidden>
-      <span class="detail-not-found__ornament" aria-hidden="true">✦</span>
-      <p class="detail-eyebrow">SẮP TẾT · GIFT COLLECTION</p>
-      <h1>Không tìm thấy hộp quà</h1>
-      <p id="detail-error-message">Mã combo không hợp lệ hoặc hộp quà hiện không có trong danh sách.</p>
-      <a class="st-btn st-btn--primary st-btn--lg detail-add-button detail-add-button--link" href="products.html">Quay lại danh sách hộp quà <span aria-hidden="true">→</span></a>
-    </section>
-  </div>
-</main>
-
-<footer class="site-footer" id="lien-he">
-  <div class="footer-main">
-
-    <!-- LEFT: BRAND -->
-    <div class="footer-brand">
-      <a href="index.html" class="footer-logo" aria-label="Sắp Tết - Trang chủ">
-        <img
-          src="images/sap-tet-logo-white.png"
-          alt="Sắp Tết"
-        >
-      </a>
-
-      <p class="footer-tagline">
-        Gói trọn yêu thương,<br>
-        trao gửi ngày xuân.
-      </p>
-
-      <p class="footer-description">
-        Mỗi món quà là một lời chúc,
-        mỗi lần trao tay là một khoảnh khắc
-        yêu thương được gìn giữ.
-      </p>
-    </div>
-
-    <!-- RIGHT: NAVIGATION + CONNECTION -->
-    <div class="footer-right">
-
-      <!-- DISCOVER + SUPPORT -->
-      <div class="footer-navigation">
-
-        <div class="footer-column">
-          <h3>Khám phá</h3>
-          <a href="index.html">Trang chủ</a>
-          <a href="products.html">Bộ sưu tập quà Tết</a>
-          <a href="customize.html">Tự thiết kế hộp quà</a>
-          <a href="about.html#story-title">Câu chuyện Sắp Tết</a>
-        </div>
-
-        <div class="footer-column">
-          <h3>Hỗ trợ</h3>
-          <span class="footer-placeholder" title="Nội dung đang hoàn thiện">Hướng dẫn đặt quà</span>
-          <span class="footer-placeholder" title="Nội dung đang hoàn thiện">Câu hỏi thường gặp</span>
-          <a href="#lien-he">Liên hệ</a>
-        </div>
-
-      </div>
-
-      <!-- CONNECT -->
-      <div class="footer-connect">
-        <h3>Kết nối với Sắp Tết</h3>
-
-        <p>
-          Cùng Sắp Tết trao gửi những món quà
-          xuân ý nghĩa.
-        </p>
-
-        <div class="footer-socials">
-          <span class="footer-social-placeholder" title="Đang cập nhật kênh Facebook">Facebook</span>
-          <span class="footer-social-placeholder" title="Đang cập nhật kênh Instagram">Instagram</span>
-          <span class="footer-social-placeholder" title="Đang cập nhật kênh Email">Email</span>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- COPYRIGHT -->
-  <div class="footer-bottom">
-    <p>© 2026 Sắp Tết. All rights reserved.</p>
-  </div>
-</footer>
-
-<!-- Dữ liệu phải được tải trước file xử lý trang chi tiết. -->
-<script src="data/products.js"></script>
-<script src="js/shared-ui.js"></script>
-<script src="js/cart.js"></script>
-<script src="js/detail.js"></script>
+    <!-- Dữ liệu phải được tải trước file xử lý trang chi tiết. -->
+    <script src="data/products.js"></script>
+    <script src="js/shared-ui.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/detail.js"></script>
 </body>
+
 </html>
