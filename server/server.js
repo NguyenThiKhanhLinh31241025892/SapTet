@@ -1,6 +1,7 @@
 const express = require("express");
 const path = require("node:path");
 const cors = require("cors");
+const voucherRoutes = require("./src/routes/vouchers");
 
 require("dotenv").config({
     path: path.join(__dirname, ".env"),
@@ -46,6 +47,7 @@ app.use("/api/health", healthRoutes);
 
 // Đăng ký Products API
 app.use("/api/products", productRoutes);
+app.use("/api/vouchers", voucherRoutes);
 
 // Xử lý API không tồn tại và lỗi
 app.use(notFound);
