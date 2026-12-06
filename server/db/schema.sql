@@ -65,6 +65,7 @@ CREATE TABLE Vouchers (
 -- ---------------------------------------------------------------------
 CREATE TABLE Products (
   product_id      INT AUTO_INCREMENT PRIMARY KEY,
+  product_code    VARCHAR(30)   NOT NULL,
   name            VARCHAR(100)  NOT NULL,
   description     VARCHAR(255)  NULL,
   price           DECIMAL(12,2) NOT NULL,
@@ -76,6 +77,7 @@ CREATE TABLE Products (
   recipient       VARCHAR(30)   NULL,
   is_vegetarian   TINYINT(1)    NULL,
   shelf_life_days INT           NULL,
+  CONSTRAINT uq_products_code UNIQUE (product_code),
   CONSTRAINT chk_products_price CHECK (price >= 0),
   CONSTRAINT chk_products_stock CHECK (stock >= 0),
   CONSTRAINT chk_products_shelf CHECK (shelf_life_days IS NULL OR shelf_life_days > 0),
@@ -89,6 +91,7 @@ CREATE TABLE Products (
 -- ---------------------------------------------------------------------
 CREATE TABLE Combos (
   combo_id         INT AUTO_INCREMENT PRIMARY KEY,
+  combo_code       VARCHAR(30)   NOT NULL,
   name             VARCHAR(100)  NOT NULL,
   description      VARCHAR(255)  NULL,
   price            DECIMAL(12,2) NOT NULL,
@@ -101,6 +104,7 @@ CREATE TABLE Combos (
   recipient        VARCHAR(30)   NULL,
   is_vegetarian    TINYINT(1)    NULL,
   shelf_life_days  INT           NULL,
+  CONSTRAINT uq_combos_code      UNIQUE (combo_code),
   CONSTRAINT chk_combos_price    CHECK (price >= 0),
   CONSTRAINT chk_combos_stock    CHECK (stock >= 0),
   CONSTRAINT chk_combos_discount CHECK (discount_percent IS NULL OR discount_percent BETWEEN 0 AND 100),
@@ -115,6 +119,7 @@ CREATE TABLE Combos (
 -- ---------------------------------------------------------------------
 CREATE TABLE GiftBoxes (
   giftbox_id  INT AUTO_INCREMENT PRIMARY KEY,
+  box_code    VARCHAR(30)   NOT NULL,
   name        VARCHAR(100)  NOT NULL,
   description VARCHAR(255)  NULL,
   price       DECIMAL(12,2) NOT NULL,
@@ -122,6 +127,7 @@ CREATE TABLE GiftBoxes (
   theme       VARCHAR(50)   NULL,
   image_url   VARCHAR(255)  NULL,
   stock       INT           NOT NULL DEFAULT 0,
+  CONSTRAINT uq_giftboxes_code UNIQUE (box_code),
   CONSTRAINT chk_giftboxes_price CHECK (price >= 0),
   CONSTRAINT chk_giftboxes_stock CHECK (stock >= 0)
 ) ENGINE=InnoDB;
