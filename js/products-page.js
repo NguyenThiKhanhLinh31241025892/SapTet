@@ -1,48 +1,71 @@
-// SẮP TẾT - Bước 2 + Bước 3: Combo phối sẵn, tìm kiếm / lọc / sắp xếp và thêm giỏ.
+// SẮP TẾT - Bước 2 + Bước 3: Combo phối sẵn từ API, tìm kiếm / lọc / sắp xếp và thêm giỏ.
 "use strict";
 
 (function () {
+  const API_BASE = "http://127.0.0.1:3000";
   const comboList = document.querySelector("#combo-list");
   const searchInput = document.querySelector("#combo-search");
   const categoryInput = document.querySelector("#combo-category");
   const sortInput = document.querySelector("#combo-sort");
   const results = document.querySelector("#combo-results");
   const notice = document.querySelector("#combo-notice");
-  const combos = typeof products !== "undefined" && Array.isArray(products)
-    ? products.filter((product) => product.isCombo === true)
-    : [];
+
+  let combos = [];
 
   function formatVND(amount) {
     return `${new Intl.NumberFormat("vi-VN").format(amount)}đ`;
   }
+
   function escapeHTML(value) {
-    return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-  }
-  // Hỗ trợ gõ "phuc loc" để tìm "Phúc Lộc".
-  function normalizeText(value) {
-    return String(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-      .replace(/đ/g, "d").replace(/Đ/g, "D").toLocaleLowerCase("vi-VN").trim();
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
-  // Hàm renderProducts(list) theo Prompt 2 của thầy.
+  // Hỗ trợ gõ "phuc loc" để tìm "Phúc Lộc".
+  function normalizeText(value) {
+    return String(value ?? "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d")
+      .replace(/Đ/g, "D")
+      .toLocaleLowerCase("vi-VN")
+      .trim();
+  }
+
+  // Chuẩn hóa đường dẫn ảnh trả về từ API (bỏ dấu / ở đầu nếu mở file tĩnh để không bị gãy ảnh)
+  function resolveImageURL(rawUrl) {
+    if (!rawUrl) return "images/logo-sap-tet.png";
+    if (/^https?:\/\//i.test(rawUrl)) return rawUrl;
+    return rawUrl.replace(/^\/+/, "");
+  }
+
   function renderProducts(list) {
     if (!comboList) return;
     if (!Array.isArray(list) || list.length === 0) {
       comboList.innerHTML = '<p class="catalog-empty">Không tìm thấy hộp quà phù hợp với điều kiện đã chọn.</p>';
       return;
     }
+
     comboList.innerHTML = list.map((product) => {
-      const id = escapeHTML(product.id);
+      // Ưu tiên dùng mã code (CB-001) để khớp với API /api/products/:code và giỏ hàng cũ
+      const productId = String(product.code || product.id);
+      const id = escapeHTML(productId);
       const name = escapeHTML(product.name);
-      const detailURL = `product-detail.html?id=${encodeURIComponent(product.id)}`;
+      const category = escapeHTML(product.category || "Hộp quà Tết");
+      const imageSrc = escapeHTML(resolveImageURL(product.imageUrl || product.image));
+      const detailURL = `product-detail.html?id=${encodeURIComponent(productId)}`;
+
       return `
         <article class="catalog-card">
           <a class="catalog-card__image" href="${detailURL}" aria-label="Xem chi tiết ${name}">
-            <img src="${escapeHTML(product.image)}" alt="${name}" loading="lazy">
+            <img src="${imageSrc}" alt="${name}" loading="lazy">
           </a>
           <div class="catalog-card__body">
-            <p class="catalog-card__tag">${escapeHTML(product.category)}</p>
+            <p class="catalog-card__tag">${category}</p>
             <h3>${name}</h3>
             <p class="catalog-card__price">${formatVND(product.price)}</p>
             <a class="catalog-card__link" href="${detailURL}">Xem chi tiết →</a>
@@ -52,51 +75,88 @@
     }).join("");
   }
 
+  function populateCategories(list) {
+    // Giữ lại option đầu tiên ("Tất cả danh mục")
+    categoryInput.innerHTML = '<option value="">Tất cả danh mục</option>';
+    const uniqueCategories = Array.from(
+      new Set(list.map((product) => product.category).filter(Boolean))
+    );
+    uniqueCategories.forEach((category) => {
+      const option = document.createElement("option");
+      option.value = category;
+      option.textContent = category;
+      categoryInput.appendChild(option);
+    });
+  }
+
   function applyFilters() {
     const search = normalizeText(searchInput.value);
     const category = categoryInput.value;
     const sorted = combos.filter((product) =>
       normalizeText(product.name).includes(search) && (!category || product.category === category)
     );
-    if (sortInput.value === "asc") sorted.sort((a, b) => a.price - b.price);
-    if (sortInput.value === "desc") sorted.sort((a, b) => b.price - a.price);
+
+    if (sortInput.value === "asc") sorted.sort((a, b) => Number(a.price) - Number(b.price));
+    if (sortInput.value === "desc") sorted.sort((a, b) => Number(b.price) - Number(a.price));
+
     renderProducts(sorted);
     results.textContent = `Hiển thị ${sorted.length}/${combos.length} hộp quà`;
     notice.textContent = "";
+  }
+
+  async function loadCombosFromAPI() {
+    comboList.innerHTML = '<p class="catalog-empty">Đang tải danh sách hộp quà...</p>';
+    results.textContent = "";
+
+    try {
+      const response = await fetch(`${API_BASE}/api/products?type=combo&limit=100`);
+      const payload = await response.json();
+
+      if (!response.ok || !payload.success) {
+        throw new Error(payload.message || "Không thể tải dữ liệu từ máy chủ.");
+      }
+
+      const items = payload.data && Array.isArray(payload.data.items)
+        ? payload.data.items
+        : [];
+
+      combos = items;
+      populateCategories(combos);
+      applyFilters();
+    } catch (error) {
+      console.error("Lỗi khi gọi API /api/products?type=combo:", error);
+      comboList.innerHTML =
+        '<p class="catalog-empty">Không kết nối được với máy chủ dữ liệu (Backend). Vui lòng kiểm tra server đang chạy ở cổng 3000.</p>';
+      results.textContent = "Hiển thị 0/0 hộp quà";
+    }
   }
 
   if (!comboList || !searchInput || !categoryInput || !sortInput) {
     console.error("Thiếu vùng danh sách hoặc bộ lọc trên products.html");
     return;
   }
-  if (typeof products === "undefined" || !Array.isArray(products)) {
-    console.error("Không tải được data/products.js");
-  }
-
-  Array.from(new Set(combos.map((product) => product.category))).forEach((category) => {
-    const option = document.createElement("option");
-    option.value = category;
-    option.textContent = category;
-    categoryInput.appendChild(option);
-  });
 
   searchInput.addEventListener("input", applyFilters);
   categoryInput.addEventListener("change", applyFilters);
   sortInput.addEventListener("change", applyFilters);
+
   comboList.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-add-cart]");
     if (!button) return;
     const id = button.dataset.addCart;
+
     if (typeof window.addToCart !== "function") {
       notice.textContent = "Chưa nạp được chức năng giỏ hàng. Vui lòng thử lại.";
       console.error("Thiếu js/cart.js trên products.html");
       return;
     }
+
     const ok = window.addToCart(id);
-    const chosen = combos.find((product) => product.id === id);
+    const chosen = combos.find((product) => String(product.code || product.id) === id);
     notice.textContent = ok && chosen
       ? `Đã thêm ${chosen.name} vào giỏ. Nhấn biểu tượng giỏ hàng để xem.`
       : "Không thể thêm sản phẩm vào giỏ hàng.";
   });
-  applyFilters();
+
+  loadCombosFromAPI();
 })();
