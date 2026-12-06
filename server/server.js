@@ -9,6 +9,7 @@ require("dotenv").config({
 const healthRoutes = require(
     "./src/routes/health.routes"
 );
+const productRoutes = require("./src/routes/products");
 
 const {
     notFound,
@@ -27,6 +28,17 @@ const PORT = Number(process.env.PORT || 3000);
 
 app.disable("x-powered-by");
 
+// Cho phép CORS để Frontend gọi API không bị trình duyệt chặn
+app.use((req, res, next) => {
+    res.header("Access-Control-Allow-Origin", "*");
+    res.header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
+    res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept, Authorization");
+    if (req.method === "OPTIONS") {
+        return res.sendStatus(204);
+    }
+    next();
+});
+
 // Cho phép API đọc dữ liệu JSON
 app.use(express.json({
     limit: "1mb"
@@ -34,6 +46,9 @@ app.use(express.json({
 
 // Đăng ký Health API
 app.use("/api/health", healthRoutes);
+
+// Đăng ký Products API
+app.use("/api/products", productRoutes);
 
 // Xử lý API không tồn tại và lỗi
 app.use(notFound);
