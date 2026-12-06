@@ -1,8 +1,7 @@
-// SẮP TẾT - Bước 2 + Bước 3: Combo phối sẵn từ API, tìm kiếm / lọc / sắp xếp và thêm giỏ.
+// SẮP TẾT - Combo phối sẵn từ API (dùng apiRequest chung của nhóm), tìm kiếm / lọc / sắp xếp và thêm giỏ.
 "use strict";
 
 (function () {
-  const API_BASE = "http://127.0.0.1:3000";
   const comboList = document.querySelector("#combo-list");
   const searchInput = document.querySelector("#combo-search");
   const categoryInput = document.querySelector("#combo-category");
@@ -25,7 +24,6 @@
       .replace(/'/g, "&#39;");
   }
 
-  // Hỗ trợ gõ "phuc loc" để tìm "Phúc Lộc".
   function normalizeText(value) {
     return String(value ?? "")
       .normalize("NFD")
@@ -36,7 +34,6 @@
       .trim();
   }
 
-  // Chuẩn hóa đường dẫn ảnh trả về từ API (bỏ dấu / ở đầu nếu mở file tĩnh để không bị gãy ảnh)
   function resolveImageURL(rawUrl) {
     if (!rawUrl) return "images/logo-sap-tet.png";
     if (/^https?:\/\//i.test(rawUrl)) return rawUrl;
@@ -51,7 +48,6 @@
     }
 
     comboList.innerHTML = list.map((product, index) => {
-      // Ưu tiên dùng mã code (CB-001) để khớp với API /api/products/:code và giỏ hàng
       const productId = String(product.code || product.id);
       const id = escapeHTML(productId);
       const name = escapeHTML(product.name);
@@ -80,7 +76,6 @@
   }
 
   function populateCategories(list) {
-    // Giữ lại option đầu tiên ("Tất cả danh mục")
     categoryInput.innerHTML = '<option value="">Tất cả danh mục</option>';
     const uniqueCategories = Array.from(
       new Set(list.map((product) => product.category).filter(Boolean))
@@ -113,24 +108,13 @@
     results.textContent = "";
 
     try {
-      const response = await fetch(`${API_BASE}/api/products?type=combo&limit=100`);
-      const payload = await response.json();
-
-      if (!response.ok || !payload.success) {
-        throw new Error(payload.message || "Không thể tải dữ liệu từ máy chủ.");
-      }
-
-      const items = payload.data && Array.isArray(payload.data.items)
-        ? payload.data.items
-        : [];
-
-      combos = items;
+      const data = await window.apiRequest("/products?type=combo&limit=100");
+      combos = Array.isArray(data?.items) ? data.items : [];
       populateCategories(combos);
       applyFilters();
     } catch (error) {
-      console.error("Lỗi khi gọi API /api/products?type=combo:", error);
-      comboList.innerHTML =
-        '<p class="catalog-empty">Không kết nối được với máy chủ dữ liệu (Backend). Vui lòng kiểm tra server đang chạy ở cổng 3000.</p>';
+      console.error("Lỗi khi gọi API /products?type=combo:", error);
+      comboList.innerHTML = `<p class="catalog-empty">${escapeHTML(error.message || "Không kết nối được với máy chủ.")}</p>`;
       results.textContent = "Hiển thị 0/0 hộp quà";
     }
   }
@@ -151,7 +135,6 @@
 
     if (typeof window.addToCart !== "function") {
       notice.textContent = "Chưa nạp được chức năng giỏ hàng. Vui lòng thử lại.";
-      console.error("Thiếu js/cart.js trên products.html");
       return;
     }
 

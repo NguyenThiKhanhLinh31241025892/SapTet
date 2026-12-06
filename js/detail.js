@@ -1,5 +1,5 @@
-// BƯỚC 4 - Hiển thị chi tiết combo hộp quà Tết phối sẵn.
-// Nguồn dữ liệu duy nhất: data/products.js
+// BƯỚC 4 - Hiển thị chi tiết combo hộp quà Tết phối sẵn từ Backend API.
+// Nguồn dữ liệu: GET /api/products/:code (qua window.apiRequest)
 "use strict";
 
 (function () {
@@ -27,6 +27,12 @@
     }).format(price);
   }
 
+  function resolveImageURL(rawUrl) {
+    if (!rawUrl) return "images/logo-sap-tet.png";
+    if (/^https?:\/\//i.test(rawUrl)) return rawUrl;
+    return rawUrl.replace(/^\/+/, "");
+  }
+
   function showNotFound(message) {
     if (detailView) detailView.hidden = true;
     if (notFoundView) notFoundView.hidden = false;
@@ -40,79 +46,82 @@
     statusElement.dataset.state = type || "info";
   }
 
-  // Kiểm tra dữ liệu trước khi tìm combo theo ID nhận từ URL.
-  if (!Array.isArray(products)) {
-    showNotFound("Không tải được dữ liệu sản phẩm. Bà vui lòng quay lại danh sách hộp quà.");
-    console.error("Không tìm thấy mảng products từ data/products.js.");
-    return;
-  }
+  async function loadDetailFromAPI() {
+    if (!productId) {
+      showNotFound("Đường dẫn chưa có mã combo. Vui lòng chọn một hộp quà từ trang danh sách.");
+      return;
+    }
 
-  if (!productId) {
-    showNotFound("Đường dẫn chưa có mã combo. Vui lòng chọn một hộp quà từ trang danh sách.");
-    return;
-  }
-
-  // Chỉ tìm những sản phẩm là combo phối sẵn theo data-contract.md.
-  const combo = products.find((product) =>
-    product.id === productId && product.isCombo === true
-  );
-
-  if (!combo) {
-    showNotFound(`Không tìm thấy combo có mã "${productId}". Vui lòng chọn lại hộp quà trong danh sách.`);
-    return;
-  }
-
-  // Đổ dữ liệu vào các vị trí trên giao diện.
-  imageElement.src = combo.image;
-  imageElement.alt = combo.name;
-  idElement.textContent = combo.id;
-  nameElement.textContent = combo.name;
-  categoryElement.textContent = combo.category;
-  priceElement.textContent = formatVND(combo.price);
-  descriptionElement.textContent = combo.description;
-  breadcrumbName.textContent = combo.name;
-
-  document.title = `${combo.name} | Sắp Tết`;
-  const metaDescription = document.querySelector('meta[name="description"]');
-  if (metaDescription) {
-    metaDescription.setAttribute("content", `${combo.name} - ${combo.description}`);
-  }
-
-  detailView.hidden = false;
-  if (window.SapTetUI && typeof window.SapTetUI.reveal === "function") {
-    window.SapTetUI.reveal(detailView);
-  }
-
-  // Gọi hàm giỏ hàng dùng chung theo data-contract.md.
-  // Hàm addToCart(productId) do thành viên phụ trách giỏ hàng tích hợp.
-  addButton.addEventListener("click", function () {
-    if (typeof addToCart !== "function") {
-      showStatus(
-        "Nút đã sẵn sàng kết nối. Chức năng giỏ hàng chưa được tích hợp trong project hiện tại.",
-        "warning"
-      );
-      console.warn("addToCart(productId) chưa được nạp. Vui lòng tích hợp hàm giỏ hàng dùng chung.");
+    if (typeof window.apiRequest !== "function") {
+      showNotFound("Chưa nạp được cấu hình kết nối API (api-client.js).");
       return;
     }
 
     try {
-      const added = addToCart(combo.id);
-      if (added) {
-        if (window.SapTetUI && typeof window.SapTetUI.toast === "function") {
-          window.SapTetUI.toast({ message: `Đã thêm ${combo.name} vào giỏ hàng.`, type: "success" });
-          showStatus("", "success");
-        } else {
-          showStatus(`Đã thêm ${combo.name} vào giỏ hàng. Nhấn biểu tượng giỏ hàng trên thanh điều hướng để xem.`, "success");
-        }
-      } else if (window.SapTetUI && typeof window.SapTetUI.toast === "function") {
-        showStatus("", "error");
-        window.SapTetUI.toast({ message: "Không thể thêm combo vào giỏ hàng. Vui lòng thử lại.", type: "error" });
-      } else {
-        showStatus("Không thể thêm combo vào giỏ hàng. Vui lòng thử lại.", "error");
+      const data = await window.apiRequest(`/products/${encodeURIComponent(productId)}`);
+      const product = data?.product || data;
+
+      if (!product) {
+        showNotFound(`Không tìm thấy sản phẩm có mã "${productId}".`);
+        return;
       }
+
+      const code = String(product.code || product.id || productId);
+
+      imageElement.src = resolveImageURL(product.imageUrl || product.image);
+      imageElement.alt = product.name;
+      idElement.textContent = code;
+      nameElement.textContent = product.name;
+      categoryElement.textContent = product.category || "Hộp quà Tết phối sẵn";
+      priceElement.textContent = formatVND(Number(product.price || 0));
+      descriptionElement.textContent = product.description || "";
+      breadcrumbName.textContent = product.name;
+
+      document.title = `${product.name} | Sắp Tết`;
+      const metaDescription = document.querySelector('meta[name="description"]');
+      if (metaDescription) {
+        metaDescription.setAttribute("content", `${product.name} - ${product.description || ""}`);
+      }
+
+      detailView.hidden = false;
+      if (window.SapTetUI && typeof window.SapTetUI.reveal === "function") {
+        window.SapTetUI.reveal(detailView);
+      }
+
+      addButton.addEventListener("click", function () {
+        if (typeof addToCart !== "function") {
+          showStatus(
+            "Nút đã sẵn sàng kết nối. Chức năng giỏ hàng chưa được tích hợp trong project hiện tại.",
+            "warning"
+          );
+          return;
+        }
+
+        try {
+          const added = addToCart(code);
+          if (added) {
+            if (window.SapTetUI && typeof window.SapTetUI.toast === "function") {
+              window.SapTetUI.toast({ message: `Đã thêm ${product.name} vào giỏ hàng.`, type: "success" });
+              showStatus("", "success");
+            } else {
+              showStatus(`Đã thêm ${product.name} vào giỏ hàng. Nhấn biểu tượng giỏ hàng trên thanh điều hướng để xem.`, "success");
+            }
+          } else if (window.SapTetUI && typeof window.SapTetUI.toast === "function") {
+            showStatus("", "error");
+            window.SapTetUI.toast({ message: "Không thể thêm combo vào giỏ hàng. Vui lòng thử lại.", type: "error" });
+          } else {
+            showStatus("Không thể thêm combo vào giỏ hàng. Vui lòng thử lại.", "error");
+          }
+        } catch (error) {
+          showStatus("Chưa thể thêm hộp quà vào giỏ. Vui lòng thử lại.", "error");
+          console.error("Lỗi khi gọi addToCart:", error);
+        }
+      });
     } catch (error) {
-      showStatus("Chưa thể thêm hộp quà vào giỏ. Vui lòng thử lại.", "error");
-      console.error("Lỗi khi gọi addToCart:", error);
+      console.error("Lỗi khi gọi API chi tiết sản phẩm:", error);
+      showNotFound(error.message || `Không tìm thấy sản phẩm có mã "${productId}".`);
     }
-  });
+  }
+
+  loadDetailFromAPI();
 })();

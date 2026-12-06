@@ -1,13 +1,9 @@
 // BƯỚC 4 - Trang Customize: chọn sản phẩm đơn lẻ, chọn mẫu hộp, tính tổng tiền, cảnh báo ngân sách.
-// Dữ liệu chỉ đọc từ data/products.js:
-//   - products có isCombo === false  -> các món quà đơn lẻ
-//   - giftBoxes                      -> giá của 3 mẫu hộp
-// Thứ tự nạp: data/products.js -> js/customize.js
-// Trạng thái chọn nằm hoàn toàn trong JS (số lượng từng món, mẫu hộp, ngân sách).
-// Không còn bộ đếm CSS (counter-reset / counter-increment) nào tham gia tính tổng.
+// Dữ liệu lấy trực tiếp từ Backend API (/api/products?type=item và /api/products?type=box).
 (function () {
   "use strict";
 
+  const API_BASE = "http://127.0.0.1:3000";
   const MAX_QTY = 99; // tối đa 99 cái cho mỗi sản phẩm
 
   // Class lọc danh mục đang dùng trong customize.css (bộ lọc vẫn là CSS thuần).
@@ -35,10 +31,8 @@
   const modalQty = document.querySelector("#modal-qty");
   const modalQtyValue = document.querySelector("#modal-qty-value");
 
-  const hasProducts = typeof products !== "undefined" && Array.isArray(products);
-  const hasBoxes = typeof giftBoxes !== "undefined" && Array.isArray(giftBoxes);
-
-  const items = hasProducts ? products.filter((product) => product.isCombo === false) : [];
+  let items = [];
+  let giftBoxes = [];
   const quantities = new Map(); // id sản phẩm -> số lượng (> 0)
   const cards = new Map(); // id sản phẩm -> thẻ <article>
 
@@ -53,12 +47,18 @@
   }
 
   function escapeHTML(value) {
-    return String(value)
+    return String(value ?? "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
+  }
+
+  function resolveImageURL(rawUrl) {
+    if (!rawUrl) return "images/logo-sap-tet.png";
+    if (/^https?:\/\//i.test(rawUrl)) return rawUrl;
+    return rawUrl.replace(/^\/+/, "");
   }
 
   function findItem(id) {
@@ -77,8 +77,8 @@
     const catClass = CATEGORY_CLASS[product.category] || "";
 
     return `
-        <article class="product-card st-glass-card st-glass-card--cream st-hover-card ${catClass}" data-reveal="up" data-reveal-delay="${index % 4 + 1}" style="--i:${index + 1}" data-id="${id}">
-          <a href="#" class="card-media st-image-surface" data-action="detail" data-id="${id}" aria-label="Xem chi tiết ${name}">
+        <article class="product-card ${catClass}" style="--i:${index + 1}" data-id="${id}">
+          <a href="#" class="card-media" data-action="detail" data-id="${id}" aria-label="Xem chi tiết ${name}">
             <img src="${escapeHTML(product.image)}" alt="${name}" loading="lazy">
             <span class="card-tag">${escapeHTML(product.category)}</span>
           </a>
@@ -87,9 +87,9 @@
             <p class="card-price">${formatVND(product.price)}</p>
           </div>
           <div class="card-actions">
-            <button type="button" class="st-btn st-btn--outline st-btn--md" data-action="detail" data-id="${id}" aria-label="Xem chi tiết ${name}">Xem chi tiết</button>
+            <button type="button" class="btn btn-outline" data-action="detail" data-id="${id}" aria-label="Xem chi tiết ${name}">Xem chi tiết</button>
             <div class="pick-cell">
-              <button type="button" class="st-btn st-btn--primary st-btn--md btn-pick" data-action="add" data-id="${id}" aria-label="Chọn ${name}">+ Chọn sản phẩm</button>
+              <button type="button" class="btn btn-pick" data-action="add" data-id="${id}" aria-label="Chọn ${name}">+ Chọn sản phẩm</button>
               <div class="qty-control" role="group" aria-label="Số lượng ${name}" hidden>
                 <button type="button" data-action="dec" data-id="${id}" aria-label="Giảm số lượng ${name}">−</button>
                 <span class="qty-value" aria-live="polite">1</span>
@@ -105,24 +105,17 @@
       console.error("Không tìm thấy #product-grid trong customize.html");
       return;
     }
-    if (!hasProducts) {
-      console.error("Chưa tải được dữ liệu từ data/products.js");
-      grid.innerHTML = '<p class="catalog-empty" role="status">Chưa tải được danh sách sản phẩm.</p>';
-      return;
-    }
     if (items.length === 0) {
       grid.innerHTML = '<p class="catalog-empty" role="status">Hiện chưa có sản phẩm để chọn.</p>';
       return;
     }
 
+    cards.clear();
     grid.innerHTML = items.map(renderCard).join("");
     grid.querySelectorAll(".product-card").forEach((card) => cards.set(card.dataset.id, card));
-    if (window.SapTetUI && typeof window.SapTetUI.reveal === "function") {
-      window.SapTetUI.reveal(grid);
-    }
   }
 
-  /* ===== Tìm kiếm, lọc danh mục và sắp xếp món quà lẻ (không đổi lựa chọn đã chọn) ===== */
+  /* ===== Tìm kiếm, lọc danh mục và sắp xếp món quà lẻ ===== */
   const customSearch = document.querySelector("#custom-search");
   const customSort = document.querySelector("#custom-sort");
   const customResults = document.querySelector("#custom-results");
@@ -135,16 +128,18 @@
     "f-uong": "Đồ uống",
     "f-khac": "Khác"
   };
+
   function normalizeText(value) {
-    return String(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .replace(/đ/g, "d").replace(/Đ/g, "D").toLocaleLowerCase("vi-VN").trim();
   }
+
   function applyProductFilters() {
     if (!grid || !customSearch || !customSort) return;
     const search = normalizeText(customSearch.value);
     const selectedRadio = document.querySelector('input[name="filter"]:checked');
     const selectedCategory = selectedRadio ? CATEGORY_BY_RADIO[selectedRadio.id] : null;
-    const arranged = items.slice(); // Không sửa mảng products dùng chung.
+    const arranged = items.slice();
 
     if (customSort.value === "asc") arranged.sort((a, b) => a.price - b.price);
     if (customSort.value === "desc") arranged.sort((a, b) => b.price - a.price);
@@ -153,11 +148,10 @@
     arranged.forEach((product) => {
       const card = cards.get(product.id);
       if (!card) return;
-      grid.appendChild(card); // Chỉ di chuyển thẻ, giữ nguyên số lượng đã chọn.
+      grid.appendChild(card);
       const visible = normalizeText(product.name).includes(search) &&
         (!selectedCategory || product.category === selectedCategory);
       card.hidden = !visible;
-      // Giải quyết trường hợp CSS cũ dùng display:flex ghi đè thuộc tính hidden.
       card.style.display = visible ? "" : "none";
       if (visible) matched++;
     });
@@ -168,9 +162,6 @@
       emptyState.style.display = matched === 0 ? "block" : "none";
     }
     if (customResults) customResults.textContent = `Hiển thị ${matched}/${items.length} sản phẩm`;
-    if (window.SapTetUI && typeof window.SapTetUI.reveal === "function") {
-      window.SapTetUI.reveal(grid);
-    }
   }
 
   /* ===== Mẫu hộp ===== */
@@ -180,24 +171,23 @@
   }
 
   function findBox(id) {
-    return hasBoxes ? giftBoxes.find((box) => box.id === id) || null : null;
+    return giftBoxes.find((box) => box.id === id || box.radioValue === id) || null;
   }
 
-  // Lấy mẫu hộp đang được chọn từ chính nút radio (nguồn sự thật duy nhất).
   function getSelectedBox() {
     const checked = document.querySelector('input[name="box"]:checked');
     return checked ? findBox(checked.value) : null;
   }
 
-  // Ghi tên và giá lấy từ giftBoxes lên các nhãn mẫu hộp.
   function renderBoxLabels() {
-    getBoxInputs().forEach((input) => {
-      const box = findBox(input.value);
+    const inputs = getBoxInputs();
+    inputs.forEach((input, idx) => {
+      // Khớp theo mã hoặc theo thứ tự 1, 2, 3 từ API
+      const box = findBox(input.value) || giftBoxes[idx] || null;
+      if (!box) return;
+      box.radioValue = input.value;
+
       const label = document.querySelector(`label[for="${input.id}"]`);
-      if (!box) {
-        console.error(`Không tìm thấy mẫu hộp "${input.value}" trong giftBoxes của data/products.js`);
-        return;
-      }
       if (!label) return;
       const nameEl = label.querySelector(".box-name");
       const priceEl = label.querySelector(".box-price");
@@ -283,7 +273,6 @@
 
   /* ===== Thao tác chọn ===== */
 
-  // Đặt số lượng (0 = bỏ chọn) rồi cập nhật thẻ, popup và tổng tiền.
   function setQuantity(id, quantity) {
     if (!findItem(id)) return;
     const safe = Math.max(0, Math.min(MAX_QTY, Math.floor(quantity)));
@@ -296,7 +285,6 @@
     updateSummary();
   }
 
-  // Các nút tự bị thay đổi trạng thái sau khi bấm, nên trả focus về nút hợp lý.
   function keepFocus(scope, action, id) {
     const quantity = getQuantity(id);
     let target = action;
@@ -321,7 +309,7 @@
     modalImage.alt = product.name;
     modalTitle.textContent = product.name;
     modalPrice.textContent = `Giá bán: ${formatVND(product.price)}`;
-    modalDesc.textContent = product.description;
+    modalDesc.textContent = product.description || "Sản phẩm tuyển chọn chất lượng cao cho giỏ quà Tết.";
     updateModal();
 
     modal.classList.add("is-open");
@@ -341,7 +329,6 @@
     lastOpener = null;
   }
 
-  // Giữ phím Tab xoay vòng trong popup khi đang mở.
   function trapFocus(event) {
     const focusable = Array.from(modal.querySelectorAll("button")).filter(
       (button) => !button.disabled && button.offsetParent !== null && button.tabIndex !== -1
@@ -435,17 +422,55 @@
     keepFocus(control.closest(".product-card") || modal, action, id);
   }
 
-  function init() {
+  async function loadCatalogFromAPI() {
+  if (grid) {
+    grid.innerHTML = '<p class="catalog-empty" role="status">Đang tải danh sách sản phẩm từ máy chủ...</p>';
+  }
+
+  try {
+    const [itemData, boxData] = await Promise.all([
+      window.apiRequest("/products?type=item&limit=100"),
+      window.apiRequest("/products?type=box&limit=20")
+    ]);
+
+    const rawItems = Array.isArray(itemData?.items) ? itemData.items : [];
+    items = rawItems.map((raw) => ({
+      id: String(raw.code || raw.id),
+      name: raw.name,
+      category: raw.category || "Khác",
+      price: Number(raw.price || 0),
+      image: resolveImageURL(raw.imageUrl || raw.image),
+      description: raw.description || ""
+    }));
+
+    const rawBoxes = Array.isArray(boxData?.items) ? boxData.items : [];
+    giftBoxes = rawBoxes.map((raw) => ({
+      id: String(raw.code || raw.id),
+      name: raw.name,
+      price: Number(raw.price || 0),
+      image: resolveImageURL(raw.imageUrl || raw.image)
+    }));
+
     renderProducts();
     renderBoxLabels();
+    applyProductFilters();
+    items.forEach((product) => updateCard(product.id));
+    handleBudgetInput();
+  } catch (error) {
+    console.error("Lỗi tải dữ liệu trang Customize từ API:", error);
+    if (grid) {
+      grid.innerHTML = `<p class="catalog-empty" role="status">${escapeHTML(error.message || "Không kết nối được với máy chủ.")}</p>`;
+    }
+    if (customResults) customResults.textContent = "Hiển thị 0/0 sản phẩm";
+  }
+}
+
+  function init() {
     if (customSearch) customSearch.addEventListener("input", applyProductFilters);
     if (customSort) customSort.addEventListener("change", applyProductFilters);
     document.querySelectorAll('input[name="filter"]').forEach((radio) => {
       radio.addEventListener("change", applyProductFilters);
     });
-    applyProductFilters();
-
-    items.forEach((product) => updateCard(product.id));
 
     document.addEventListener("click", handleClick);
     document.addEventListener("keydown", (event) => {
@@ -457,11 +482,9 @@
     budgetInput.addEventListener("input", handleBudgetInput);
     if (addCustomButton) addCustomButton.addEventListener("click", handleAddCustomToCart);
 
-    // Trình duyệt có thể khôi phục ô nhập và mẫu hộp khi tải lại trang: đọc lại cho khớp.
-    handleBudgetInput();
+    loadCatalogFromAPI();
   }
 
-  // Cung cấp toàn bộ lựa chọn hiện tại để thêm vào giỏ như một hộp quà tự phối.
   window.getCustomSelection = function () {
     const totals = getTotals();
     return {
