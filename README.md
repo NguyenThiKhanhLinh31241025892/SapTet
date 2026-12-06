@@ -63,10 +63,3 @@ Không cần chạy `npm install` hoặc thiết lập máy chủ backend.
 
 Các kích thước trên là mốc kiểm thử, không phải kết luận website đã vượt qua kiểm thử.
 
-## 7. Hạn chế hiện tại
-
-- Đây là **website giao diện minh họa**, chưa có backend, database hoặc lưu dữ liệu lựa chọn lâu dài.
-- Chưa triển khai **đăng nhập, tìm kiếm và sắp xếp thực tế**.
-- Chưa có **giỏ hàng, tạo đơn hàng hoặc thanh toán thực tế**.
-- Trang Customize chỉ mô phỏng chọn hộp và sản phẩm bằng CSS. Bộ đếm và tổng giá trị hiển thị là minh họa, không phải hệ thống tính tiền hoặc kiểm soát ngân sách hoàn chỉnh.
-- Thông tin sản phẩm và giá phục vụ bài tập, cần xác minh nếu kinh doanh thực tế.
