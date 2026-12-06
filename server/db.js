@@ -65,6 +65,11 @@ function getPool() {
     if (process.env.DB_NAME) {
         config.database = process.env.DB_NAME;
     }
+        // Chỉ dùng cho MySQL chạy trên máy mình (localhost):
+    // cho phép lấy khóa mã hóa mật khẩu khi chưa dùng TLS
+    if (isLocal && !useSSL && process.env.DB_ALLOW_PUBLIC_KEY === "true") {
+        config.allowPublicKeyRetrieval = true;
+    }
 
     if (useSSL) {
         config.ssl = {
