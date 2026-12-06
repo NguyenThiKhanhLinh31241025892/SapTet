@@ -55,7 +55,16 @@ app.use(errorHandler);
 const server = app.listen(
     PORT,
     "127.0.0.1",
-    () => {
+    (error) => {
+        if (error) {
+            console.error(
+                "Server startup failed:",
+                error.code,
+                error.message
+            );
+            process.exit(1);
+        }
+
         console.log(
             `Sap Tet API: http://127.0.0.1:${PORT}`
         );
