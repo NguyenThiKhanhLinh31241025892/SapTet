@@ -1,3 +1,4 @@
+const cors = require("cors");
 const express = require("express");
 const path = require("node:path");
 
@@ -26,6 +27,26 @@ const app = express();
 const PORT = Number(process.env.PORT || 3000);
 
 app.disable("x-powered-by");
+const allowedOrigins = (
+    process.env.FRONTEND_ORIGINS ||
+    "http://127.0.0.1:5500"
+).split(",").map(origin => origin.trim());
+
+app.use(cors({
+    origin: allowedOrigins,
+    credentials: true,
+    methods: [
+        "GET",
+        "POST",
+        "PATCH",
+        "DELETE",
+        "OPTIONS"
+    ],
+    allowedHeaders: [
+        "Content-Type",
+        "X-CSRF-Token"
+    ]
+}));
 
 // Cho phép API đọc dữ liệu JSON
 app.use(express.json({
