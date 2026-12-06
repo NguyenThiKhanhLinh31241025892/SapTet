@@ -79,6 +79,9 @@
   }
 
   detailView.hidden = false;
+  if (window.SapTetUI && typeof window.SapTetUI.reveal === "function") {
+    window.SapTetUI.reveal(detailView);
+  }
 
   // Gọi hàm giỏ hàng dùng chung theo data-contract.md.
   // Hàm addToCart(productId) do thành viên phụ trách giỏ hàng tích hợp.
@@ -95,7 +98,15 @@
     try {
       const added = addToCart(combo.id);
       if (added) {
-        showStatus(`Đã thêm ${combo.name} vào giỏ hàng. Nhấn biểu tượng giỏ hàng trên thanh điều hướng để xem.`, "success");
+        if (window.SapTetUI && typeof window.SapTetUI.toast === "function") {
+          window.SapTetUI.toast({ message: `Đã thêm ${combo.name} vào giỏ hàng.`, type: "success" });
+          showStatus("", "success");
+        } else {
+          showStatus(`Đã thêm ${combo.name} vào giỏ hàng. Nhấn biểu tượng giỏ hàng trên thanh điều hướng để xem.`, "success");
+        }
+      } else if (window.SapTetUI && typeof window.SapTetUI.toast === "function") {
+        showStatus("", "error");
+        window.SapTetUI.toast({ message: "Không thể thêm combo vào giỏ hàng. Vui lòng thử lại.", type: "error" });
       } else {
         showStatus("Không thể thêm combo vào giỏ hàng. Vui lòng thử lại.", "error");
       }
