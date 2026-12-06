@@ -69,3 +69,21 @@ SELECT table_name, constraint_name, referenced_table_name
 FROM information_schema.referential_constraints
 WHERE constraint_schema = 'sap_tet'
 ORDER BY table_name, constraint_name;
+
+-- 10. Mã sản phẩm / combo / hộp quà: không trống, không trùng (kỳ vọng: 0 dòng lỗi)
+SELECT 'Products' AS bang, COUNT(*) AS dong_loi FROM Products
+WHERE product_code IS NULL OR product_code = ''
+   OR product_code IN (SELECT product_code FROM Products GROUP BY product_code HAVING COUNT(*) > 1)
+UNION ALL
+SELECT 'Combos', COUNT(*) FROM Combos
+WHERE combo_code IS NULL OR combo_code = ''
+   OR combo_code IN (SELECT combo_code FROM Combos GROUP BY combo_code HAVING COUNT(*) > 1)
+UNION ALL
+SELECT 'GiftBoxes', COUNT(*) FROM GiftBoxes
+WHERE box_code IS NULL OR box_code = ''
+   OR box_code IN (SELECT box_code FROM GiftBoxes GROUP BY box_code HAVING COUNT(*) > 1);
+
+-- 11. Xem thử các mã
+SELECT product_code, name FROM Products ORDER BY product_id;
+SELECT combo_code, name FROM Combos ORDER BY combo_id;
+SELECT box_code, name FROM GiftBoxes ORDER BY giftbox_id;
