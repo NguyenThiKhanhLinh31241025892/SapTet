@@ -21,19 +21,43 @@ const {
 
 const app = express();
 
-const PORT = Number(process.env.PORT || 3000);
+const PORT = Number(process.env.PORT || 8080);
+const HOST = process.env.HOST || "127.0.0.1";
 
 app.disable("x-powered-by");
 
 // Cho phép CORS kèm credentials để api-client.js gọi API mượt mà
+const allowedOrigins = (
+    process.env.FRONTEND_ORIGINS ||
+    "http://127.0.0.1:5500,http://127.0.0.1:3002"
+)
+    .split(",")
+    .map(origin => origin.trim())
+    .filter(Boolean);
+
 app.use(cors({
     origin: function (origin, callback) {
-        if (!origin || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+        if (!origin || allowedOrigins.includes(origin)) {
             return callback(null, true);
         }
-        return callback(new Error("Not allowed by CORS"));
+
+        return callback(null, false);
     },
-    credentials: true
+
+    credentials: true,
+
+    methods: [
+        "GET",
+        "POST",
+        "PATCH",
+        "DELETE",
+        "OPTIONS"
+    ],
+
+    allowedHeaders: [
+        "Content-Type",
+        "X-CSRF-Token"
+    ]
 }));
 
 // Cho phép API đọc dữ liệu JSON
@@ -54,7 +78,7 @@ app.use(errorHandler);
 // Chạy Backend cục bộ
 const server = app.listen(
     PORT,
-    "127.0.0.1",
+    HOST,
     (error) => {
         if (error) {
             console.error(
@@ -66,7 +90,7 @@ const server = app.listen(
         }
 
         console.log(
-            `Sap Tet API: http://127.0.0.1:${PORT}`
+            `Sap Tet API: http://${HOST}:${PORT}`
         );
     }
 );
