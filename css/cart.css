@@ -495,3 +495,6 @@
   .page-cart .cart-btn,
   .qty-btn { transition: none !important; }
 }
+
+/* Checkout entry CTA */
+.page-cart #go-checkout-btn{margin-top:10px;width:100%;}
