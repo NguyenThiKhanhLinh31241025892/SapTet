@@ -22,17 +22,19 @@ const {
 const app = express();
 
 const PORT = Number(process.env.PORT || 8080);
-const HOST = process.env.HOST || "127.0.0.1";
+const HOST = process.env.HOST || "0.0.0.0";
 
 app.disable("x-powered-by");
 
 // Cho phép CORS kèm credentials để api-client.js gọi API mượt mà
-const allowedOrigins = (
+const rawOrigins =
     process.env.FRONTEND_ORIGINS ||
-    "http://127.0.0.1:5500,http://127.0.0.1:3002"
-)
+    process.env.FRONTEND_URL ||
+    "http://127.0.0.1:5500,http://127.0.0.1:3002";
+
+const allowedOrigins = rawOrigins
     .split(",")
-    .map(origin => origin.trim())
+    .map(origin => origin.trim().replace(/\/+$/, ""))
     .filter(Boolean);
 
 app.use(cors({
@@ -56,7 +58,10 @@ app.use(cors({
 
     allowedHeaders: [
         "Content-Type",
-        "X-CSRF-Token"
+        "Authorization",
+        "X-CSRF-Token",
+        "X-Session-Id",
+        "X-Session-Token"
     ]
 }));
 
@@ -75,7 +80,7 @@ app.use("/api/products", productRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
-// Chạy Backend cục bộ
+// Khởi chạy server
 const server = app.listen(
     PORT,
     HOST,
