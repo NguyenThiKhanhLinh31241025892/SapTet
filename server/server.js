@@ -2,38 +2,74 @@ const express = require("express");
 const path = require("node:path");
 const cors = require("cors");
 
+// Đọc biến môi trường
 require("dotenv").config({
     path: path.join(__dirname, ".env"),
     quiet: true
 });
 
+// Import Routes
 const healthRoutes = require("./src/routes/health.routes");
 const productRoutes = require("./src/routes/products");
 
+// Import Middleware
 const {
     notFound,
     errorHandler
 } = require("./src/middleware/error.middleware");
 
+// Import Database
 const {
     closeDatabase
 } = require("./db");
 
+// Khởi tạo Express
 const app = express();
 
-const PORT = Number(process.env.PORT || 3000);
+// Cấu hình Local và Render
+const PORT = Number(process.env.PORT || 8080);
+
+const HOST = process.env.HOST ||
+    (process.env.RENDER === "true"
+        ? "0.0.0.0"
+        : "127.0.0.1");
 
 app.disable("x-powered-by");
 
-// Cho phép CORS kèm credentials để api-client.js gọi API mượt mà
+// Danh sách Frontend được phép gọi API
+const allowedOrigins = (
+    process.env.FRONTEND_ORIGINS ||
+    "http://127.0.0.1:5500,http://127.0.0.1:3002,http://localhost:5500,http://localhost:3002"
+)
+    .split(",")
+    .map(origin => origin.trim())
+    .filter(Boolean);
+
+// Cấu hình CORS
 app.use(cors({
     origin: function (origin, callback) {
-        if (!origin || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+        if (!origin || allowedOrigins.includes(origin)) {
             return callback(null, true);
         }
-        return callback(new Error("Not allowed by CORS"));
+
+        return callback(null, false);
     },
-    credentials: true
+
+    credentials: true,
+
+    methods: [
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE",
+        "OPTIONS"
+    ],
+
+    allowedHeaders: [
+        "Content-Type",
+        "X-CSRF-Token"
+    ]
 }));
 
 // Cho phép API đọc dữ liệu JSON
@@ -51,10 +87,10 @@ app.use("/api/products", productRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
-// Chạy Backend cục bộ
+// Khởi chạy Backend
 const server = app.listen(
     PORT,
-    "127.0.0.1",
+    HOST,
     (error) => {
         if (error) {
             console.error(
@@ -62,11 +98,16 @@ const server = app.listen(
                 error.code,
                 error.message
             );
+
             process.exit(1);
         }
 
         console.log(
-            `Sap Tet API: http://127.0.0.1:${PORT}`
+            `Sap Tet API: http://${HOST}:${PORT}`
+        );
+
+        console.log(
+            `Environment: ${process.env.NODE_ENV || "development"}`
         );
     }
 );
