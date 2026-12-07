@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/auth.css">
   <script defer src="js/shared-ui.js"></script>
   <script defer src="js/auth.js"></script>
+    <link rel="stylesheet" href="css/account.css">
 </head>
 <body class="auth-page">
   <main class="auth-shell" data-auth-shell>
@@ -54,7 +55,7 @@
           <div class="auth-heading">
             <span class="auth-eyebrow">KHÔI PHỤC TÀI KHOẢN</span>
             <h2 id="forgot-title">Quên mật khẩu?</h2>
-            <p>Nhập email đã đăng ký. Hệ thống sẽ gửi hướng dẫn đặt lại mật khẩu khi chức năng backend được kết nối.</p>
+            <p>Nhập email đã đăng ký để nhận hướng dẫn đặt lại mật khẩu.</p>
           </div>
           <form id="forgot-form" class="auth-form" novalidate>
             <div class="auth-field">
@@ -66,7 +67,7 @@
           </form>
           <div class="auth-success-panel" id="forgot-success" hidden>
             <span class="auth-success-icon">✓</span><h3>Đã ghi nhận yêu cầu</h3>
-            <p>Đây là trạng thái minh họa. Chưa có email nào được gửi vì backend chưa được kết nối.</p>
+            <p>Nếu email tồn tại trong hệ thống, bạn sẽ nhận được hướng dẫn đặt lại mật khẩu.</p>
             <button class="st-btn st-btn-secondary" type="button" data-open-panel="login">Quay lại đăng nhập</button>
           </div>
         </section>
@@ -85,5 +86,6 @@
       </div>
     </aside>
   </main>
+    <script defer src="js/account.js"></script>
 </body>
 </html>

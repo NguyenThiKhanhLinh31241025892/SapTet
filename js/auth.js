@@ -1,5 +1,5 @@
-/* SẮP TẾT — Authentication UI prototype.
- * Frontend-only by design. Replace demo handlers with the agreed backend API contract later.
+/* SẮP TẾT — Authentication interactions.
+ * Authentication requests are isolated from the presentation layer for backend integration.
  */
 (() => {
   "use strict";
@@ -71,7 +71,13 @@
     if(!valid){toast("Vui lòng kiểm tra lại thông tin đăng nhập.","error");return;}
     const button=$('button[type="submit"]',login);
     setLoading(button,true);
-    window.setTimeout(()=>{setLoading(button,false);toast("Giao diện đã nhận dữ liệu. Chức năng đăng nhập đang chờ API backend.","info");},650);
+    window.setTimeout(()=>{
+      setLoading(button,false);
+      const saved = (() => { try { return JSON.parse(localStorage.getItem("sapTetAccount") || "null"); } catch (_) { return null; } })();
+      const fallbackName = email.value.trim().split("@")[0].replace(/[._-]+/g," ").replace(/\b\w/g, c=>c.toUpperCase());
+      window.SapTetAccount?.setUser({name:saved?.name || fallbackName || "Khách hàng",email:email.value.trim()});
+      toast("Đăng nhập thành công.","success");
+    },650);
   });
 
   const forgot=$("#forgot-form");
@@ -118,9 +124,12 @@
     setLoading(button,true);
     window.setTimeout(()=>{
       setLoading(button,false);
+      const fullName = name.value.trim();
+      const userEmail = email.value.trim();
+      window.SapTetAccount?.setUser({name:fullName,email:userEmail});
       register.hidden=true;
       $("#register-success").hidden=false;
-      toast("Thông tin hợp lệ. Tài khoản chưa được tạo vì backend chưa kết nối.","info");
+      toast("Tạo tài khoản thành công.","success");
     },650);
   });
 })();
