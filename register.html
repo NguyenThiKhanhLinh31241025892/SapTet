@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#8f160e"><title>Đăng ký | Sắp Tết</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/hover-motion.css"><link rel="stylesheet" href="css/auth.css">
+  <script defer src="js/shared-ui.js"></script><script defer src="js/auth.js"></script>
+</head>
+<body class="auth-page">
+  <main class="auth-shell auth-shell-register" data-auth-shell>
+    <section class="auth-form-panel" aria-labelledby="register-title">
+      <a class="auth-mobile-brand" href="index.html" aria-label="Sắp Tết - Trang chủ"><img src="images/logo-sap-tet.png" alt="Sắp Tết"></a>
+      <div class="auth-form-wrap">
+        <a class="auth-back-link" href="index.html">← <span>Về trang chủ</span></a>
+        <div class="auth-heading">
+          <h1 id="register-title">Tạo tài khoản</h1>
+          <p>Để bắt tay lựa chọn những món quà đặc biệt dành cho Người thương!</p>
+        </div>
+        <form class="auth-form auth-register-form" id="register-form" novalidate>
+          <div class="auth-field">
+            <label for="register-name">Họ và tên</label>
+            <input class="st-input auth-input" id="register-name" name="name" type="text" autocomplete="name" placeholder="Nhập họ và tên" required>
+            <small class="auth-error" id="register-name-error" aria-live="polite"></small>
+          </div>
+          <div class="auth-field">
+            <label for="register-email">Email</label>
+            <input class="st-input auth-input" id="register-email" name="email" type="email" autocomplete="email" placeholder="example@email.com" required>
+            <small class="auth-error" id="register-email-error" aria-live="polite"></small>
+          </div>
+          <div class="auth-field">
+            <label for="register-password">Mật khẩu</label>
+            <div class="auth-password-wrap">
+              <input class="st-input auth-input" id="register-password" name="password" type="password" autocomplete="new-password" placeholder="Tạo mật khẩu" required aria-describedby="password-hint">
+              <button class="auth-password-toggle" type="button" data-toggle-password="register-password" aria-label="Hiện mật khẩu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+            <div class="auth-strength" aria-live="polite"><div class="auth-strength-track"><span id="strength-bar"></span></div><span id="strength-label">Độ mạnh mật khẩu</span></div>
+            <small class="auth-hint" id="password-hint">Nên có ít nhất 8 ký tự, gồm chữ hoa, chữ thường và số.</small>
+            <small class="auth-error" id="register-password-error" aria-live="polite"></small>
+          </div>
+          <div class="auth-field">
+            <label for="register-confirm">Xác nhận mật khẩu</label>
+            <div class="auth-password-wrap">
+              <input class="st-input auth-input" id="register-confirm" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu" required>
+              <button class="auth-password-toggle" type="button" data-toggle-password="register-confirm" aria-label="Hiện mật khẩu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+            <small class="auth-error" id="register-confirm-error" aria-live="polite"></small>
+          </div>
+          <label class="auth-check auth-terms"><input id="register-terms" type="checkbox" required><span class="auth-check-mark"></span><span>Tôi đã đọc và đồng ý với <a href="#" data-static-link="terms">Điều khoản sử dụng</a> và <a href="#" data-static-link="privacy">Chính sách bảo mật</a>.</span></label>
+          <small class="auth-error" id="register-terms-error" aria-live="polite"></small>
+          <button class="st-btn st-btn-primary auth-submit" type="submit"><span class="auth-button-label">Tạo tài khoản</span><span class="auth-spinner" aria-hidden="true"></span></button>
+          <p class="auth-switch-copy">Đã có tài khoản? <a href="login.html">Đăng nhập</a></p>
+        </form>
+        <div class="auth-success-panel" id="register-success" hidden>
+          <span class="auth-success-icon">✓</span><h3>Thông tin đã hợp lệ!</h3>
+          <p>Đây là bản thử nghiệm giao diện. Tài khoản chưa được tạo cho đến khi backend cung cấp API đăng ký.</p>
+          <a class="st-btn st-btn-primary auth-submit auth-link-button" href="login.html">Đi đến đăng nhập</a>
+        </div>
+      </div>
+    </section>
+    <aside class="auth-visual-panel" aria-label="Thương hiệu Sắp Tết">
+      <div class="auth-visual-glow auth-visual-glow-one"></div><div class="auth-visual-glow auth-visual-glow-two"></div><div class="auth-visual-pattern"></div>
+      <div class="auth-visual-content">
+        <div class="auth-logo-frame"><img src="images/logo-sap-tet.png" alt="Logo Sắp Tết"></div>
+        <span class="auth-visual-kicker">MỘT MÓN QUÀ NHỎ</span><h2>Gửi trọn<br><em>yêu thương</em></h2>
+        <p>Khởi đầu hành trình chọn lựa và trao gửi những món quà ý nghĩa.</p>
+      </div>
+    </aside>
+  </main>
+</body>
+</html>
