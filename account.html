@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#8f160e">
+  <meta name="theme-color" content="#fffaf3">
+  <meta name="description" content="Quản lý tài khoản, đơn hàng và những sản phẩm bạn quan tâm tại Sắp Tết.">
   <title>Tài khoản của tôi | Sắp Tết</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,50 +14,121 @@
   <link rel="stylesheet" href="css/account.css">
   <script defer src="js/shared-ui.js"></script>
   <script defer src="js/account.js"></script>
+  <script defer src="js/recently-viewed.js"></script>
 </head>
-<body>
-  <main class="container" style="max-width:1080px;margin:64px auto;padding:24px">
-    <div style="margin-bottom:28px">
-      <a href="index.html" style="color:inherit;text-decoration:none">← Về trang chủ</a>
-      <h1 style="margin:18px 0 8px">Tài khoản của tôi</h1>
-      <p style="margin:0;opacity:.75">Quản lý thông tin cá nhân và theo dõi hành trình mua sắm của bạn tại Sắp Tết.</p>
+<body class="page-account">
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="logo" aria-label="Sắp Tết - Trang chủ"><img src="images/logo-sap-tet.png" alt="Sắp Tết"></a>
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <a href="index.html" class="nav-link">Trang chủ</a>
+        <a href="products.html" class="nav-link">Hộp quà Tết</a>
+        <a href="customize.html" class="nav-link">Tự thiết kế hộp quà</a>
+        <a href="about.html" class="nav-link">Về Sắp Tết</a>
+        <a href="cart.html" class="nav-link cart-link" aria-label="Giỏ hàng" data-cart-link>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>
+          <span class="cart-count" data-cart-count hidden>0</span>
+        </a>
+        <div class="login-link account-nav" data-account-nav></div>
+      </nav>
     </div>
-    <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px">
-      <a href="#profile" style="display:block;padding:24px;border-radius:16px;background:#fffaf3;color:inherit;text-decoration:none">
-        <h2 style="margin:0 0 8px;font-size:18px">Thông tin cá nhân</h2>
-        <p style="margin:0;opacity:.7">Cập nhật thông tin tài khoản của bạn.</p>
-      </a>
-      <a href="#orders" style="display:block;padding:24px;border-radius:16px;background:#fffaf3;color:inherit;text-decoration:none">
-        <h2 style="margin:0 0 8px;font-size:18px">Đơn hàng của tôi</h2>
-        <p style="margin:0;opacity:.7">Theo dõi các đơn hàng đã đặt.</p>
-      </a>
-      <a href="#saved" style="display:block;padding:24px;border-radius:16px;background:#fffaf3;color:inherit;text-decoration:none">
-        <h2 style="margin:0 0 8px;font-size:18px">Sản phẩm đã xem</h2>
-        <p style="margin:0;opacity:.7">Xem lại những sản phẩm bạn quan tâm.</p>
-      </a>
-    </section>
-    <section id="profile" style="margin-top:28px;padding:24px;border:1px solid rgba(125,75,48,.15);border-radius:16px">
-      <h2 style="margin:0 0 12px;font-size:20px">Thông tin cá nhân</h2>
-      <p id="account-profile-name" style="margin:0 0 6px">Khách hàng</p>
-      <p id="account-profile-email" style="margin:0;opacity:.7"></p>
-    </section>
-    <section id="orders" style="margin-top:18px;padding:24px;border:1px solid rgba(125,75,48,.15);border-radius:16px">
-      <h2 style="margin:0 0 8px;font-size:20px">Đơn hàng của tôi</h2>
-      <p style="margin:0;opacity:.7">Đơn hàng của bạn sẽ được hiển thị tại đây.</p>
-    </section>
-    <section id="saved" style="margin-top:18px;padding:24px;border:1px solid rgba(125,75,48,.15);border-radius:16px">
-      <h2 style="margin:0 0 8px;font-size:20px">Sản phẩm đã xem</h2>
-      <p style="margin:0;opacity:.7">Những sản phẩm bạn đã xem sẽ được hiển thị tại đây.</p>
-    </section>
+  </header>
+
+  <main class="account-page">
+    <div class="account-page__intro">
+      <div>
+        <h1>Tài khoản của tôi</h1>
+        <p class="account-intro-copy">Quản lý thông tin và lưu giữ hành trình chọn quà của bạn.</p>
+      </div>
+      <a href="products.html" class="account-btn account-btn--outline">Tiếp tục mua sắm <span aria-hidden="true">→</span></a>
+    </div>
+
+    <div class="account-layout">
+      <aside class="account-sidebar" aria-label="Menu tài khoản">
+        <div class="account-member">
+          <div class="account-avatar" data-account-avatar>ST</div>
+          <div class="account-member__meta">
+            <span>Xin chào,</span>
+            <strong data-account-name>Quý khách</strong>
+          </div>
+        </div>
+        <nav class="account-menu">
+          <button class="account-menu__item is-active" type="button" data-account-tab="overview"><span class="account-menu__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10.5 8.5-7 8.5 7v9a1.5 1.5 0 0 1-1.5 1.5h-5v-6h-4v6h-5A1.5 1.5 0 0 1 3.5 19.5z"/></svg></span>Tổng quan</button>
+          <button class="account-menu__item" type="button" data-account-tab="orders"><span class="account-menu__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.8h8l4 4v12.4H7z"/><path d="M15 3.8v4h4M10 12h6M10 15.5h6"/></svg></span>Đơn hàng của tôi</button>
+          <button class="account-menu__item" type="button" data-account-tab="profile"><span class="account-menu__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0z"/></svg></span>Thông tin cá nhân</button>
+          <button class="account-menu__item" type="button" data-account-tab="recent"><span class="account-menu__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>Sản phẩm đã xem</button>
+          <button class="account-menu__item" type="button" data-account-tab="vouchers"><span class="account-menu__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 0 6.5 5h11A2.5 2.5 0 0 0 20 7.5v2a2.5 2.5 0 0 0 0 5v2a2.5 2.5 0 0 0-2.5 2.5h-11A2.5 2.5 0 0 0 4 16.5v-2a2.5 2.5 0 0 0 0-5z"/><path d="m9 15 6-6"/></svg></span>Ưu đãi của tôi</button>
+          <button class="account-menu__item" type="button" data-account-tab="notifications"><span class="account-menu__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span>Thông báo</button>
+        </nav>
+        <button class="account-logout" type="button" data-account-page-logout><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H10"/><path d="M14 8l4 4-4 4M8 12h10"/></svg><span>Đăng xuất</span></button>
+      </aside>
+
+      <div class="account-content">
+        <section class="account-panel is-active" data-account-panel="overview">
+          <div class="account-welcome">
+            <div>
+              <p class="account-eyebrow">CHÀO MỪNG BẠN TRỞ LẠI</p>
+              <h2>Chào <span data-account-welcome>Quý khách</span>!</h2>
+              <p>Hy vọng bạn sẽ tìm được món quà thật ý nghĩa tại Sắp Tết.</p>
+            </div>
+            <div class="account-welcome__ornament" aria-hidden="true">✦</div>
+          </div>
+          <div class="account-stat-grid">
+            <article class="account-stat"><span class="account-stat__icon">▤</span><span class="account-stat__label">Đơn hàng</span><strong>—</strong><small>Thông tin sẽ được cập nhật</small></article>
+            <article class="account-stat"><span class="account-stat__icon">◷</span><span class="account-stat__label">Sản phẩm đã xem</span><strong data-recent-count>0</strong><small>Sản phẩm gần đây</small></article>
+            <article class="account-stat"><span class="account-stat__icon">◇</span><span class="account-stat__label">Ưu đãi</span><strong>—</strong><small>Ưu đãi dành cho thành viên</small></article>
+          </div>
+          <div class="account-section-heading"><div><p class="account-eyebrow">GẦN ĐÂY</p><h2>Sản phẩm bạn vừa xem</h2></div><button type="button" class="account-text-button" data-go-tab="recent">Xem tất cả →</button></div>
+          <div class="recent-grid recent-grid--compact" data-recently-viewed data-recent-limit="4"></div>
+          <div class="account-quick-links" aria-label="Khám phá Sắp Tết">
+            <a class="account-quick-link" href="products.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 9-5 9 5v11H3z"/><path d="M3 8h18M12 3v16M8 12h8"/></svg><span>Khám phá hộp quà</span><b aria-hidden="true">→</b></a>
+            <a class="account-quick-link" href="customize.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 8 8-5 8 5-8 5zM4 8v9l8 4 8-4V8M12 13v8"/></svg><span>Tự thiết kế hộp quà</span><b aria-hidden="true">→</b></a>
+          </div>
+        </section>
+
+        <section class="account-panel" data-account-panel="orders" hidden>
+          <div class="account-section-heading"><div><p class="account-eyebrow">LỊCH SỬ MUA SẮM</p><h2>Đơn hàng của tôi</h2><p class="account-panel-desc">Theo dõi và xem lại những đơn hàng bạn đã đặt.</p></div></div>
+          <div class="account-empty"><span class="account-empty__icon">▤</span><h3>Chưa có dữ liệu đơn hàng</h3><p>Đơn hàng sẽ xuất hiện tại đây sau khi hệ thống đặt hàng được kết nối.</p><a class="account-btn account-btn--primary" href="products.html">Khám phá hộp quà</a></div>
+        </section>
+
+        <section class="account-panel" data-account-panel="profile" hidden>
+          <div class="account-section-heading"><div><p class="account-eyebrow">HỒ SƠ THÀNH VIÊN</p><h2>Thông tin cá nhân</h2><p class="account-panel-desc">Cập nhật thông tin để Sắp Tết phục vụ bạn tốt hơn.</p></div></div>
+          <form class="account-form" id="account-profile-form">
+            <div class="account-form__grid">
+              <label class="account-field"><span>Họ và tên</span><input id="profile-name" name="name" type="text" autocomplete="name" required minlength="2" placeholder="Nhập họ và tên"></label>
+              <label class="account-field"><span>Email</span><input id="profile-email" name="email" type="email" autocomplete="email" readonly></label>
+              <label class="account-field"><span>Số điện thoại</span><input id="profile-phone" name="phone" type="tel" autocomplete="tel" placeholder="Nhập số điện thoại"></label>
+              <label class="account-field"><span>Ngày sinh</span><input id="profile-birthday" name="birthday" type="date"></label>
+              <label class="account-field account-field--full"><span>Địa chỉ nhận hàng</span><textarea id="profile-address" name="address" rows="3" autocomplete="street-address" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành"></textarea></label>
+            </div>
+            <div class="account-form__actions"><p class="account-form-message" id="profile-message" role="status"></p><button class="account-btn account-btn--primary" type="submit">Lưu thay đổi</button></div>
+          </form>
+        </section>
+
+        <section class="account-panel" data-account-panel="recent" hidden>
+          <div class="account-section-heading account-section-heading--row"><div><p class="account-eyebrow">DẤU CHÂN MUA SẮM</p><h2>Sản phẩm đã xem gần đây</h2><p class="account-panel-desc">Các sản phẩm bạn vừa xem được tự động đưa lên đầu danh sách.</p></div><button class="account-btn account-btn--outline account-clear-history" type="button" data-clear-recently-viewed>Xóa lịch sử</button></div>
+          <div class="recent-grid" data-recently-viewed></div>
+        </section>
+
+        <section class="account-panel" data-account-panel="vouchers" hidden>
+          <div class="account-section-heading"><div><p class="account-eyebrow">ĐẶC QUYỀN THÀNH VIÊN</p><h2>Ưu đãi của tôi</h2><p class="account-panel-desc">Những ưu đãi dành cho hành trình trao gửi yêu thương.</p></div></div>
+          <div class="account-empty"><span class="account-empty__icon">◇</span><h3>Chưa có ưu đãi khả dụng</h3><p>Mã giảm giá và ưu đãi sẽ được hiển thị tại đây khi chương trình thành viên được triển khai.</p><a class="account-btn account-btn--outline" href="products.html">Khám phá sản phẩm</a></div>
+        </section>
+
+        <section class="account-panel" data-account-panel="notifications" hidden>
+          <div class="account-section-heading"><div><p class="account-eyebrow">CẬP NHẬT TỪ SẮP TẾT</p><h2>Thông báo</h2><p class="account-panel-desc">Theo dõi những thông tin mới nhất liên quan đến tài khoản và mua sắm.</p></div></div>
+          <div class="account-empty"><span class="account-empty__icon">♧</span><h3>Bạn chưa có thông báo mới</h3><p>Các cập nhật về đơn hàng và chương trình ưu đãi sẽ xuất hiện tại đây.</p></div>
+        </section>
+      </div>
+    </div>
   </main>
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const user = window.SapTetAccount?.getUser();
-      if (user) {
-        document.getElementById("account-profile-name").textContent = user.name || "Khách hàng";
-        document.getElementById("account-profile-email").textContent = user.email || "";
-      }
-    });
-  </script>
+
+  <footer class="site-footer" id="lien-he">
+    <div class="footer-main">
+      <div class="footer-brand"><a href="index.html" class="footer-logo"><img src="images/sap-tet-logo-white.png" alt="Sắp Tết"></a><p class="footer-tagline">Gói trọn yêu thương,<br>trao gửi ngày xuân.</p><p class="footer-description">Mỗi món quà là một lời chúc, mỗi lần trao tay là một khoảnh khắc yêu thương được gìn giữ.</p></div>
+      <div class="footer-right"><div class="footer-navigation"><div class="footer-column"><h3>Khám phá</h3><a href="index.html">Trang chủ</a><a href="products.html">Bộ sưu tập quà Tết</a><a href="customize.html">Tự thiết kế hộp quà</a><a href="about.html">Câu chuyện Sắp Tết</a></div><div class="footer-column"><h3>Hỗ trợ</h3><a href="#lien-he">Liên hệ</a></div></div><div class="footer-connect"><h3>Kết nối với Sắp Tết</h3><p>Cùng Sắp Tết trao gửi những món quà xuân ý nghĩa.</p></div></div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 Sắp Tết. All rights reserved.</p></div>
+  </footer>
 </body>
 </html>
