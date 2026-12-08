@@ -1,0 +1,79 @@
+/* SẮP TẾT — Checkout · Premium Liquid Glass */
+.page-checkout{background:radial-gradient(ellipse at 8% 4%,rgba(255,255,255,.92),transparent 38%),radial-gradient(ellipse at 95% 32%,rgba(200,161,90,.12),transparent 32%),linear-gradient(145deg,#fffdf8,#f7efe3);color:#60352c}
+.checkout-page{width:min(1180px,calc(100% - 40px));margin:48px auto 86px;font-family:"Be Vietnam Pro",sans-serif}
+.checkout-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:28px}
+.checkout-kicker{margin:0 0 8px;color:#a36b50;font-size:10px;font-weight:800;letter-spacing:.16em}
+.checkout-heading h1{margin:0;color:#67241d;font-size:clamp(28px,4vw,42px);line-height:1.2}
+.checkout-heading>div>p:last-child{margin:10px 0 0;color:#8a7468;font-size:13px}
+.checkout-back-link{color:#963b2d;font-size:12px;font-weight:700;white-space:nowrap}
+.checkout-layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+.checkout-main{min-width:0}
+.checkout-main form{display:grid;gap:17px}
+.checkout-card,.checkout-summary{border:1px solid rgba(255,255,255,.72);background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(255,250,241,.52));box-shadow:0 14px 36px rgba(92,47,28,.065),inset 0 1px 0 rgba(255,255,255,.92),inset 0 -1px 0 rgba(255,255,255,.24);backdrop-filter:blur(22px) saturate(155%);-webkit-backdrop-filter:blur(22px) saturate(155%);border-radius:20px}
+.checkout-card{padding:24px}
+.checkout-card__heading{display:flex;align-items:center;gap:13px;margin-bottom:20px}
+.checkout-step{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:13px;background:rgba(181,5,0,.075);color:#A9160D;font-size:12px;font-weight:800}
+.checkout-card__heading h2{margin:0;color:#63352c;font-size:17px}
+.checkout-card__heading p{margin:5px 0 0;color:#9a8477;font-size:11px;line-height:1.6}
+.checkout-fields{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.checkout-field{display:grid;gap:8px;min-width:0;color:#70564a;font-size:11px;font-weight:700}
+.checkout-field span i{color:#B50500;font-style:normal}
+.checkout-field span small{color:#a18d81;font-size:10px;font-weight:400}
+.checkout-field--full{grid-column:1/-1}
+.checkout-field input,.checkout-field textarea{width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid rgba(255,255,255,.84);border-radius:12px;outline:none;background:rgba(255,255,255,.58);color:#51352c;font:400 12px "Be Vietnam Pro",sans-serif;box-shadow:0 8px 22px rgba(92,47,28,.04),inset 0 1px 0 rgba(255,255,255,.96);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:border .2s ease,box-shadow .2s ease}
+.checkout-field input:focus,.checkout-field textarea:focus{border-color:rgba(181,5,0,.35);box-shadow:0 0 0 3px rgba(181,5,0,.07),inset 0 1px 0 #fff}
+.checkout-field input::placeholder,.checkout-field textarea::placeholder{color:#b5a69a}
+.checkout-guest-note{display:flex;align-items:center;gap:8px;margin:16px 0 0;padding:11px 13px;border-radius:11px;background:rgba(255,255,255,.4);color:#8a7468;font-size:10px}
+.checkout-guest-note svg,.checkout-secure-note svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.voucher-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.checkout-apply-btn{min-height:43px;padding:0 18px;border:1px solid rgba(255,255,255,.8);border-radius:12px;background:rgba(181,5,0,.08);color:#9A1708;font:700 11px "Be Vietnam Pro",sans-serif;cursor:pointer;box-shadow:0 7px 18px rgba(92,47,28,.05),inset 0 1px 0 #fff;transition:transform .2s ease,background .2s ease}
+.checkout-apply-btn:hover{transform:translateY(-2px);background:rgba(181,5,0,.13)}
+.checkout-inline-message{margin:10px 0 0;color:#a18d81;font-size:10px;line-height:1.65}
+.checkout-inline-message.is-error{color:#B50500}
+.payment-options{display:grid;gap:11px}
+.payment-option{position:relative;display:flex;align-items:center;gap:13px;padding:15px;border:1px solid rgba(255,255,255,.8);border-radius:15px;background:rgba(255,255,255,.42);cursor:pointer;box-shadow:0 8px 20px rgba(92,47,28,.04),inset 0 1px 0 rgba(255,255,255,.9);transition:background .22s ease,transform .22s ease,box-shadow .22s ease}
+.payment-option:hover{transform:translateY(-1px)}
+.payment-option.is-selected{background:linear-gradient(120deg,rgba(255,255,255,.88),rgba(255,246,231,.72));box-shadow:0 10px 24px rgba(154,23,8,.08),inset 0 0 0 1px rgba(181,5,0,.14),inset 0 1px 0 #fff}
+.payment-option input{position:absolute;opacity:0;pointer-events:none}
+.payment-option__icon{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border-radius:12px;background:rgba(181,5,0,.07);color:#9A1708;font-size:17px;font-weight:800}
+.payment-option__icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.payment-option__icon--vnpay{font-size:19px;font-style:italic}
+.payment-option__copy{display:grid;gap:4px;min-width:0}
+.payment-option__copy strong{color:#674237;font-size:11px}
+.payment-option__copy small{color:#a18d81;font-size:10px}
+.payment-option__check{width:17px;height:17px;flex:0 0 17px;margin-left:auto;border:1.5px solid rgba(130,93,72,.3);border-radius:50%}
+.payment-option.is-selected .payment-option__check{border:5px solid #B50500;background:#fff}
+.payment-option:focus-within{outline:2px solid rgba(181,5,0,.24);outline-offset:3px}
+.checkout-summary{position:sticky;top:22px;overflow:hidden;padding:23px}
+.checkout-summary__top{padding-bottom:17px;border-bottom:1px solid rgba(154,23,8,.08)}
+.checkout-summary__top h2{margin:0;color:#63352c;font-size:20px}
+.checkout-order-items{display:grid;gap:14px;padding:18px 0}
+.checkout-order-item{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:center}
+.checkout-order-item__image{position:relative;width:58px;height:58px;overflow:hidden;border-radius:11px;background:rgba(255,255,255,.68);box-shadow:inset 0 1px 0 #fff}
+.checkout-order-item__image img{width:100%;height:100%;object-fit:cover}
+.checkout-order-item__image span{position:absolute;top:3px;right:3px;display:grid;place-items:center;min-width:17px;height:17px;padding:0 3px;border-radius:99px;background:#8f2118;color:#fff;font-size:9px;font-weight:700}
+.checkout-order-item__info{display:grid;gap:4px;min-width:0}
+.checkout-order-item__info strong{overflow:hidden;color:#634036;font-size:10px;line-height:1.5;text-overflow:ellipsis}
+.checkout-order-item__info small{color:#a18d81;font-size:9px}
+.checkout-order-item>b{color:#8f2118;font-size:10px;white-space:nowrap}
+.checkout-summary__rows{display:grid;gap:11px;padding:16px 0;border-top:1px solid rgba(154,23,8,.08);border-bottom:1px solid rgba(154,23,8,.08)}
+.checkout-summary__rows>div{display:flex;justify-content:space-between;gap:12px;color:#907a6e;font-size:11px}
+.checkout-summary__rows strong{color:#634036;font-size:11px}
+.checkout-grand-total{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:18px 0 8px;color:#76594d;font-size:11px}
+.checkout-grand-total strong{color:#A9160D;font-size:22px;font-weight:800;white-space:nowrap}
+.checkout-total-note{margin:4px 0 16px;color:#a18d81;font-size:9px;line-height:1.6}
+.checkout-submit{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:49px;border:1px solid rgba(255,255,255,.72);border-radius:14px;background:linear-gradient(120deg,#B50500,#9A1708);color:#fff;font:700 12px "Be Vietnam Pro",sans-serif;box-shadow:0 10px 24px rgba(181,5,0,.19),inset 0 1px 0 rgba(255,255,255,.2);cursor:pointer;transition:transform .25s ease,box-shadow .25s ease}
+.checkout-submit:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 28px rgba(181,5,0,.23)}
+.checkout-submit:disabled{opacity:.45;cursor:not-allowed}
+.checkout-submit span{font-size:17px;transition:transform .2s ease}
+.checkout-submit:hover span{transform:translateX(3px)}
+.checkout-submit-message{min-height:18px;margin:10px 0 0;color:#8a7468;font-size:10px;line-height:1.6}
+.checkout-submit-message.is-error{color:#B50500}
+.checkout-secure-note{display:flex;align-items:flex-start;gap:7px;padding-top:12px;border-top:1px solid rgba(154,23,8,.08);color:#a18d81;font-size:9px;line-height:1.6}
+.checkout-empty{padding:14px;border-radius:12px;background:rgba(255,255,255,.55);color:#8a7468;font-size:11px}
+.checkout-empty p{margin:0 0 8px}.checkout-empty a{color:#9A1708;font-weight:700}
+.checkout-loading{margin:0;color:#a18d81;font-size:11px}
+@media(max-width:900px){.checkout-layout{grid-template-columns:minmax(0,1fr) 320px;gap:16px}.checkout-card{padding:19px}.checkout-summary{padding:19px}}
+@media(max-width:760px){.checkout-page{width:min(100% - 28px,620px);margin:30px auto 60px}.checkout-heading{align-items:flex-start;flex-direction:column;gap:12px}.checkout-layout{grid-template-columns:1fr}.checkout-summary{position:static;grid-row:1}.checkout-main{grid-row:2}}
+@media(max-width:520px){.checkout-card{padding:16px;border-radius:16px}.checkout-fields{grid-template-columns:1fr;gap:13px}.checkout-field--full{grid-column:auto}.voucher-row{grid-template-columns:1fr}.checkout-apply-btn{width:100%}.checkout-order-item{grid-template-columns:50px minmax(0,1fr) auto}.checkout-order-item__image{width:50px;height:50px}}
+@media(prefers-reduced-motion:reduce){.checkout-apply-btn,.payment-option,.checkout-submit,.checkout-submit span{transition:none!important}}

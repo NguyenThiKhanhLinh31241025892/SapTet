@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fffaf3">
+  <meta name="description" content="Hoàn tất thông tin giao hàng và thanh toán đơn quà Tết tại Sắp Tết.">
+  <title>Thanh toán | Sắp Tết</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/hover-motion.css">
+  <link rel="stylesheet" href="css/account.css">
+  <link rel="stylesheet" href="css/checkout.css">
+  <script defer src="js/api-config.js"></script>
+  <script defer src="js/api-client.js"></script>
+  <script defer src="js/shared-ui.js"></script>
+  <script defer src="data/products.js"></script>
+  <script defer src="js/cart-storage.js"></script>
+  <script defer src="js/cart.js"></script>
+  <script defer src="js/account.js"></script>
+  <script defer src="js/checkout.js"></script>
+</head>
+<body class="page-checkout">
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="logo" aria-label="Sắp Tết - Trang chủ"><img src="images/logo-sap-tet.png" alt="Sắp Tết"></a>
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <a href="index.html" class="nav-link">Trang chủ</a>
+        <a href="products.html" class="nav-link">Hộp quà Tết</a>
+        <a href="customize.html" class="nav-link">Tự thiết kế hộp quà</a>
+        <a href="about.html" class="nav-link">Về Sắp Tết</a>
+        <a href="cart.html" class="nav-link cart-link" data-cart-link aria-label="Giỏ hàng">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          <span class="cart-count" data-cart-count hidden>0</span>
+        </a>
+        <div class="login-link account-nav" data-account-nav></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="checkout-page">
+    <div class="checkout-heading">
+      <div>
+        <h1>Hoàn tất đơn hàng</h1>
+        <p>Nhờ bạn cho Sắp Tết một ít thông tin để gửi quà đến tay bạn nhé!</p>
+      </div>
+      <a class="checkout-back-link" href="cart.html">← Quay lại giỏ hàng</a>
+    </div>
+
+    <div class="checkout-layout">
+      <div class="checkout-main">
+        <form id="checkout-form" novalidate>
+          <section class="checkout-card" aria-labelledby="recipient-heading">
+            <div class="checkout-card__heading"><span class="checkout-step">01</span><div><h2 id="recipient-heading">Thông tin người nhận</h2><p>Thông tin liên hệ để Sắp Tết xác nhận đơn hàng.</p></div></div>
+            <div class="checkout-fields">
+              <label class="checkout-field checkout-field--full" for="recipient-name"><span>Họ và tên người nhận <i>*</i></span><input id="recipient-name" name="recipientName" type="text" autocomplete="name" placeholder="Ví dụ: Nguyễn Minh Anh" required minlength="2"></label>
+              <label class="checkout-field" for="recipient-email"><span>Email <i>*</i></span><input id="recipient-email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required></label>
+              <label class="checkout-field" for="recipient-phone"><span>Số điện thoại <i>*</i></span><input id="recipient-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="09xxxxxxxx" required></label>
+            </div>
+            <p class="checkout-guest-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9Z"/><path d="M12 11v5m0-8h.01"/></svg>Bạn có thể đặt hàng với tư cách khách, không cần đăng nhập.</p>
+          </section>
+
+          <section class="checkout-card" aria-labelledby="shipping-heading">
+            <div class="checkout-card__heading"><span class="checkout-step">02</span><div><h2 id="shipping-heading">Thông tin giao hàng</h2><p>Cho chúng mình biết nơi món quà sẽ được gửi đến.</p></div></div>
+            <div class="checkout-fields">
+              <label class="checkout-field" for="shipping-province"><span>Tỉnh / Thành phố <i>*</i></span><input id="shipping-province" name="province" autocomplete="address-level1" placeholder="Nhập tỉnh / thành phố" required></label>
+              <label class="checkout-field" for="shipping-district"><span>Quận / Huyện <i>*</i></span><input id="shipping-district" name="district" autocomplete="address-level2" placeholder="Nhập quận / huyện" required></label>
+              <label class="checkout-field" for="shipping-ward"><span>Phường / Xã <i>*</i></span><input id="shipping-ward" name="ward" autocomplete="address-level3" placeholder="Nhập phường / xã" required></label>
+              <label class="checkout-field" for="shipping-address"><span>Địa chỉ cụ thể <i>*</i></span><input id="shipping-address" name="address" autocomplete="street-address" placeholder="Số nhà, tên đường..." required></label>
+              <label class="checkout-field checkout-field--full" for="shipping-note"><span>Ghi chú giao hàng <small>(Không bắt buộc)</small></span><textarea id="shipping-note" name="note" rows="3" placeholder="Thời gian nhận hàng, lời nhắn hoặc lưu ý cho người giao..."></textarea></label>
+            </div>
+          </section>
+
+          <section class="checkout-card" aria-labelledby="voucher-heading">
+            <div class="checkout-card__heading"><span class="checkout-step">03</span><div><h2 id="voucher-heading">Ưu đãi & Voucher</h2><p>Nhập mã ưu đãi nếu bạn đang sở hữu.</p></div></div>
+            <div class="voucher-row">
+              <label class="checkout-field" for="voucher-code"><span>Mã voucher</span><input id="voucher-code" name="voucherCode" type="text" autocomplete="off" placeholder="Nhập mã giảm giá"></label>
+              <button class="checkout-apply-btn" id="apply-voucher-btn" type="button">Áp dụng</button>
+            </div>
+            <p class="checkout-inline-message" id="voucher-message" role="status" aria-live="polite">Mã ưu đãi sẽ được xác thực khi kết nối hệ thống voucher.</p>
+          </section>
+
+          <section class="checkout-card" aria-labelledby="payment-heading">
+            <div class="checkout-card__heading"><span class="checkout-step">04</span><div><h2 id="payment-heading">Phương thức thanh toán</h2><p>Chọn cách thanh toán thuận tiện cho bạn.</p></div></div>
+            <div class="payment-options">
+              <label class="payment-option is-selected" for="payment-cod">
+                <input id="payment-cod" type="radio" name="paymentMethod" value="COD" checked>
+                <span class="payment-option__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h18v12H3zM3 10h18M7 15h4"/></svg></span>
+                <span class="payment-option__copy"><strong>Thanh toán khi nhận hàng (COD)</strong><small>Thanh toán trực tiếp khi nhận món quà.</small></span>
+                <span class="payment-option__check"></span>
+              </label>
+              <label class="payment-option" for="payment-vnpay">
+                <input id="payment-vnpay" type="radio" name="paymentMethod" value="VNPAY">
+                <span class="payment-option__icon payment-option__icon--vnpay">V</span>
+                <span class="payment-option__copy"><strong>Ví / Cổng thanh toán VNPay</strong><small>Thanh toán trực tuyến qua cổng VNPay.</small></span>
+                <span class="payment-option__check"></span>
+              </label>
+            </div>
+          </section>
+        </form>
+      </div>
+
+      <aside class="checkout-summary" aria-labelledby="summary-title">
+        <div class="checkout-summary__top"><p class="checkout-kicker">YOUR ORDER</p><h2 id="summary-title">Tổng kết đơn hàng</h2></div>
+        <div class="checkout-order-items" id="checkout-order-items" aria-live="polite"><p class="checkout-loading">Đang tải giỏ hàng...</p></div>
+        <div class="checkout-summary__rows">
+          <div><span>Tạm tính</span><strong id="checkout-subtotal">—</strong></div>
+          <div><span>Phí vận chuyển</span><strong id="checkout-shipping">Chờ xác nhận</strong></div>
+          <div><span>Giảm giá</span><strong id="checkout-discount">0đ</strong></div>
+        </div>
+        <div class="checkout-grand-total"><span>Tổng thanh toán tạm tính</span><strong id="checkout-total">—</strong></div>
+        <p class="checkout-total-note">Phí vận chuyển và ưu đãi sẽ được xác nhận theo chính sách áp dụng khi backend hoàn tất.</p>
+        <button class="checkout-submit" id="place-order-btn" type="submit" form="checkout-form">Đặt hàng <span aria-hidden="true">→</span></button>
+        <p class="checkout-submit-message" id="checkout-submit-message" role="status" aria-live="polite"></p>
+        <div class="checkout-secure-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10V7a6 6 0 0 1 12 0v3m-13 0h14v11H5z"/></svg>Thông tin của bạn được sử dụng cho việc xử lý đơn hàng.</div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="lien-he">
+    <div class="footer-main">
+      <div class="footer-brand"><a href="index.html" class="footer-logo"><img src="images/sap-tet-logo-white.png" alt="Sắp Tết"></a><p class="footer-tagline">Gói trọn yêu thương,<br>trao gửi ngày xuân.</p><p class="footer-description">Mỗi món quà là một lời chúc, mỗi lần trao tay là một khoảnh khắc yêu thương được gìn giữ.</p></div>
+      <div class="footer-right"><div class="footer-navigation"><div class="footer-column"><h3>Khám phá</h3><a href="index.html">Trang chủ</a><a href="products.html">Bộ sưu tập quà Tết</a><a href="customize.html">Tự thiết kế hộp quà</a><a href="about.html">Câu chuyện Sắp Tết</a></div><div class="footer-column"><h3>Hỗ trợ</h3><a href="#lien-he">Liên hệ</a></div></div><div class="footer-connect"><h3>Kết nối với Sắp Tết</h3><p>Cùng Sắp Tết trao gửi những món quà xuân ý nghĩa.</p></div></div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 Sắp Tết. All rights reserved.</p></div>
+  </footer>
+</body>
+</html>

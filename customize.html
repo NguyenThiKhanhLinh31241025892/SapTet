@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hộp quà Tết | Sắp Tết</title>
-    <!-- Tải font Be Vietnam Pro từ Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/customize.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giỏ hàng | Sắp Tết</title>
+  <meta name="description" content="Xem lại các hộp quà Tết bạn đã chọn tại Sắp Tết.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/cart.css">
   <link rel="stylesheet" href="css/hover-motion.css">
+    <link rel="stylesheet" href="css/account.css">
 </head>
-<body class="page-customize">
-
+<body class="page-cart">
 <header class="site-header">
         <div class="header-container">
 
@@ -26,9 +26,10 @@
             <nav class="main-nav" aria-label="Điều hướng chính">
                 <a href="index.html" class="nav-link">Trang chủ</a>
                 <a href="products.html" class="nav-link">Hộp quà Tết</a>
-                <a href="customize.html" class="nav-link active" aria-current="page">Tự thiết kế hộp quà</a>
+                <a href="customize.html" class="nav-link">Tự thiết kế hộp quà</a>
                 <a href="about.html" class="nav-link">Về Sắp Tết</a>
-                <a href="cart.html" class="nav-link cart-link" aria-label="Giỏ hàng" data-cart-link>
+
+                <a href="cart.html" class="nav-link cart-link active" aria-current="page" aria-label="Giỏ hàng" data-cart-link>
                     <svg
                         xmlns="http://www.w3.org/2000/svg"
                         viewBox="0 0 24 24"
@@ -45,166 +46,49 @@
                     </svg>
                     <span class="cart-count" data-cart-count hidden>0</span>
                 </a>
-                
-                <span class="login-link login-placeholder" title="Đăng nhập chưa được triển khai trong Buổi 2">
-                    <svg
-                        class="login-icon"
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="22"
-                        height="22"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                    >
-                        <circle cx="12" cy="8" r="4"></circle>
-                        <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>
-                    </svg>
 
-                    <span class="login-text">Tài khoản (demo)</span>
-                </span>
+                <div class="login-link account-nav" data-account-nav></div>
             </nav>
         </div>
     </header>
-
-<main class="page" id="noi-dung">
-
-  <nav class="breadcrumb" aria-label="Breadcrumb">
-    <a href="index.html">Trang chủ</a> <span>/</span> <span aria-current="page">Tự thiết kế hộp quà</span>
-  </nav>
-
-  <h1 class="page-title" data-reveal="fade">Tự thiết kế hộp quà Tết</h1>
-
-  <div class="layout">
-
-    <!-- RIGHT (wireframe): 02 — CHỌN SẢN PHẨM -->
-    <section class="panel products-panel st-glass-panel st-glass-panel--cream" data-reveal="up" id="san-pham" aria-labelledby="ttl-sp">
-      <h2 class="panel-title" id="ttl-sp">02 — Chọn sản phẩm</h2>
-
-      <input type="radio" name="filter" id="f-all" class="filter-input" checked>
-      <input type="radio" name="filter" id="f-banh" class="filter-input">
-      <input type="radio" name="filter" id="f-tra" class="filter-input">
-      <input type="radio" name="filter" id="f-hat" class="filter-input">
-      <input type="radio" name="filter" id="f-uong" class="filter-input">
-      <input type="radio" name="filter" id="f-khac" class="filter-input">
-
-      <div class="filter-tabs" role="group" aria-label="Lọc theo danh mục">
-        <label for="f-all" class="tab">Tất cả</label>
-        <label for="f-banh" class="tab">Bánh kẹo</label>
-        <label for="f-tra" class="tab">Trà &amp; cà phê</label>
-        <label for="f-hat" class="tab">Các loại hạt</label>
-        <label for="f-uong" class="tab">Đồ uống</label>
-        <label for="f-khac" class="tab">Khác</label>
-      </div>
-
-      <div class="toolbar" role="group" aria-label="Tìm kiếm và sắp xếp món quà">
-        <label class="search-box">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <input type="search" id="custom-search" name="q" placeholder="Tìm kiếm sản phẩm..." aria-label="Tìm kiếm sản phẩm">
-        </label>
-        <label class="sort-box">Sắp xếp:
-          <select id="custom-sort" name="sort" aria-label="Sắp xếp">
-            <option value="default">Mặc định</option>
-            <option value="asc">Giá tăng dần</option>
-            <option value="desc">Giá giảm dần</option>
-          </select>
-        </label>
-      </div>
-      <p id="custom-results" class="custom-results" role="status" aria-live="polite"></p>
-
-      <div class="product-grid" id="product-grid"></div>
-
-      <p class="empty-state st-state st-state--empty">Danh mục này sẽ sớm có sản phẩm mới. Sắp Tết đang chọn lọc thêm cho bạn.</p>
-
-      <a href="#san-pham" class="more-link">Xem thêm sản phẩm →</a>
-    </section>
-
-    <!-- LEFT (wireframe): tóm tắt lựa chọn -->
-    <aside class="panel summary-panel st-glass-panel st-glass-panel--wine" data-reveal="right" aria-labelledby="ttl-sum">
-      <h2 class="panel-title" id="ttl-sum">01 — Chọn mẫu hộp quà</h2>
-
-      <input type="radio" name="box" id="box-1" value="box-001" class="box-input" checked>
-      <input type="radio" name="box" id="box-2" value="box-002" class="box-input">
-      <input type="radio" name="box" id="box-3" value="box-003" class="box-input">
-
-      <div class="box-options" role="group" aria-label="Chọn mẫu hộp">
-        <label for="box-1" class="box-option st-hover-card">
-          <img src="images/hop-qua-mau-01.png" alt="Mẫu hộp quà Tết 01">
-          <span class="box-name">Mẫu hộp 01</span>
-          <small class="box-price"></small>
-        </label>
-        <label for="box-2" class="box-option st-hover-card">
-          <img src="images/hop-qua-mau-02.png" alt="Mẫu hộp quà Tết 02">
-          <span class="box-name">Mẫu hộp 02</span>
-          <small class="box-price"></small>
-        </label>
-        <label for="box-3" class="box-option st-hover-card">
-          <img src="images/hop-qua-mau-03.png" alt="Mẫu hộp quà Tết 03">
-          <span class="box-name">Mẫu hộp 03</span>
-          <small class="box-price"></small>
-        </label>
-      </div>
-
-      <div class="gift-visual st-glass-panel st-glass-panel--cream">
-        <img class="big-box big-box-1" src="images/hop-qua-mau-01.png" alt="Mẫu hộp quà Tết 01">
-        <img class="big-box big-box-2" src="images/hop-qua-mau-02.png" alt="Mẫu hộp quà Tết 02">
-        <img class="big-box big-box-3" src="images/hop-qua-mau-03.png" alt="Mẫu hộp quà Tết 03">
-        <p>Hộp quà đang thiết kế</p>
-      </div>
-
-      <div class="summary-box">
-        <p>Sản phẩm đã chọn: <strong id="picked-count" class="picked-count">0</strong></p>
-        <p>Mẫu hộp: <strong id="box-label">Chưa chọn</strong></p>
-        <p>Tiền sản phẩm: <strong id="items-total">0đ</strong></p>
-        <p>Tổng giá trị: <strong id="picked-total" class="picked-total">0đ</strong></p>
-
-        <div class="budget">
-          <label for="budget-input">Ngân sách của bạn (đồng)</label>
-          <input class="st-input" type="text" id="budget-input" inputmode="numeric" autocomplete="off" placeholder="Ví dụ: 1.000.000" aria-describedby="budget-status" aria-invalid="false">
-          <p id="budget-status" class="budget-status" role="status" aria-live="polite"></p>
-        </div>
-      </div>
-      <button type="button" id="custom-add-cart" class="st-btn st-btn--primary st-btn--md st-btn--full">Thêm hộp quà tự phối vào giỏ hàng</button>
-      <p id="custom-cart-status" class="custom-cart-status" role="status" aria-live="polite"></p>
-    </aside>
-
-  </div>
-</main>
-
-  <!-- Popup chi tiết: một popup dùng chung, nội dung do js/customize.js điền từ data/products.js -->
-  <div class="modal st-modal" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <button type="button" class="modal-backdrop st-modal__backdrop" data-action="close" aria-label="Đóng" tabindex="-1"></button>
-    <div class="modal-box st-modal__dialog">
-      <div class="modal-head st-modal__header">
-        <h2>Chi tiết sản phẩm</h2>
-        <button type="button" class="modal-close st-modal__close" data-action="close" aria-label="Đóng">× Đóng</button>
-      </div>
-      <div class="modal-grid st-modal__body">
-        <img id="modal-image" src="" alt="">
-        <div class="modal-info">
-          <h3 id="modal-title"></h3>
-          <p class="modal-price" id="modal-price"></p>
-          <p class="modal-desc" id="modal-desc"></p>
-        </div>
-      </div>
-      <div class="modal-actions st-modal__footer">
-        <button type="button" class="st-btn st-btn--primary st-btn--md modal-pick" id="modal-add" data-action="add">+ Chọn sản phẩm này</button>
-        <div class="modal-qty" id="modal-qty" hidden>
-          <span>✓ Đã chọn sản phẩm này</span>
-          <div class="qty-control" role="group" aria-label="Số lượng sản phẩm đang xem">
-            <button type="button" data-action="dec" aria-label="Giảm số lượng">−</button>
-            <span class="qty-value" id="modal-qty-value" aria-live="polite">1</span>
-            <button type="button" data-action="inc" aria-label="Tăng số lượng">+</button>
-          </div>
-        </div>
-      </div>
+<main>
+  <section class="cart-hero" data-reveal="fade" data-parallax="0.05">
+    <div class="cart-hero__inner" data-reveal="up">
+      <p class="cart-eyebrow">Sắp Tết · Giỏ hàng</p>
+      <h1 id="cart-heading" tabindex="-1">Giỏ hàng của bạn</h1>
+      <p>Xem lại các món quà bạn đã chọn.</p>
     </div>
-  </div>
+  </section>
 
-<!-- SECTION 6: FOOTER -->
+  <section class="cart-container" data-reveal="up" aria-label="Nội dung giỏ hàng">
+    <!-- Có sản phẩm: js/cart-page.js vẽ danh sách và tóm tắt vào đây -->
+    <div class="cart-layout" id="cart-layout" hidden>
+      <ul class="cart-list" id="cart-list" aria-label="Sản phẩm trong giỏ hàng"></ul>
+
+      <aside class="cart-summary st-glass-panel st-glass-panel--wine" aria-labelledby="summary-heading">
+        <h2 id="summary-heading">Tóm tắt giỏ hàng</h2>
+        <dl aria-live="polite" aria-atomic="true">
+          <div class="cart-summary__row">
+            <dt>Tổng số lượng</dt>
+            <dd id="summary-count">0</dd>
+          </div>
+          <div class="cart-summary__row cart-summary__row--total">
+            <dt>Tổng tiền</dt>
+            <dd id="summary-total">0đ</dd>
+          </div>
+        </dl>
+        <a class="st-btn st-btn--outline st-btn--md cart-btn cart-btn--ghost" href="products.html">Tiếp tục mua sắm</a>
+      </aside>
+    </div>
+
+    <!-- Giỏ trống -->
+    <div class="cart-empty st-state st-state--empty st-glass-panel st-glass-panel--cream" id="cart-empty" role="status">
+      <h2>Giỏ hàng của bạn đang trống</h2>
+      <p>Hãy chọn vài hộp quà Tết để bắt đầu nhé.</p>
+      <a class="st-btn st-btn--primary st-btn--md cart-btn cart-btn--primary" href="products.html">Khám phá hộp quà →</a>
+    </div>
+  </section>
+</main>
 <footer class="site-footer" id="lien-he">
   <div class="footer-main">
 
@@ -277,12 +161,12 @@
   </div>
 </footer>
 
-<!-- Thứ tự bắt buộc: dữ liệu -> JavaScript của trang -->
+<!-- Thứ tự bắt buộc: dữ liệu -> logic giỏ hàng -> vẽ trang -->
 <script src="data/products.js"></script>
-<script src="js/api-config.js"></script>
-<script src="js/api-client.js"></script>
+ <script src="js/cart-storage.js"></script>
 <script src="js/shared-ui.js"></script>
 <script src="js/cart.js"></script>
-<script src="js/customize.js"></script>
+<script src="js/cart-page.js"></script>
+    <script defer src="js/account.js"></script>
 </body>
 </html>
