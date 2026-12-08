@@ -82,11 +82,76 @@
     notifyCartChanged();
   }
 
-  // ---------- 2. Tra cứu sản phẩm (chỉ từ mảng products dùng chung) ----------
+ // ---------- 2. Tra cứu sản phẩm (hỗ trợ cả data/products.js lẫn API TiDB Cloud) ----------
+
+  const API_CACHE_KEY = "sapTetApiProductsCache";
+
+  function normalizeApiProduct(p) {
+    if (!p || typeof p !== "object") return null;
+    const id = String(p.code || p.id || "");
+    if (!id) return null;
+    return {
+      ...p,
+      id,
+      image: p.imageUrl || p.image || "images/logo-sap-tet.png",
+      price: Number(p.price) || 0,
+      isCombo: p.type ? p.type === "combo" : (p.isCombo ?? id.startsWith("CB-"))
+    };
+  }
+
+  function getCachedApiProducts() {
+    try {
+      const cached = JSON.parse(localStorage.getItem(API_CACHE_KEY));
+      return Array.isArray(cached) ? cached : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function cacheProductsFromApi(list) {
+    if (!Array.isArray(list) || !list.length) return;
+    const map = new Map(getCachedApiProducts().map((p) => [p.id, p]));
+    list.forEach((raw) => {
+      const normalized = normalizeApiProduct(raw);
+      if (normalized) map.set(normalized.id, normalized);
+    });
+    try {
+      localStorage.setItem(API_CACHE_KEY, JSON.stringify(Array.from(map.values())));
+    } catch {}
+  }
 
   function findProduct(productId) {
-    if (typeof products === "undefined" || !Array.isArray(products)) return undefined;
-    return products.find((product) => product.id === productId);
+    const targetId = String(productId || "");
+    const cached = getCachedApiProducts().find((p) => p && p.id === targetId);
+    if (cached) return cached;
+
+    if (typeof products !== "undefined" && Array.isArray(products)) {
+      return products.find((p) => p && String(p.code || p.id) === targetId);
+    }
+    return undefined;
+  }
+
+  // Tự động bắt dữ liệu từ API /products (nằm ở payload.data.items) để lưu vào cache
+  const origFetch = window.fetch;
+  if (typeof origFetch === "function" && !window.__sapTetFetchWrapped) {
+    window.__sapTetFetchWrapped = true;
+    window.fetch = async function (...args) {
+      const response = await origFetch.apply(this, args);
+      try {
+        const url = typeof args[0] === "string" ? args[0] : args[0]?.url || "";
+        if (url.includes("/products")) {
+          const clone = response.clone();
+          clone.json().then((payload) => {
+            const items = payload?.data?.items || payload?.items || payload?.data || (Array.isArray(payload) ? payload : []);
+            if (Array.isArray(items) && items.length) {
+              cacheProductsFromApi(items);
+              notifyCartChanged();
+            }
+          }).catch(() => {});
+        }
+      } catch {}
+      return response;
+    };
   }
 
   // ---------- 3. Thao tác giỏ hàng ----------

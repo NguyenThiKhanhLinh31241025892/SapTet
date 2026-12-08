@@ -84,6 +84,15 @@
       }
 
       detailView.hidden = false;
+      if (window.SapTetRecentlyViewed) {
+        window.SapTetRecentlyViewed.record({
+          id: code,
+          name: product.name,
+          price: product.price,
+          image: product.imageUrl || product.image,
+          category: product.category || "Hộp quà Tết"
+        });
+      }
       if (window.SapTetUI && typeof window.SapTetUI.reveal === "function") {
         window.SapTetUI.reveal(detailView);
       }
