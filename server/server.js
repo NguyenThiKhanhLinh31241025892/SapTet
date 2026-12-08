@@ -70,6 +70,7 @@ app.use(cors({
 
     allowedHeaders: [
         "Content-Type",
+        "Authorization",
         "X-CSRF-Token"
     ]
 }));
@@ -85,6 +86,9 @@ app.use("/api/health", healthRoutes);
 // Đăng ký Products API
 app.use("/api/products", productRoutes);
 app.use("/api/vouchers", voucherRoutes);
+
+const cartRoutes = require("./src/routes/cart");
+app.use("/api/cart", cartRoutes);
 
 // Đăng ký Shipping API
 app.use("/api/shipping", shippingRoutes);
