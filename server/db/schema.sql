@@ -61,6 +61,7 @@ CREATE TABLE Vouchers (
 
 -- ---------------------------------------------------------------------
 -- 3. Products (món lẻ + thiệp; thiệp có category = 'Thiệp')
+--    Showcase 2D/3D: ảnh PNG top-down, texture trước/trên, kích thước (cm), màu, hình dạng, số ô chiếm
 --    5 thuộc tính bộ lọc: category, taste, recipient, is_vegetarian, shelf_life_days
 -- ---------------------------------------------------------------------
 CREATE TABLE Products (
@@ -77,7 +78,22 @@ CREATE TABLE Products (
   recipient       VARCHAR(30)   NULL,
   is_vegetarian   TINYINT(1)    NULL,
   shelf_life_days INT           NULL,
+  -- Showcase 2D/3D
+  image_top_url     VARCHAR(255)  NULL,
+  texture_front_url VARCHAR(255)  NULL,
+  texture_top_url   VARCHAR(255)  NULL,
+  length_cm         DECIMAL(5,1)  NULL,
+  width_cm          DECIMAL(5,1)  NULL,
+  height_cm         DECIMAL(5,1)  NULL,
+  color_hex         CHAR(7)       NULL,
+  shape             VARCHAR(20)   NULL,
+  slot_cols         TINYINT UNSIGNED NULL,
+  slot_rows         TINYINT UNSIGNED NULL,
   CONSTRAINT uq_products_code UNIQUE (product_code),
+  CONSTRAINT chk_products_size  CHECK ((length_cm IS NULL OR length_cm > 0) AND (width_cm IS NULL OR width_cm > 0) AND (height_cm IS NULL OR height_cm > 0)),
+  CONSTRAINT chk_products_color CHECK (color_hex IS NULL OR color_hex REGEXP '^#[0-9A-Fa-f]{6}$'),
+  CONSTRAINT chk_products_shape CHECK (shape IS NULL OR shape IN ('rectangle', 'square', 'circle', 'bag')),
+  CONSTRAINT chk_products_slot  CHECK ((slot_cols IS NULL AND slot_rows IS NULL) OR (slot_cols >= 1 AND slot_rows >= 1)),
   CONSTRAINT chk_products_price CHECK (price >= 0),
   CONSTRAINT chk_products_stock CHECK (stock >= 0),
   CONSTRAINT chk_products_shelf CHECK (shelf_life_days IS NULL OR shelf_life_days > 0),
@@ -104,7 +120,22 @@ CREATE TABLE Combos (
   recipient        VARCHAR(30)   NULL,
   is_vegetarian    TINYINT(1)    NULL,
   shelf_life_days  INT           NULL,
+  -- Showcase 2D/3D
+  image_top_url     VARCHAR(255)  NULL,
+  texture_front_url VARCHAR(255)  NULL,
+  texture_top_url   VARCHAR(255)  NULL,
+  length_cm         DECIMAL(5,1)  NULL,
+  width_cm          DECIMAL(5,1)  NULL,
+  height_cm         DECIMAL(5,1)  NULL,
+  color_hex         CHAR(7)       NULL,
+  shape             VARCHAR(20)   NULL,
+  slot_cols         TINYINT UNSIGNED NULL,
+  slot_rows         TINYINT UNSIGNED NULL,
   CONSTRAINT uq_combos_code      UNIQUE (combo_code),
+  CONSTRAINT chk_combos_size  CHECK ((length_cm IS NULL OR length_cm > 0) AND (width_cm IS NULL OR width_cm > 0) AND (height_cm IS NULL OR height_cm > 0)),
+  CONSTRAINT chk_combos_color CHECK (color_hex IS NULL OR color_hex REGEXP '^#[0-9A-Fa-f]{6}$'),
+  CONSTRAINT chk_combos_shape CHECK (shape IS NULL OR shape IN ('rectangle', 'square', 'circle', 'bag')),
+  CONSTRAINT chk_combos_slot  CHECK ((slot_cols IS NULL AND slot_rows IS NULL) OR (slot_cols >= 1 AND slot_rows >= 1)),
   CONSTRAINT chk_combos_price    CHECK (price >= 0),
   CONSTRAINT chk_combos_stock    CHECK (stock >= 0),
   CONSTRAINT chk_combos_discount CHECK (discount_percent IS NULL OR discount_percent BETWEEN 0 AND 100),
@@ -127,7 +158,22 @@ CREATE TABLE GiftBoxes (
   theme       VARCHAR(50)   NULL,
   image_url   VARCHAR(255)  NULL,
   stock       INT           NOT NULL DEFAULT 0,
+  -- Showcase 2D/3D
+  image_top_url     VARCHAR(255)  NULL,
+  texture_front_url VARCHAR(255)  NULL,
+  texture_top_url   VARCHAR(255)  NULL,
+  length_cm         DECIMAL(5,1)  NULL,
+  width_cm          DECIMAL(5,1)  NULL,
+  height_cm         DECIMAL(5,1)  NULL,
+  color_hex         CHAR(7)       NULL,
+  shape             VARCHAR(20)   NULL,
+  grid_cols         TINYINT UNSIGNED NULL,
+  grid_rows         TINYINT UNSIGNED NULL,
   CONSTRAINT uq_giftboxes_code UNIQUE (box_code),
+  CONSTRAINT chk_giftboxes_size  CHECK ((length_cm IS NULL OR length_cm > 0) AND (width_cm IS NULL OR width_cm > 0) AND (height_cm IS NULL OR height_cm > 0)),
+  CONSTRAINT chk_giftboxes_color CHECK (color_hex IS NULL OR color_hex REGEXP '^#[0-9A-Fa-f]{6}$'),
+  CONSTRAINT chk_giftboxes_shape CHECK (shape IS NULL OR shape IN ('rectangle', 'square', 'circle', 'bag')),
+  CONSTRAINT chk_giftboxes_grid  CHECK ((grid_cols IS NULL AND grid_rows IS NULL) OR (grid_cols >= 1 AND grid_rows >= 1)),
   CONSTRAINT chk_giftboxes_price CHECK (price >= 0),
   CONSTRAINT chk_giftboxes_stock CHECK (stock >= 0)
 ) ENGINE=InnoDB;
@@ -139,10 +185,13 @@ CREATE TABLE Combo_Products (
   combo_id   INT NOT NULL,
   product_id INT NOT NULL,
   quantity   INT NOT NULL DEFAULT 1,
+  slot_col   TINYINT UNSIGNED NULL,
+  slot_row   TINYINT UNSIGNED NULL,
   PRIMARY KEY (combo_id, product_id),
   CONSTRAINT fk_cp_combo   FOREIGN KEY (combo_id)   REFERENCES Combos(combo_id)     ON DELETE CASCADE,
   CONSTRAINT fk_cp_product FOREIGN KEY (product_id) REFERENCES Products(product_id) ON DELETE CASCADE,
-  CONSTRAINT chk_cp_qty CHECK (quantity > 0)
+  CONSTRAINT chk_cp_qty CHECK (quantity > 0),
+  CONSTRAINT chk_cp_slot CHECK ((slot_col IS NULL AND slot_row IS NULL) OR (slot_col >= 1 AND slot_row >= 1))
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
