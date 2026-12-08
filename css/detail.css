@@ -682,3 +682,457 @@
     animation: st-image-shimmer var(--st-shine-duration) var(--st-ease-enter) both;
   }
 }
+/* ========================================================================== */
+/* COMBO DETAIL API — COMPONENTS, STOCK/QUANTITY, REVIEWS & IMAGE STATES      */
+/* ========================================================================== */
+
+.detail-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 360px;
+  color: #74645a;
+  font-size: 13px;
+}
+
+.detail-loading[hidden] {
+  display: none !important;
+}
+
+.detail-loading__spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid rgba(181, 5, 0, 0.16);
+  border-top-color: #b50500;
+  border-radius: 50%;
+  animation: detail-spin 0.8s linear infinite;
+}
+
+@keyframes detail-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Trạng thái hình ảnh */
+.detail-image-frame.is-loading img {
+  opacity: 0.25;
+  filter: blur(4px);
+}
+
+.detail-image-frame.is-loaded img {
+  opacity: 1;
+}
+
+.detail-image-frame.is-fallback img {
+  max-width: 240px;
+  height: 220px;
+  opacity: 0.82;
+}
+
+.detail-image-frame.is-out-of-stock img {
+  filter: grayscale(0.65) opacity(0.72);
+}
+
+.detail-image-badge {
+  position: absolute;
+  top: 52px;
+  left: 24px;
+  z-index: 3;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #6e5b4d;
+  color: #fffdf8;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+
+/* Meta rating & badges */
+.detail-meta-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.detail-meta-top .detail-code {
+  margin-bottom: 0;
+}
+
+.detail-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #74645a;
+}
+
+.detail-rating__stars {
+  color: #d4942a;
+  letter-spacing: 1px;
+  font-size: 14px;
+}
+
+.detail-rating__empty {
+  color: #9a897d;
+  font-style: italic;
+}
+
+.detail-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 18px;
+}
+
+.detail-tags .detail-category {
+  margin: 0;
+}
+
+.detail-discount-badge,
+.detail-stock-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.detail-discount-badge {
+  background: #fbecea;
+  border: 1px solid #ecc6c1;
+  color: #b50500;
+}
+
+.detail-stock-badge[data-state="in"] {
+  background: #eef7f1;
+  border: 1px solid #cbe4d3;
+  color: #267247;
+}
+
+.detail-stock-badge[data-state="out"] {
+  background: #f3efec;
+  border: 1px solid #dcd3cc;
+  color: #7a685d;
+}
+
+/* Danh sách thành phần món lẻ trong Combo */
+.detail-components {
+  margin: 0 0 24px;
+  padding: 16px 18px;
+  border: 1px solid rgba(200, 161, 90, 0.45);
+  border-radius: 14px;
+  background: rgba(255, 253, 248, 0.78);
+}
+
+.detail-components__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.detail-components__header h2 {
+  margin: 0;
+  color: #76180f;
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.detail-components__header span {
+  color: #8a652e;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.detail-components__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.detail-component-item {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #f0e4d7;
+}
+
+.detail-component-item img {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #fbf3e5;
+}
+
+.detail-component-item__name {
+  margin: 0 0 2px;
+  color: #4f221b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.detail-component-item__meta {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: #85736a;
+  font-size: 11px;
+}
+
+.detail-component-item__qty {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #fff3f0;
+  color: #9a1708;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* Bộ chọn số lượng */
+.detail-qty-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.detail-qty-label {
+  color: #6e5b4d;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.detail-qty-control {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #dfcbb8;
+  border-radius: 10px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.detail-qty-btn {
+  width: 34px;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: #76180f;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.detail-qty-btn:hover:not(:disabled) {
+  background: #fbf3e5;
+}
+
+.detail-qty-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.detail-qty-input {
+  width: 46px;
+  height: 36px;
+  border: 0;
+  border-left: 1px solid #eee3d2;
+  border-right: 1px solid #eee3d2;
+  text-align: center;
+  color: #4f221b;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  -moz-appearance: textfield;
+}
+
+.detail-qty-input::-webkit-outer-spin-button,
+.detail-qty-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.detail-qty-hint {
+  color: #85736a;
+  font-size: 11px;
+}
+
+.detail-add-button:disabled {
+  background: #b9aca4;
+  border-color: #a69890;
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* Đánh giá & Sản phẩm liên quan */
+.detail-reviews,
+.detail-related {
+  margin-top: 64px;
+  padding-top: 42px;
+  border-top: 1px solid #eadfd9;
+}
+
+.detail-section-head {
+  margin-bottom: 24px;
+}
+
+.detail-section-head .detail-eyebrow {
+  margin-bottom: 6px;
+}
+
+.detail-section-head h2 {
+  margin: 0;
+  color: #76180f;
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-weight: 800;
+}
+
+.detail-reviews__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.detail-review-card {
+  padding: 18px 20px;
+  border: 1px solid #ead9d3;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.detail-review-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  color: #4f221b;
+  font-size: 13px;
+}
+
+.detail-review-card__stars {
+  color: #d4942a;
+  font-size: 13px;
+}
+
+.detail-review-card__comment {
+  margin: 0 0 8px;
+  color: #6e5b4d;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.detail-review-card__date {
+  color: #9a897d;
+  font-size: 11px;
+}
+
+.detail-related__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.detail-related-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #eadbc4;
+  border-radius: 18px;
+  background: #ffffff;
+  overflow: hidden;
+  text-decoration: none;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.detail-related-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(200, 161, 90, 0.85);
+  box-shadow: 0 14px 30px rgba(95, 17, 12, 0.10);
+}
+
+.detail-related-card__img-wrap {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  padding: 18px;
+  background: radial-gradient(circle at 50% 45%, #ffffff, #fbf3e5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.detail-related-card__img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.detail-related-card__rating {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.92);
+  color: #b87b1e;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.detail-related-card__body {
+  padding: 14px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.detail-related-card__cat {
+  color: #9a7442;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.detail-related-card__body h3 {
+  margin: 0;
+  color: #5c1914;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.detail-related-card__price {
+  margin: 4px 0 0;
+  color: #b50500;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+@media (max-width: 900px) {
+  .detail-related__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .detail-related__grid {
+    grid-template-columns: 1fr;
+  }
+}
