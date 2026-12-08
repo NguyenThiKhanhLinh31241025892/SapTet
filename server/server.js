@@ -1,6 +1,7 @@
 const express = require("express");
 const path = require("node:path");
 const cors = require("cors");
+const cookieParser = require("cookie-parser");
 const voucherRoutes = require("./src/routes/vouchers");
 
 // Đọc biến môi trường
@@ -12,6 +13,7 @@ require("dotenv").config({
 // Import Routes
 const healthRoutes = require("./src/routes/health.routes");
 const productRoutes = require("./src/routes/products");
+const authRoutes = require("./src/auth/auth.routes");
 const shippingRoutes = require("./src/routes/shipping");
 
 // Import Middleware
@@ -47,6 +49,8 @@ const allowedOrigins = (
     .map(origin => origin.trim())
     .filter(Boolean);
 
+    app.locals.allowedOrigins = allowedOrigins;
+
 // Cấu hình CORS
 app.use(cors({
     origin: function (origin, callback) {
@@ -79,12 +83,16 @@ app.use(express.json({
     limit: "1mb"
 }));
 
+
+app.use(cookieParser());
+
 // Đăng ký Health API
 app.use("/api/health", healthRoutes);
 
 // Đăng ký Products API
 app.use("/api/products", productRoutes);
 app.use("/api/vouchers", voucherRoutes);
+app.use("/api/auth", authRoutes);
 
 // Đăng ký Shipping API
 app.use("/api/shipping", shippingRoutes);
