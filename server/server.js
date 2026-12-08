@@ -12,6 +12,7 @@ require("dotenv").config({
 // Import Routes
 const healthRoutes = require("./src/routes/health.routes");
 const productRoutes = require("./src/routes/products");
+const shippingRoutes = require("./src/routes/shipping");
 
 // Import Middleware
 const {
@@ -84,6 +85,9 @@ app.use("/api/health", healthRoutes);
 // Đăng ký Products API
 app.use("/api/products", productRoutes);
 app.use("/api/vouchers", voucherRoutes);
+
+// Đăng ký Shipping API
+app.use("/api/shipping", shippingRoutes);
 
 // Xử lý API không tồn tại và lỗi
 app.use(notFound);
