@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "db:check": "node scripts/check-db.js"
+    "db:check": "node scripts/check-db.js",
+    "test:custom-box": "node scripts/test-custom-box.js"
   },
   "keywords": [],
   "author": "",
