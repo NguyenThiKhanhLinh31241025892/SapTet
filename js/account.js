@@ -1,17 +1,31 @@
 /* SẮP TẾT — Account navigation and dashboard */
 (() => {
   "use strict";
-  const STORAGE_KEY = "sapTetAccount";
-  const PROFILE_KEY = "sapTetAccountProfile";
   const $ = (selector, scope=document) => scope.querySelector(selector);
-  const readUser = () => {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); }
-    catch (_) { return null; }
-  };
-  const readProfile = () => {
-    try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}"); }
-    catch (_) { return {}; }
-  };
+  let currentUser = null;
+  let sessionError = null;
+  let refreshing = null;
+  const readUser = () => currentUser;
+  function notify(message,type="info") {
+    window.SapTetUI?.toast({message,type});
+  }
+  async function refreshSession() {
+    if (refreshing) return refreshing;
+    refreshing = (async () => {
+      sessionError = null;
+      try {
+        const data = await window.apiRequest("/auth/me");
+        const user = data?.user;
+        currentUser = user ? {...user, name:user.fullName} : null;
+      } catch(error) {
+        currentUser = null;
+        if (error.status !== 401) sessionError = error;
+      }
+      renderHeader();
+      return currentUser;
+    })();
+    try { return await refreshing; } finally { refreshing = null; }
+  }
   const escapeHTML = value => String(value || "").replace(/[&<>"']/g, c => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[c]));
@@ -27,7 +41,7 @@
     }
     mount.innerHTML = `<div class="account-user-wrap">
       <button class="account-user-button" type="button" aria-expanded="false" aria-haspopup="true">${icon}<span class="login-text">${escapeHTML(user.name)}</span><svg class="account-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <div class="account-user-menu" hidden><span class="account-user-menu-name">${escapeHTML(user.name)}</span><a href="account.html">Tài khoản của tôi</a><button type="button" data-account-logout>Đăng xuất</button></div>
+      <div class="account-user-menu" hidden><span class="account-user-menu-name">${escapeHTML(user.name)}</span>${user.role === "admin" ? `<span>Quản trị viên</span>` : `<a href="account.html">Tài khoản của tôi</a>`}<button type="button" data-account-logout>Đăng xuất</button></div>
     </div>`;
     const button = $(".account-user-button", mount), menu = $(".account-user-menu", mount);
     button.addEventListener("click", () => {
@@ -40,17 +54,23 @@
     });
   }
 
-  function logout() {
-    localStorage.removeItem(STORAGE_KEY);
+  async function logout() {
+    const user = await refreshSession(); // lấy lại CSRF sau mỗi lần tải trang
+    if (sessionError) { notify("Không thể xác minh phiên để đăng xuất. Hãy thử lại.","error"); return; }
+    if (user) {
+      try { await window.apiRequest("/auth/logout", {method:"POST"}); }
+      catch(error) { notify(error.message || "Không thể đăng xuất.","error"); return; }
+    }
+    currentUser = null;
     renderHeader();
-    if (window.SapTetUI?.toast) window.SapTetUI.toast({message:"Bạn đã đăng xuất.",type:"success"});
-    if (document.body.classList.contains("page-account")) window.location.href = "login.html";
+    notify("Bạn đã đăng xuất.","success");
+    if (document.body.classList.contains("page-account")) location.href="login.html";
   }
 
   function initDashboard() {
     if (!document.body.classList.contains("page-account")) return;
     const user = readUser();
-    const profile = readProfile();
+    const profile = {}; // Chưa có API cập nhật hồ sơ. Không đọc hồ sơ demo cũ.
     const displayName = profile.name || user?.name || "Quý khách";
     document.querySelectorAll("[data-account-name], [data-account-welcome]").forEach(el => el.textContent = displayName);
     const avatar = $("[data-account-avatar]");
@@ -91,27 +111,9 @@
 
     $("#account-profile-form").addEventListener("submit", event => {
       event.preventDefault();
-      const updated = {
-        name: $("#profile-name").value.trim(),
-        phone: $("#profile-phone").value.trim(),
-        birthday: $("#profile-birthday").value,
-        address: $("#profile-address").value.trim()
-      };
-      if (updated.name.length < 2) {
-        $("#profile-message").textContent = "Vui lòng nhập họ và tên hợp lệ.";
-        return;
-      }
-      localStorage.setItem(PROFILE_KEY, JSON.stringify(updated));
-      const current = readUser();
-      if (current) {
-        current.name = updated.name;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
-      }
-      document.querySelectorAll("[data-account-name], [data-account-welcome]").forEach(el => el.textContent = updated.name);
-      if (avatar) avatar.textContent = updated.name.split(/\s+/).slice(-2).map(part => part[0]).join("").toUpperCase();
-      renderHeader();
-      $("#profile-message").textContent = "Thông tin đã được lưu.";
-      if (window.SapTetUI?.toast) window.SapTetUI.toast({message:"Đã cập nhật thông tin cá nhân.",type:"success"});
+      $("#profile-message").textContent = "Chức năng cập nhật hồ sơ chưa có API. Thông tin chưa được lưu vào hệ thống.";
+      notify("API cập nhật hồ sơ chưa được triển khai.","info");
+
     });
 
     document.querySelectorAll("[data-clear-recently-viewed]").forEach(button => button.addEventListener("click", () => {
@@ -127,19 +129,22 @@
     document.querySelectorAll("[data-recent-count]").forEach(el => el.textContent = String(count));
   }
 
-  window.SapTetAccount = {
-    setUser(user) {
-      if (!user || !user.name) return;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({name:user.name,email:user.email || ""}));
-      renderHeader();
-    },
-    getUser: readUser,
-    logout,
-    storageKey: STORAGE_KEY
-  };
+  window.SapTetAccount = { getUser: readUser, refreshSession, logout };
 
-  document.addEventListener("DOMContentLoaded", () => {
+  document.addEventListener("DOMContentLoaded", async () => {
+    // Không dùng localStorage làm bằng chứng đăng nhập.
+    try { localStorage.removeItem("sapTetAccount"); } catch (_) {}
+    if (!$('[data-account-nav]') && !document.body.classList.contains("page-account")) return;
     renderHeader();
-    initDashboard();
+    const user = await refreshSession();
+    if (document.body.classList.contains("page-account")) {
+      if (sessionError) {
+        $(".account-layout").hidden = true;
+        $(".account-intro-copy").textContent = "Không thể kiểm tra phiên. Vui lòng tải lại trang.";
+        return;
+      }
+      if (!user) { location.replace("login.html"); return; }
+      initDashboard();
+    }
   });
 })();

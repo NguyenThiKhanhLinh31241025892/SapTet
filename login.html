@@ -1,24 +1,33 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#8f160e">
   <title>Đăng nhập | Sắp Tết</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/hover-motion.css">
   <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/account.css">
+
+  <script defer src="js/api-config.js"></script>
+  <script defer src="js/api-client.js"></script>
   <script defer src="js/shared-ui.js"></script>
   <script defer src="js/auth.js"></script>
-    <link rel="stylesheet" href="css/account.css">
 </head>
+
 <body class="auth-page">
   <main class="auth-shell" data-auth-shell>
     <section class="auth-form-panel" aria-labelledby="login-title">
-      <a class="auth-mobile-brand" href="index.html" aria-label="Sắp Tết - Trang chủ"><img src="images/logo-sap-tet.png" alt="Sắp Tết"></a>
+      <a class="auth-mobile-brand" href="index.html" aria-label="Sắp Tết - Trang chủ"><img src="images/logo-sap-tet.png"
+          alt="Sắp Tết"></a>
       <div class="auth-form-wrap">
         <a class="auth-back-link" href="index.html">← <span>Về trang chủ</span></a>
         <div class="auth-heading">
@@ -29,29 +38,44 @@
         <form class="auth-form" id="login-form" novalidate>
           <div class="auth-field">
             <label for="login-email">Email</label>
-            <input class="st-input auth-input" id="login-email" name="email" type="email" autocomplete="email" placeholder="Nhập địa chỉ email của bạn" required>
+            <input class="st-input auth-input" id="login-email" name="email" type="email" autocomplete="email"
+              placeholder="Nhập địa chỉ email của bạn" required>
             <small class="auth-error" id="login-email-error" aria-live="polite"></small>
           </div>
           <div class="auth-field">
             <label for="login-password">Mật khẩu</label>
             <div class="auth-password-wrap">
-              <input class="st-input auth-input" id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required>
-              <button class="auth-password-toggle" type="button" data-toggle-password="login-password" aria-label="Hiện mật khẩu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              <input class="st-input auth-input" id="login-password" name="password" type="password"
+                autocomplete="current-password" placeholder="Nhập mật khẩu" required>
+              <button class="auth-password-toggle" type="button" data-toggle-password="login-password"
+                aria-label="Hiện mật khẩu"><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg></button>
             </div>
             <small class="auth-error" id="login-password-error" aria-live="polite"></small>
           </div>
           <div class="auth-form-meta">
-            <label class="auth-check"><input type="checkbox" name="remember"><span class="auth-check-mark"></span><span>Ghi nhớ đăng nhập</span></label>
+            <label class="auth-check">
+              <input type="checkbox" name="remember" id="login-remember">
+
+              <span class="auth-check-mark"></span>
+
+              <span>Ghi nhớ đăng nhập</span>
+            </label>
             <button class="auth-text-button" type="button" data-open-panel="forgot">Quên mật khẩu?</button>
           </div>
-          <button class="st-btn st-btn-primary auth-submit" type="submit"><span class="auth-button-label">Đăng nhập</span><span class="auth-spinner" aria-hidden="true"></span></button>
+          <button class="st-btn st-btn-primary auth-submit" type="submit"><span class="auth-button-label">Đăng
+              nhập</span><span class="auth-spinner" aria-hidden="true"></span></button>
           <div class="auth-divider"><span></span><b>HOẶC</b><span></span></div>
-          <button class="auth-social-button" type="button" data-social="google"><span class="auth-google-mark">G</span>Tiếp tục với Google</button>
+          <button class="auth-social-button" type="button" data-social="google"><span
+              class="auth-google-mark">G</span>Tiếp tục với Google</button>
           <p class="auth-switch-copy">Chưa có tài khoản? <a href="register.html">Đăng ký ngay</a></p>
         </form>
 
         <section class="auth-secondary-panel" id="forgot-panel" hidden aria-labelledby="forgot-title">
-          <button class="auth-back-link" type="button" data-open-panel="login">← <span>Quay lại đăng nhập</span></button>
+          <button class="auth-back-link" type="button" data-open-panel="login">← <span>Quay lại đăng
+              nhập</span></button>
           <div class="auth-heading">
             <span class="auth-eyebrow">KHÔI PHỤC TÀI KHOẢN</span>
             <h2 id="forgot-title">Quên mật khẩu?</h2>
@@ -60,13 +84,16 @@
           <form id="forgot-form" class="auth-form" novalidate>
             <div class="auth-field">
               <label for="forgot-email">Địa chỉ email</label>
-              <input class="st-input auth-input" id="forgot-email" type="email" placeholder="example@email.com" required>
+              <input class="st-input auth-input" id="forgot-email" type="email" placeholder="example@email.com"
+                required>
               <small class="auth-error" id="forgot-email-error" aria-live="polite"></small>
             </div>
-            <button class="st-btn st-btn-primary auth-submit" type="submit"><span class="auth-button-label">Gửi hướng dẫn</span><span class="auth-spinner" aria-hidden="true"></span></button>
+            <button class="st-btn st-btn-primary auth-submit" type="submit"><span class="auth-button-label">Gửi hướng
+                dẫn</span><span class="auth-spinner" aria-hidden="true"></span></button>
           </form>
           <div class="auth-success-panel" id="forgot-success" hidden>
-            <span class="auth-success-icon">✓</span><h3>Đã ghi nhận yêu cầu</h3>
+            <span class="auth-success-icon">✓</span>
+            <h3>Đã ghi nhận yêu cầu</h3>
             <p>Nếu email tồn tại trong hệ thống, bạn sẽ nhận được hướng dẫn đặt lại mật khẩu.</p>
             <button class="st-btn st-btn-secondary" type="button" data-open-panel="login">Quay lại đăng nhập</button>
           </div>
@@ -75,7 +102,8 @@
     </section>
 
     <aside class="auth-visual-panel" aria-label="Thương hiệu Sắp Tết">
-      <div class="auth-visual-glow auth-visual-glow-one"></div><div class="auth-visual-glow auth-visual-glow-two"></div>
+      <div class="auth-visual-glow auth-visual-glow-one"></div>
+      <div class="auth-visual-glow auth-visual-glow-two"></div>
       <div class="auth-visual-pattern"></div>
       <div class="auth-visual-content">
         <div class="auth-logo-frame"><img src="images/logo-sap-tet.png" alt="Logo Sắp Tết"></div>
@@ -86,6 +114,7 @@
       </div>
     </aside>
   </main>
-    <script defer src="js/account.js"></script>
+  <script defer src="js/account.js"></script>
 </body>
+
 </html>

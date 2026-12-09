@@ -1,10 +1,9 @@
 // BƯỚC 5 - Logic giỏ hàng dùng chung của website Sắp Tết (Yến Vy).
 // Tuân theo docs/data-contract.md:
 //   - Một dòng giỏ hàng: { id, quantity } (id tham chiếu products, quantity là số nguyên >= 1).
-//   - Giá và tên LẤY TỪ mảng `products` (data/products.js), KHÔNG lưu giá/tổng tiền trong giỏ.
+//   - Giá và tên LẤY TỪ mảng `products` (data/products.js) hoặc cache API, KHÔNG lưu giá/tổng tiền trong giỏ.
 //   - Khóa localStorage dùng chung: "sapTetCart".
 //   - saveCart(cart) / loadCart() do Phương Vy viết trong js/cart-storage.js; file này dùng lại nếu có.
-// File này KHÔNG khai báo danh sách sản phẩm nào khác.
 // Thứ tự nạp: data/products.js -> (js/cart-storage.js nếu có) -> js/cart.js -> js/cart-page.js
 "use strict";
 
@@ -26,7 +25,6 @@
       const safeQuantity = Math.min(quantity, MAX_QUANTITY);
 
       if (line.type === "custom") {
-        // Một hộp tự phối có ID riêng, mẫu hộp và danh sách món quà bên trong.
         if (typeof line.boxId !== "string" || !Array.isArray(line.items) || !line.items.length) return;
         const itemQuantities = new Map();
         line.items.forEach((item) => {
@@ -42,11 +40,13 @@
           type: "custom",
           quantity: safeQuantity,
           boxId: line.boxId,
-          items: Array.from(itemQuantities, ([id, quantity]) => ({ id, quantity }))
+          items: Array.from(itemQuantities, ([id, quantity]) => ({ id, quantity })),
+          ...(line.cardId ? {cardId:line.cardId} : {}),
+          ...(line.cardMessage ? {cardMessage:line.cardMessage} : {})
         });
         return;
       }
-      // Giữ nguyên định dạng combo cũ: { id, quantity }.
+
       if (line.type && line.type !== "combo") return;
       const existing = merged.get(line.id);
       const count = existing ? existing.quantity : 0;
@@ -56,11 +56,9 @@
   }
 
   function readCart() {
-    // Dùng loadCart() của cart-storage.js nếu đã được nạp (một giỏ duy nhất).
     if (typeof window.loadCart === "function") {
       return sanitizeCart(window.loadCart());
     }
-    // Dự phòng khi chưa có cart-storage.js: cùng khóa, cùng cấu trúc.
     try {
       return sanitizeCart(JSON.parse(localStorage.getItem(CART_KEY)));
     } catch (error) {
@@ -82,7 +80,7 @@
     notifyCartChanged();
   }
 
- // ---------- 2. Tra cứu sản phẩm (hỗ trợ cả data/products.js lẫn API TiDB Cloud) ----------
+  // ---------- 2. Tra cứu sản phẩm (hỗ trợ cả data/products.js lẫn API MySQL) ----------
 
   const API_CACHE_KEY = "sapTetApiProductsCache";
 
@@ -90,11 +88,18 @@
     if (!p || typeof p !== "object") return null;
     const id = String(p.code || p.id || "");
     if (!id) return null;
+    const stock = p.stock !== undefined && p.stock !== null ? Number(p.stock) : null;
+    const maxQty = p.maxQuantity !== undefined && p.maxQuantity !== null
+      ? Number(p.maxQuantity)
+      : (stock !== null ? Math.max(0, Math.min(stock, MAX_QUANTITY)) : MAX_QUANTITY);
+
     return {
       ...p,
       id,
       image: p.imageUrl || p.image || "images/logo-sap-tet.png",
       price: Number(p.price) || 0,
+      stock,
+      maxQuantity: maxQty,
       isCombo: p.type ? p.type === "combo" : (p.isCombo ?? id.startsWith("CB-"))
     };
   }
@@ -131,7 +136,7 @@
     return undefined;
   }
 
-  // Tự động bắt dữ liệu từ API /products (nằm ở payload.data.items) để lưu vào cache
+  // Tự động bắt dữ liệu từ cả API danh sách (/products) lẫn API chi tiết (/products/:code)
   const origFetch = window.fetch;
   if (typeof origFetch === "function" && !window.__sapTetFetchWrapped) {
     window.__sapTetFetchWrapped = true;
@@ -142,9 +147,15 @@
         if (url.includes("/products")) {
           const clone = response.clone();
           clone.json().then((payload) => {
-            const items = payload?.data?.items || payload?.items || payload?.data || (Array.isArray(payload) ? payload : []);
-            if (Array.isArray(items) && items.length) {
-              cacheProductsFromApi(items);
+            const rawData = payload?.data?.items || payload?.items || payload?.data || payload;
+            const list = Array.isArray(rawData)
+              ? rawData
+              : (rawData && typeof rawData === "object" && (rawData.code || rawData.id) ? [rawData] : []);
+
+            if (list.length) {
+              // Lưu luôn cả sản phẩm liên quan nếu có trong chi tiết
+              const extraRelated = list.flatMap((item) => Array.isArray(item.related) ? item.related : []);
+              cacheProductsFromApi([...list, ...extraRelated]);
               notifyCartChanged();
             }
           }).catch(() => {});
@@ -156,29 +167,58 @@
 
   // ---------- 3. Thao tác giỏ hàng ----------
 
-  // Thêm sản phẩm. Đã có trong giỏ thì tăng số lượng, không tạo dòng trùng.
-  function addToCart(productId) {
-    if (!findProduct(productId)) {
-      console.warn(`addToCart: không có sản phẩm "${productId}" trong data/products.js`);
+  function getEffectiveLimit(product) {
+    if (!product) return MAX_QUANTITY;
+    if (typeof product.maxQuantity === "number" && Number.isFinite(product.maxQuantity)) {
+      return Math.max(0, Math.min(product.maxQuantity, MAX_QUANTITY));
+    }
+    if (typeof product.stock === "number" && Number.isFinite(product.stock)) {
+      return Math.max(0, Math.min(product.stock, MAX_QUANTITY));
+    }
+    return MAX_QUANTITY;
+  }
+
+  // Thêm sản phẩm với số lượng tùy chọn (mặc định 1), có kiểm tra tồn kho.
+  function addToCart(productId, quantity = 1) {
+    const product = findProduct(productId);
+    if (!product) {
+      console.warn(`addToCart: không có sản phẩm "${productId}"`);
       return false;
     }
+
+    const addQty = Math.floor(Number(quantity));
+    if (!Number.isFinite(addQty) || addQty < 1) return false;
+
+    const limit = getEffectiveLimit(product);
+    if (limit <= 0) return false;
+
     const cart = readCart();
     const line = cart.find((item) => item.id === productId);
+    const currentQty = line ? line.quantity : 0;
+
+    if (currentQty + addQty > limit) {
+      return false;
+    }
+
     if (line) {
-      line.quantity = Math.min(line.quantity + 1, MAX_QUANTITY);
+      line.quantity = currentQty + addQty;
     } else {
-      cart.push({ id: productId, quantity: 1 });
+      cart.push({ id: productId, quantity: addQty });
     }
     writeCart(cart);
     return true;
   }
 
-  // Thêm MỘT HỘP TỰ PHỐI (không tạo 8 dòng món lẻ trong giỏ).
-  // Mỗi lần hoàn tất một thiết kế sẽ có một ID riêng, giữ được mẫu hộp và số lượng món.
+  function findGiftBox(id) {
+    const cached = getCachedApiProducts().find(p => p.id === id && p.type === "box");
+    if (cached) return cached;
+    return typeof giftBoxes !== "undefined" && Array.isArray(giftBoxes)
+      ? giftBoxes.find(entry => entry.id === id) : null;
+  }
+
   function addCustomToCart(selection) {
     if (!selection || !selection.box || !Array.isArray(selection.items)) return false;
-    if (typeof giftBoxes === "undefined" || !Array.isArray(giftBoxes)) return false;
-    const box = giftBoxes.find((entry) => entry.id === selection.box.id);
+    const box = findGiftBox(selection.box.id);
     if (!box) return false;
 
     const items = selection.items.map((line) => ({
@@ -197,15 +237,16 @@
   }
 
   function increaseQuantity(productId) {
+    const product = findProduct(productId);
+    const limit = getEffectiveLimit(product);
     const cart = readCart();
     const line = cart.find((item) => item.id === productId);
-    if (!line) return false;
-    line.quantity = Math.min(line.quantity + 1, MAX_QUANTITY);
+    if (!line || line.quantity >= limit) return false;
+    line.quantity += 1;
     writeCart(cart);
     return true;
   }
 
-  // Giảm 1 đơn vị, tối thiểu là 1 (muốn bỏ hẳn thì dùng removeFromCart).
   function decreaseQuantity(productId) {
     const cart = readCart();
     const line = cart.find((item) => item.id === productId);
@@ -223,20 +264,22 @@
     return true;
   }
 
-  // ---------- 4. Tính toán (luôn tính lại từ products + quantity) ----------
+  // ---------- 4. Tính toán ----------
 
-  // Trả về [{ product, quantity, lineTotal }]; bỏ qua dòng có id không còn trong products.
   function getCartItems() {
     return readCart().map((line) => {
       if (line.type === "custom") {
-        const box = typeof giftBoxes !== "undefined" && Array.isArray(giftBoxes)
-          ? giftBoxes.find((entry) => entry.id === line.boxId) : null;
+        const box = findGiftBox(line.boxId);
         if (!box) return null;
         const parts = line.items.map((item) => {
           const itemProduct = findProduct(item.id);
           if (!itemProduct || itemProduct.isCombo !== false) return null;
-          return { name: itemProduct.name, id: item.id, quantity: item.quantity,
-            price: itemProduct.price };
+          return {
+            name: itemProduct.name,
+            id: item.id,
+            quantity: item.quantity,
+            price: itemProduct.price
+          };
         });
         if (parts.some((part) => !part)) return null;
         const boxUnitPrice = box.price + parts.reduce((sum, item) =>
@@ -266,7 +309,7 @@
     return getCartItems().reduce((sum, item) => sum + item.lineTotal, 0);
   }
 
-  // ---------- 5. Đồng bộ biểu tượng giỏ hàng trên thanh điều hướng ----------
+  // ---------- 5. Đồng bộ biểu tượng giỏ hàng ----------
 
   function updateCartBadge() {
     const count = getCartCount();
@@ -279,14 +322,12 @@
     });
   }
 
-  // Phát sự kiện để cart-page.js vẽ lại và cập nhật biểu tượng.
   function notifyCartChanged() {
     updateCartBadge();
     document.dispatchEvent(new CustomEvent(CART_CHANGED_EVENT));
   }
 
-  // ---------- 6. Công khai các hàm cho các trang khác dùng ----------
-  // (cart-page.js, detail.js... gọi trực tiếp theo tên)
+  // ---------- 6. Công khai các hàm ----------
   Object.assign(window, {
     addToCart,
     addCustomToCart,
@@ -296,10 +337,10 @@
     getCartItems,
     getCartCount,
     getCartTotal,
-    updateCartBadge
+    updateCartBadge,
+    cacheProductsFromApi
   });
 
-  // Cập nhật số trên biểu tượng khi mở trang và khi giỏ đổi ở tab khác.
   document.addEventListener("DOMContentLoaded", updateCartBadge);
   window.addEventListener("storage", (event) => {
     if (event.key === null || event.key === CART_KEY) updateCartBadge();

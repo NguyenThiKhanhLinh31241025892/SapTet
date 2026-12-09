@@ -1,30 +1,16 @@
-// BƯỚC 5 - Lưu / khôi phục giỏ hàng bằng localStorage (js/cart-storage.js).
-// Tuân theo docs/data-contract.md:
-//   - Khóa localStorage duy nhất cho cả website: "sapTetCart".
-//   - Giỏ hàng là MẢNG các dòng. Dòng combo: { id, quantity }.
-//     Dòng hộp tự phối: { id, type: "custom", quantity, boxId, items: [{ id, quantity }] }.
-//   - KHÔNG lưu giá, tên, tổng tiền: tất cả được tính lại từ mảng `products` (xem cart.js).
-// File này CHỈ đọc/ghi localStorage. Mọi logic thêm/xóa/tăng/giảm nằm trong js/cart.js
-// và gọi lại loadCart()/saveCart() ở đây, nên chỉ có MỘT giỏ hàng duy nhất.
-// Thứ tự nạp: data/products.js -> js/cart-storage.js -> js/cart.js -> js/cart-page.js
+// Giữ giỏ hàng local; đồng bộ Customer cần PIC Cart hoàn thiện.
 "use strict";
 
 (function () {
   const CART_KEY = "sapTetCart";
 
-  // Bản sao trong bộ nhớ, CHỈ dùng khi trình duyệt chặn localStorage
-  // (chế độ riêng tư, bị tắt lưu trữ...) để giỏ vẫn chạy trong lúc đang mở trang.
   let memoryCart = [];
 
-  // Một dòng hợp lệ tối thiểu phải là object có id dạng chuỗi.
-  // Việc kiểm tra quantity, type, items... do sanitizeCart() trong cart.js đảm nhiệm,
-  // nên ở đây giữ nguyên mọi trường để không làm mất dữ liệu của hộp tự phối.
   function isValidLine(line) {
     return line !== null && typeof line === "object" &&
       typeof line.id === "string" && line.id !== "";
   }
 
-  // Đọc giỏ hàng. Luôn trả về một MẢNG (chưa có dữ liệu, JSON hỏng... đều trả về []).
   function loadCart() {
     let raw;
     try {
@@ -34,7 +20,6 @@
       return JSON.parse(JSON.stringify(memoryCart));
     }
 
-    // Lần đầu truy cập: chưa có khóa -> giỏ trống.
     if (raw === null || raw === "") return [];
 
     try {
@@ -50,7 +35,6 @@
     }
   }
 
-  // Ghi giỏ hàng. Trả về true nếu lưu được vào localStorage, false nếu không.
   function saveCart(cart) {
     if (!Array.isArray(cart)) {
       console.warn("saveCart: giỏ hàng phải là một mảng.");
@@ -59,7 +43,7 @@
     let json;
     try {
       json = JSON.stringify(cart);
-      memoryCart = JSON.parse(json); // bản sao dự phòng
+      memoryCart = JSON.parse(json);
     } catch (error) {
       console.error("saveCart: không chuyển được giỏ hàng sang JSON:", error);
       return false;
@@ -68,15 +52,37 @@
       localStorage.setItem(CART_KEY, json);
       return true;
     } catch (error) {
-      // Đầy dung lượng hoặc bị chặn lưu trữ.
       console.error("Không lưu được giỏ hàng vào localStorage:", error);
       return false;
     }
   }
 
+  // Giữ nguyên giỏ local cho checkout. /sync hiện là cộng dồn, không phải thay thế.
+  // Không tự gửi lại toàn bộ giỏ khi tải trang/thay đổi số lượng.
+  function isCustomerLoggedIn() { return window.SapTetAccount?.getUser()?.role === "customer"; }
+  async function callCartApi(path = "", options = {}) {
+    if ((options.method || "GET").toUpperCase() !== "GET") {
+      throw new Error("Đồng bộ giỏ hàng Customer cần hoàn thiện cùng PIC Cart.");
+    }
+    return window.apiRequest("/cart" + path, options);
+  }
+  async function pullCustomerCartFromServer() {
+    if (!isCustomerLoggedIn()) return null;
+    return callCartApi(); // Không ghi đè giỏ local hoặc làm mất dữ liệu.
+  }
+  async function syncGuestCartOnLogin() {
+    throw new Error("Chưa bật đồng bộ tự động; cần xử lý merge giỏ không cộng trùng.");
+  }
+
   Object.assign(window, {
     loadCart,
     saveCart,
-    SAP_TET_CART_KEY: CART_KEY // để cart.js dùng chung đúng một khóa
+    SAP_TET_CART_KEY: CART_KEY,
+    CartApiSync: {
+      isCustomerLoggedIn,
+      callCartApi,
+      pullCustomerCartFromServer,
+      syncGuestCartOnLogin
+    }
   });
 })();

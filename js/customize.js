@@ -3,7 +3,6 @@
 (function () {
   "use strict";
 
-  const API_BASE = "http://127.0.0.1:3000";
   const MAX_QTY = 99; // tối đa 99 cái cho mỗi sản phẩm
 
   // Class lọc danh mục đang dùng trong customize.css (bộ lọc vẫn là CSS thuần).
@@ -444,6 +443,7 @@
     }));
 
     const rawBoxes = Array.isArray(boxData?.items) ? boxData.items : [];
+    window.cacheProductsFromApi?.([...rawItems, ...rawBoxes]);
     giftBoxes = rawBoxes.map((raw) => ({
       id: String(raw.code || raw.id),
       name: raw.name,
