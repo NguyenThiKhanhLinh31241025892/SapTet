@@ -70,6 +70,9 @@
             error.status = response.status;
             error.code =
                 result?.error?.code || "API_ERROR";
+            // Trong api-client.js (ngay dưới dòng error.code = result?.error?.code || "API_ERROR";)
+error.detail = result?.error?.detail || null;
+error.fields = result?.error?.fields || null;
 
             if (response.status === 401) {
                 csrfToken = null;

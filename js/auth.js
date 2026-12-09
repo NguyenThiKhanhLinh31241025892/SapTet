@@ -86,8 +86,10 @@
       // Login 200 chưa đủ: xác nhận trình duyệt thật sự giữ Cookie.
       const me = await window.apiRequest("/auth/me");
       if (!me?.user) throw new Error("Không xác minh được phiên đăng nhập.");
-      if (me.user.role === "admin") {
-        toast("Đã xác thực Admin. Trang quản trị đang được hoàn thiện.", "info");
+     const role = String(me.user.role || "").trim().toLowerCase();
+      if (role === "admin" || role === "quản trị viên") {
+        toast("Đăng nhập Quản trị viên thành công.", "success");
+        location.href = "admin/products.html";
         return;
       }
       toast("Đăng nhập thành công.", "success");
