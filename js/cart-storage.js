@@ -1,3 +1,4 @@
+// Giữ giỏ hàng local; đồng bộ Customer cần PIC Cart hoàn thiện.
 // BƯỚC 5 - Lưu / khôi phục giỏ hàng bằng localStorage & đồng bộ API MySQL (js/cart-storage.js).
 "use strict";
 
