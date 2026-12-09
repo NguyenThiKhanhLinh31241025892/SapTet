@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản lý Danh mục - Admin Sắp Tết</title>
+    <style>
+        :root { --red: #9e1b1e; --gold: #d4af37; --bg: #faf7f2; --border: #e5ddd0; --text: #2b2118; }
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--text); }
+        header {
+            background: var(--red); color: #fff; padding: 14px 24px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        header nav a { color: #fff; text-decoration: none; margin-left: 18px; font-weight: 500; opacity: 0.85; }
+        header nav a.active { opacity: 1; border-bottom: 2px solid var(--gold); padding-bottom: 4px; }
+        .container { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+        .card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 18px; }
+        .form-row { display: flex; gap: 10px; flex-wrap: wrap; }
+        .form-row input { padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; flex: 1; }
+        .btn { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
+        .btn-primary { background: var(--red); color: #fff; }
+        .btn-secondary { background: #efe9df; color: var(--text); }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; font-size: 14px; }
+        th { background: #f5efe6; }
+        .badge { padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+        .badge-sys { background: #fef3c7; color: #92400e; }
+        .badge-active { background: #dcfce7; color: #166534; }
+        .badge-hidden { background: #f3f4f6; color: #4b5563; }
+    </style>
+</head>
+<body>
+    <header>
+        <div><strong>SẮP TẾT — QUẢN TRỊ HỆ THỐNG</strong></div>
+        <nav>
+            <a href="./products.html">Sản phẩm &amp; Combo</a>
+            <a href="./categories.html" class="active">Danh mục</a>
+            <a href="../index.html">Về trang bán hàng</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="card">
+            <h3 style="margin-top:0; color:var(--red);">Thêm danh mục mới</h3>
+            <form id="cat-create-form" class="form-row">
+                <input type="text" id="cat-name" placeholder="Tên danh mục (VD: Hạt dinh dưỡng)" required maxlength="50" />
+                <input type="text" id="cat-desc" placeholder="Mô tả ngắn..." maxlength="255" />
+                <button type="submit" class="btn btn-primary">+ Thêm danh mục</button>
+            </form>
+        </div>
+
+        <div class="card" style="padding:0; overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Tên danh mục</th>
+                        <th>Mô tả</th>
+                        <th>Loại</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="cat-tbody">
+                    <tr><td colspan="6">Đang tải danh mục...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script src="../js/api-config.js"></script>
+    <script src="../js/api-client.js"></script>
+    <script>
+        (async function () {
+            try {
+                await window.apiRequest("/auth/me");
+                await window.apiRequest("/admin/categories");
+            } catch (err) {
+                alert(err.detail || err.message || "Bạn không có quyền truy cập.");
+                window.location.href = "../login.html?backend=local";
+                return;
+            }
+            async function loadCategories() {
+                const tbody = document.getElementById("cat-tbody");
+                try {
+                    const data = await window.apiRequest("/admin/categories");
+                    const items = data?.items || data || [];
+                    tbody.innerHTML = items.map((c) => {
+                        const isSys = Boolean(c.is_system || c.isSystem || c.name === "Thiệp");
+                        return `
+                            <tr>
+                                <td>${c.category_id || c.id}</td>
+                                <td><strong>${c.name}</strong></td>
+                                <td>${c.description || "-"}</td>
+                                <td>${isSys ? '<span class="badge badge-sys">Hệ thống</span>' : 'Thường'}</td>
+                                <td>${(c.is_active ?? c.isActive) ? '<span class="badge badge-active">Hiển thị</span>' : '<span class="badge badge-hidden">Đã ẩn</span>'}</td>
+                                <td>
+                                    ${isSys ? '<em>Được bảo vệ</em>' : `
+                                        <button class="btn btn-secondary" onclick="toggleCat(${c.category_id || c.id}, ${!(c.is_active ?? c.isActive)})">
+                                            ${(c.is_active ?? c.isActive) ? 'Ẩn' : 'Hiện'}
+                                        </button>
+                                    `}
+                                </td>
+                            </tr>
+                        `;
+                    }).join("");
+                } catch (err) {
+                    tbody.innerHTML = `<tr><td colspan="6">Chưa bật API /api/admin/categories (${err.message}).</td></tr>`;
+                }
+            }
+
+            window.toggleCat = async function (id, nextActive) {
+                await window.apiRequest(`/admin/categories/${id}`, {
+                    method: "PATCH",
+                    body: { isActive: nextActive }
+                });
+                await loadCategories();
+            };
+
+            document.getElementById("cat-create-form").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                await window.apiRequest("/admin/categories", {
+                    method: "POST",
+                    body: {
+                        name: document.getElementById("cat-name").value.trim(),
+                        description: document.getElementById("cat-desc").value.trim() || null
+                    }
+                });
+                e.target.reset();
+                await loadCategories();
+            });
+
+            await loadCategories();
+        })();
+    </script>
+</body>
+</html>

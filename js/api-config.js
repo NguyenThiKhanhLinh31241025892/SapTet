@@ -1,12 +1,13 @@
-// Sắp Tết: Render mặc định; chọn local riêng cho tab đang phát triển.
+// Sắp Tết: Local mặc định khi mở từ localhost/127.0.0.1; chuyển sang Render bằng ?backend=render
 (function () {
     const isLocal = ["localhost", "127.0.0.1"].includes(location.hostname);
-    let useLocal = false;
+    let useLocal = isLocal;
     if (isLocal) {
         try {
             const mode = new URLSearchParams(location.search).get("backend");
             if (mode === "local" || mode === "render") sessionStorage.setItem("sapTetBackendMode", mode);
-            useLocal = sessionStorage.getItem("sapTetBackendMode") === "local";
+            const saved = sessionStorage.getItem("sapTetBackendMode");
+            if (saved === "render") useLocal = false;
         } catch (_) {}
     }
     window.API_CONFIG = Object.freeze({
