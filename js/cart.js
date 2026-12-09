@@ -40,7 +40,9 @@
           type: "custom",
           quantity: safeQuantity,
           boxId: line.boxId,
-          items: Array.from(itemQuantities, ([id, quantity]) => ({ id, quantity }))
+          items: Array.from(itemQuantities, ([id, quantity]) => ({ id, quantity })),
+          ...(line.cardId ? {cardId:line.cardId} : {}),
+          ...(line.cardMessage ? {cardMessage:line.cardMessage} : {})
         });
         return;
       }
@@ -207,10 +209,16 @@
     return true;
   }
 
+  function findGiftBox(id) {
+    const cached = getCachedApiProducts().find(p => p.id === id && p.type === "box");
+    if (cached) return cached;
+    return typeof giftBoxes !== "undefined" && Array.isArray(giftBoxes)
+      ? giftBoxes.find(entry => entry.id === id) : null;
+  }
+
   function addCustomToCart(selection) {
     if (!selection || !selection.box || !Array.isArray(selection.items)) return false;
-    if (typeof giftBoxes === "undefined" || !Array.isArray(giftBoxes)) return false;
-    const box = giftBoxes.find((entry) => entry.id === selection.box.id);
+    const box = findGiftBox(selection.box.id);
     if (!box) return false;
 
     const items = selection.items.map((line) => ({
@@ -261,8 +269,7 @@
   function getCartItems() {
     return readCart().map((line) => {
       if (line.type === "custom") {
-        const box = typeof giftBoxes !== "undefined" && Array.isArray(giftBoxes)
-          ? giftBoxes.find((entry) => entry.id === line.boxId) : null;
+        const box = findGiftBox(line.boxId);
         if (!box) return null;
         const parts = line.items.map((item) => {
           const itemProduct = findProduct(item.id);
