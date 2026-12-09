@@ -1,185 +1,31 @@
 // server/src/services/cart.service.js
-const crypto = require("node:crypto");
+// Giỏ hàng của Customer (MySQL). Guest dùng localStorage rồi đồng bộ khi đăng nhập.
+// Task 42: MỌI giá đều lấy từ DB; hộp tự phối lưu ở Cart_Items (vỏ hộp + thiệp)
+// + Cart_Item_Contents (từng món). KHÔNG còn tạo bản ghi rác trong GiftBoxes.
 const { getPool } = require("../../db");
+const { resolveLine } = require("./pricing");
+const { saveCartContents, calculateCustomBoxPrice, toVnd } = require("./custom-box");
 
 const MAX_QUANTITY = 99;
 
-/**
- * 1. Tạo mã băm SHA-256 duy nhất cho cấu hình sản phẩm/combo/hộp tự phối
- *    Cùng vỏ hộp + cùng danh sách món (bất kể thứ tự) + cùng thiệp -> cùng hash -> gộp số lượng.
- */
-function buildConfigHash(item) {
-    const type = item.type === "custom" ? "custom" : "standard";
-    const cardId = item.cardId ? String(item.cardId).trim() : "";
-    const cardMessage = item.cardMessage ? String(item.cardMessage).trim() : "";
+const httpError = (status, message) => {
+    const err = new Error(message);
+    err.statusCode = err.status = status;
+    return err;
+};
 
-    if (type === "custom") {
-        const sortedItems = (Array.isArray(item.items) ? item.items : [])
-            .map((x) => ({
-                id: String(x.id || "").trim(),
-                quantity: Math.floor(Number(x.quantity)) || 0
-            }))
-            .filter((x) => x.id && x.quantity > 0)
-            .sort((a, b) => a.id.localeCompare(b.id));
-
-        return crypto
-            .createHash("sha256")
-            .update(JSON.stringify({
-                type: "custom",
-                boxId: String(item.boxId || "").trim(),
-                items: sortedItems,
-                cardId,
-                cardMessage
-            }))
-            .digest("hex");
-    }
-
-    return crypto
-        .createHash("sha256")
-        .update(JSON.stringify({
-            type: "standard",
-            id: String(item.id || "").trim(),
-            cardId,
-            cardMessage
-        }))
-        .digest("hex");
-}
-
-/**
- * 2. Lấy hoặc khởi tạo giỏ hàng cho Customer
- */
+/** 1. Lấy hoặc khởi tạo giỏ hàng cho Customer */
 async function getOrCreateCartId(conn, userId) {
     const [rows] = await conn.query(
         "SELECT cart_id FROM Carts WHERE user_id = ? LIMIT 1",
         [userId]
     );
-    if (rows.length > 0) {
-        return rows[0].cart_id;
-    }
-    const [result] = await conn.query(
-        "INSERT INTO Carts (user_id) VALUES (?)",
-        [userId]
-    );
+    if (rows.length > 0) return rows[0].cart_id;
+    const [result] = await conn.query("INSERT INTO Carts (user_id) VALUES (?)", [userId]);
     return result.insertId;
 }
 
-/**
- * 3. Quy đổi mã code (VD: "CB-01", "SP-01", "VH-01") sang khóa chính ID trong DB & kiểm tra tồn kho
- */
-async function resolveAndValidateConfig(conn, item, targetQty) {
-    if (item.cardMessage && String(item.cardMessage).length > 250) {
-        const err = new Error("Lời chúc thiệp không được vượt quá 250 ký tự.");
-        err.statusCode = err.status = 400;
-        throw err;
-    }
-
-    if (item.type === "custom") {
-        const boxCode = String(item.boxId || "").trim();
-        const subItems = Array.isArray(item.items) ? item.items : [];
-        if (!boxCode || subItems.length === 0) {
-            const err = new Error("Hộp quà tự phối phải có vỏ hộp và ít nhất 1 sản phẩm.");
-            err.statusCode = err.status = 400;
-            throw err;
-        }
-
-        const [boxRows] = await conn.query(
-            "SELECT giftbox_id, box_code, name, price, stock FROM GiftBoxes WHERE box_code = ? OR giftbox_id = ?",
-            [boxCode, Number(boxCode) || 0]
-        );
-        if (!boxRows.length) {
-            const err = new Error(`Không tìm thấy vỏ hộp "${boxCode}".`);
-            err.statusCode = err.status = 404;
-            throw err;
-        }
-        const box = boxRows[0];
-        if (box.stock < targetQty) {
-            const err = new Error(`Vỏ hộp "${box.name}" chỉ còn ${box.stock} hộp.`);
-            err.statusCode = err.status = 400;
-            throw err;
-        }
-
-        const resolvedSubItems = [];
-        for (const sub of subItems) {
-            const pCode = String(sub.id || "").trim();
-            const subQty = Math.floor(Number(sub.quantity));
-            if (!pCode || subQty < 1) {
-                const err = new Error("Số lượng món bên trong hộp không hợp lệ.");
-                err.statusCode = err.status = 400;
-                throw err;
-            }
-            const [pRows] = await conn.query(
-                "SELECT product_id, product_code, name, price, stock, is_active FROM Products WHERE product_code = ? OR product_id = ?",
-                [pCode, Number(pCode) || 0]
-            );
-            if (!pRows.length || !pRows[0].is_active) {
-                const err = new Error(`Sản phẩm "${pCode}" không tồn tại hoặc đã ngừng bán.`);
-                err.statusCode = err.status = 400;
-                throw err;
-            }
-            const prod = pRows[0];
-            if (prod.stock < subQty * targetQty) {
-                const err = new Error(`Món "${prod.name}" không đủ tồn kho (cần ${subQty * targetQty}, còn ${prod.stock}).`);
-                err.statusCode = err.status = 400;
-                throw err;
-            }
-            resolvedSubItems.push({ product_id: prod.product_id, quantity: subQty });
-        }
-
-        return {
-            kind: "custom",
-            baseBox: box,
-            subItems: resolvedSubItems
-        };
-    }
-
-    // Trường hợp Combo hoặc Sản phẩm lẻ
-    const code = String(item.id || "").trim();
-    const [comboRows] = await conn.query(
-        "SELECT combo_id, combo_code, name, stock, is_active FROM Combos WHERE combo_code = ? OR combo_id = ?",
-        [code, Number(code) || 0]
-    );
-    if (comboRows.length > 0) {
-        const combo = comboRows[0];
-        if (!combo.is_active) {
-            const err = new Error(`Combo "${combo.name}" đã ngừng kinh doanh.`);
-            err.statusCode = err.status = 400;
-            throw err;
-        }
-        if (combo.stock < targetQty) {
-            const err = new Error(`Combo "${combo.name}" chỉ còn ${combo.stock} sản phẩm.`);
-            err.statusCode = err.status = 400;
-            throw err;
-        }
-        return { kind: "combo", combo_id: combo.combo_id };
-    }
-
-    const [prodRows] = await conn.query(
-        "SELECT product_id, product_code, name, stock, is_active FROM Products WHERE product_code = ? OR product_id = ?",
-        [code, Number(code) || 0]
-    );
-    if (prodRows.length > 0) {
-        const prod = prodRows[0];
-        if (!prod.is_active) {
-            const err = new Error(`Sản phẩm "${prod.name}" đã ngừng kinh doanh.`);
-            err.statusCode = err.status = 400;
-            throw err;
-        }
-        if (prod.stock < targetQty) {
-            const err = new Error(`Sản phẩm "${prod.name}" chỉ còn ${prod.stock} sản phẩm.`);
-            err.statusCode = err.status = 400;
-            throw err;
-        }
-        return { kind: "product", product_id: prod.product_id };
-    }
-
-    const err = new Error(`Không tìm thấy sản phẩm hoặc combo "${code}".`);
-    err.statusCode = err.status = 404;
-    throw err;
-}
-
-/**
- * 4. Lấy toàn bộ giỏ hàng của Customer (trả về đúng format tương thích cart.js)
- */
+/** 2. Lấy toàn bộ giỏ hàng (giá tính lại từ DB mỗi lần đọc) */
 async function getCartByUserId(userId) {
     const pool = getPool();
     const conn = await pool.getConnection();
@@ -187,99 +33,105 @@ async function getCartByUserId(userId) {
         const cartId = await getOrCreateCartId(conn, userId);
 
         const [rows] = await conn.query(
-            `SELECT ci.cart_item_id, ci.product_id, ci.combo_id, ci.giftbox_id,
-                    ci.card_id, ci.card_message, ci.quantity,
-                    p.product_code, p.name AS product_name, p.price AS product_price, p.image_url AS product_image,
-                    c.combo_code, c.name AS combo_name, c.price AS combo_price, c.image_url AS combo_image,
-                    gb.box_code, gb.name AS box_name, gb.price AS box_price, gb.image_url AS box_image
+            `SELECT ci.cart_item_id, ci.product_id, ci.combo_id, ci.giftbox_id, ci.is_custom,
+                    ci.card_message, ci.quantity,
+                    p.product_code, p.name AS product_name, p.price AS product_price,
+                    p.image_url AS product_image, p.stock AS product_stock,
+                    c.combo_code, c.name AS combo_name, c.price AS combo_price,
+                    c.image_url AS combo_image, c.stock AS combo_stock,
+                    gb.box_code, gb.name AS box_name, gb.price AS box_price,
+                    gb.image_url AS box_image, gb.stock AS box_stock, gb.capacity_slots,
+                    cp.product_code AS card_code, cp.name AS card_name,
+                    cp.price AS card_price, cp.stock AS card_stock
              FROM Cart_Items ci
-             LEFT JOIN Products p ON ci.product_id = p.product_id
-             LEFT JOIN Combos c ON ci.combo_id = c.combo_id
+             LEFT JOIN Products p  ON ci.product_id = p.product_id
+             LEFT JOIN Combos c    ON ci.combo_id = c.combo_id
              LEFT JOIN GiftBoxes gb ON ci.giftbox_id = gb.giftbox_id
+             LEFT JOIN Products cp ON ci.card_product_id = cp.product_id
              WHERE ci.cart_id = ?
              ORDER BY ci.cart_item_id DESC`,
             [cartId]
         );
 
-        const customBoxIds = rows.filter((r) => r.giftbox_id).map((r) => r.giftbox_id);
-        const subItemsMap = new Map();
-
-        if (customBoxIds.length > 0) {
+        // Món bên trong các hộp tự phối
+        const customIds = rows.filter((r) => r.is_custom).map((r) => r.cart_item_id);
+        const contentsMap = new Map();
+        if (customIds.length > 0) {
             const [subRows] = await conn.query(
-                `SELECT gi.giftbox_id, gi.quantity, p.product_code, p.name, p.price
-                 FROM GiftBox_Items gi
-                 JOIN Products p ON gi.product_id = p.product_id
-                 WHERE gi.giftbox_id IN (?)`,
-                [customBoxIds]
+                `SELECT cic.cart_item_id, cic.quantity, p.product_code, p.name, p.price, p.stock
+                 FROM Cart_Item_Contents cic
+                 JOIN Products p ON cic.product_id = p.product_id
+                 WHERE cic.cart_item_id IN (?)
+                 ORDER BY p.product_id`,
+                [customIds]
             );
             for (const sub of subRows) {
-                if (!subItemsMap.has(sub.giftbox_id)) subItemsMap.set(sub.giftbox_id, []);
-                subItemsMap.get(sub.giftbox_id).push({
+                if (!contentsMap.has(sub.cart_item_id)) contentsMap.set(sub.cart_item_id, []);
+                contentsMap.get(sub.cart_item_id).push({
                     id: sub.product_code,
                     name: sub.name,
-                    price: Number(sub.price),
-                    quantity: sub.quantity
+                    unitPrice: toVnd(sub.price),
+                    price: toVnd(sub.price), // giữ tên cũ cho cart.js
+                    quantity: sub.quantity,
+                    stock: sub.stock
                 });
             }
         }
 
         let subtotal = 0;
         const items = rows.map((r) => {
-            if (r.giftbox_id) {
-                const subItems = subItemsMap.get(r.giftbox_id) || [];
-                const unitPrice = Number(r.box_price || 0) +
-                    subItems.reduce((sum, x) => sum + x.price * x.quantity, 0);
-                const lineTotal = unitPrice * r.quantity;
-                subtotal += lineTotal;
+            const cardPrice = r.card_code ? toVnd(r.card_price) : 0;
+            const cardInfo = {
+                cardId: r.card_code || null,
+                cardName: r.card_name || null,
+                cardPrice,
+                cardMessage: r.card_message || null
+            };
+            let line;
+            let enough;
 
-                return {
-                    cart_item_id: r.cart_item_id,
+            if (r.is_custom) {
+                const subItems = contentsMap.get(r.cart_item_id) || [];
+                const priced = calculateCustomBoxPrice({
+                    boxPrice: toVnd(r.box_price), items: subItems, cardPrice, quantity: r.quantity
+                });
+                enough = r.box_stock >= r.quantity &&
+                    subItems.every((x) => x.stock >= x.quantity * r.quantity) &&
+                    (!r.card_code || r.card_stock >= r.quantity);
+                line = {
                     id: `custom-${r.cart_item_id}`,
                     type: "custom",
                     boxId: r.box_code,
                     name: r.box_name,
                     image: r.box_image,
-                    items: subItems,
-                    cardId: r.card_id || null,
-                    cardMessage: r.card_message || null,
-                    quantity: r.quantity,
-                    unit_price: unitPrice,
-                    line_total: lineTotal
+                    items: subItems.map(({ stock, ...x }) => x),
+                    box_price: priced.boxPrice,
+                    items_total: priced.itemsTotal,
+                    capacity: r.capacity_slots,
+                    slots_used: subItems.reduce((s, x) => s + x.quantity, 0),
+                    unit_price: priced.unitPrice,
+                    line_total: priced.lineTotal
                 };
+            } else if (r.combo_id) {
+                const unit = toVnd(r.combo_price) + cardPrice;
+                enough = r.combo_stock >= r.quantity && (!r.card_code || r.card_stock >= r.quantity);
+                line = { id: r.combo_code, type: "combo", name: r.combo_name, image: r.combo_image,
+                         unit_price: unit, line_total: unit * r.quantity };
+            } else {
+                const unit = toVnd(r.product_price) + cardPrice;
+                enough = r.product_stock >= r.quantity && (!r.card_code || r.card_stock >= r.quantity);
+                line = { id: r.product_code, type: "product", name: r.product_name, image: r.product_image,
+                         unit_price: unit, line_total: unit * r.quantity };
             }
 
-            if (r.combo_id) {
-                const unitPrice = Number(r.combo_price || 0);
-                const lineTotal = unitPrice * r.quantity;
-                subtotal += lineTotal;
-                return {
-                    cart_item_id: r.cart_item_id,
-                    id: r.combo_code,
-                    type: "combo",
-                    name: r.combo_name,
-                    image: r.combo_image,
-                    cardId: r.card_id || null,
-                    cardMessage: r.card_message || null,
-                    quantity: r.quantity,
-                    unit_price: unitPrice,
-                    line_total: lineTotal
-                };
-            }
-
-            const unitPrice = Number(r.product_price || 0);
-            const lineTotal = unitPrice * r.quantity;
-            subtotal += lineTotal;
+            subtotal += line.line_total;
             return {
                 cart_item_id: r.cart_item_id,
-                id: r.product_code,
-                type: "product",
-                name: r.product_name,
-                image: r.product_image,
-                cardId: r.card_id || null,
-                cardMessage: r.card_message || null,
+                ...line,
+                ...cardInfo,
                 quantity: r.quantity,
-                unit_price: unitPrice,
-                line_total: lineTotal
+                in_stock: enough,
+                warning: enough ? null : "Số lượng vượt quá tồn kho hiện tại, vui lòng giảm số lượng."
             };
         });
 
@@ -294,12 +146,9 @@ async function getCartByUserId(userId) {
     }
 }
 
-/**
- * 5. Thêm vào giỏ hàng (Tự động gộp số lượng nếu trùng config_hash)
- */
+/** 3. Thêm vào giỏ (tự gộp số lượng nếu trùng cấu hình) */
 async function addItemToCart(userId, payload) {
     const addQty = Math.max(1, Math.floor(Number(payload.quantity || 1)));
-    const configHash = buildConfigHash(payload);
 
     const pool = getPool();
     const conn = await pool.getConnection();
@@ -307,68 +156,46 @@ async function addItemToCart(userId, payload) {
         await conn.beginTransaction();
         const cartId = await getOrCreateCartId(conn, userId);
 
+        // Bước 1: kiểm + tính giá với số lượng định thêm -> lấy configHash (không phụ thuộc số lượng)
+        const first = await resolveLine(conn, { ...payload, quantity: addQty });
+
         const [existing] = await conn.query(
             "SELECT cart_item_id, quantity FROM Cart_Items WHERE cart_id = ? AND config_hash = ? FOR UPDATE",
-            [cartId, configHash]
+            [cartId, first.configHash]
         );
 
-        const targetQty = Math.min(
-            (existing.length > 0 ? existing[0].quantity : 0) + addQty,
-            MAX_QUANTITY
-        );
+        const targetQty = Math.min((existing.length ? existing[0].quantity : 0) + addQty, MAX_QUANTITY);
 
-        const resolved = await resolveAndValidateConfig(conn, payload, targetQty);
+        // Bước 2: kiểm tồn kho lại với TỔNG số lượng sau khi gộp
+        const resolved = existing.length
+            ? await resolveLine(conn, { ...payload, quantity: targetQty })
+            : first;
 
-        if (existing.length > 0) {
+        if (existing.length) {
             await conn.query(
                 "UPDATE Cart_Items SET quantity = ? WHERE cart_item_id = ?",
                 [targetQty, existing[0].cart_item_id]
             );
         } else {
-            let productId = null;
-            let comboId = null;
-            let giftboxId = null;
-
-            if (resolved.kind === "combo") comboId = resolved.combo_id;
-            else if (resolved.kind === "product") productId = resolved.product_id;
-            else if (resolved.kind === "custom") {
-                const customBoxCode = `CUST-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-                const [boxInsert] = await conn.query(
-                    `INSERT INTO GiftBoxes (box_code, name, description, price, image_url, stock)
-                     VALUES (?, ?, ?, ?, ?, ?)`,
-                    [
-                        customBoxCode,
-                        `Hộp quà tự thiết kế – ${resolved.baseBox.name}`,
-                        `Cấu hình từ ${resolved.baseBox.box_code}`,
-                        resolved.baseBox.price,
-                        resolved.baseBox.image_url,
-                        resolved.baseBox.stock
-                    ]
-                );
-                giftboxId = boxInsert.insertId;
-
-                for (const sub of resolved.subItems) {
-                    await conn.query(
-                        "INSERT INTO GiftBox_Items (giftbox_id, product_id, quantity) VALUES (?, ?, ?)",
-                        [giftboxId, sub.product_id, sub.quantity]
-                    );
-                }
-            }
-
-            await conn.query(
-                `INSERT INTO Cart_Items (cart_id, product_id, combo_id, giftbox_id, card_id, card_message, config_hash, quantity)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            const isCustom = resolved.type === "custom";
+            const [ins] = await conn.query(
+                `INSERT INTO Cart_Items
+                   (cart_id, product_id, combo_id, giftbox_id, quantity,
+                    is_custom, card_product_id, card_message, config_hash)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                 [
                     cartId,
-                    productId,
-                    comboId,
-                    giftboxId,
-                    payload.cardId ? String(payload.cardId).trim() : null,
-                    payload.cardMessage ? String(payload.cardMessage).trim() : null,
-                    configHash,
-                    targetQty
+                    resolved.type === "product" ? resolved.id : null,
+                    resolved.type === "combo" ? resolved.id : null,
+                    isCustom ? resolved.box.id : null,
+                    targetQty,
+                    isCustom ? 1 : 0,
+                    resolved.card ? resolved.card.productId : null,
+                    resolved.cardMessage,
+                    resolved.configHash
                 ]
             );
+            if (isCustom) await saveCartContents(conn, ins.insertId, resolved);
         }
 
         await conn.query("UPDATE Carts SET updated_at = NOW() WHERE cart_id = ?", [cartId]);
@@ -382,24 +209,12 @@ async function addItemToCart(userId, payload) {
     }
 }
 
-/**
- * 6. Tăng / Giảm số lượng — Có kiểm quyền sở hữu userId (Chống IDOR)
- */
+/** 4. Tăng/giảm số lượng — kiểm quyền sở hữu (chống IDOR) + kiểm tồn */
 async function updateItemQuantity(userId, cartItemId, newQuantity) {
-    const qty = Math.floor(Number(newQuantity));
-    if (!Number.isFinite(qty)) {
-        const err = new Error("Số lượng không hợp lệ.");
-        err.statusCode = err.status = 400;
-        throw err;
-    }
-    if (qty <= 0) {
-        return await removeCartItem(userId, cartItemId);
-    }
-    if (qty > MAX_QUANTITY) {
-        const err = new Error(`Số lượng tối đa cho mỗi dòng là ${MAX_QUANTITY}.`);
-        err.statusCode = err.status = 400;
-        throw err;
-    }
+    const qty = Number(newQuantity);
+    if (!Number.isInteger(qty)) throw httpError(400, "Số lượng không hợp lệ.");
+    if (qty <= 0) return await removeCartItem(userId, cartItemId);
+    if (qty > MAX_QUANTITY) throw httpError(400, `Số lượng tối đa cho mỗi dòng là ${MAX_QUANTITY}.`);
 
     const pool = getPool();
     const conn = await pool.getConnection();
@@ -407,55 +222,45 @@ async function updateItemQuantity(userId, cartItemId, newQuantity) {
         await conn.beginTransaction();
 
         const [rows] = await conn.query(
-            `SELECT ci.cart_item_id, ci.cart_id, ci.product_id, ci.combo_id, ci.giftbox_id
+            `SELECT ci.cart_item_id, ci.cart_id, ci.product_id, ci.combo_id, ci.giftbox_id,
+                    ci.card_product_id
              FROM Cart_Items ci
              JOIN Carts c ON ci.cart_id = c.cart_id
              WHERE ci.cart_item_id = ? AND c.user_id = ?
              FOR UPDATE`,
             [cartItemId, userId]
         );
-
-        if (!rows.length) {
-            const err = new Error("Không tìm thấy sản phẩm trong giỏ hàng của bạn.");
-            err.statusCode = err.status = 404;
-            throw err;
-        }
-
+        if (!rows.length) throw httpError(404, "Không tìm thấy sản phẩm trong giỏ hàng của bạn.");
         const line = rows[0];
+
+        const needs = []; // { name, stock, need }
         if (line.combo_id) {
-            const [cRows] = await conn.query("SELECT name, stock FROM Combos WHERE combo_id = ?", [line.combo_id]);
-            if (cRows.length && cRows[0].stock < qty) {
-                const err = new Error(`Combo "${cRows[0].name}" chỉ còn ${cRows[0].stock} sản phẩm.`);
-                err.statusCode = err.status = 400;
-                throw err;
-            }
+            const [r] = await conn.query("SELECT name, stock FROM Combos WHERE combo_id = ?", [line.combo_id]);
+            r.forEach((x) => needs.push({ ...x, need: qty }));
         } else if (line.product_id) {
-            const [pRows] = await conn.query("SELECT name, stock FROM Products WHERE product_id = ?", [line.product_id]);
-            if (pRows.length && pRows[0].stock < qty) {
-                const err = new Error(`Sản phẩm "${pRows[0].name}" chỉ còn ${pRows[0].stock} sản phẩm.`);
-                err.statusCode = err.status = 400;
-                throw err;
-            }
+            const [r] = await conn.query("SELECT name, stock FROM Products WHERE product_id = ?", [line.product_id]);
+            r.forEach((x) => needs.push({ ...x, need: qty }));
         } else if (line.giftbox_id) {
-            const [subRows] = await conn.query(
-                `SELECT gi.quantity, p.name, p.stock
-                 FROM GiftBox_Items gi
-                 JOIN Products p ON gi.product_id = p.product_id
-                 WHERE gi.giftbox_id = ?`,
-                [line.giftbox_id]
-            );
-            for (const sub of subRows) {
-                if (sub.stock < sub.quantity * qty) {
-                    const err = new Error(`Món "${sub.name}" bên trong hộp không đủ tồn kho.`);
-                    err.statusCode = err.status = 400;
-                    throw err;
-                }
+            const [b] = await conn.query("SELECT name, stock FROM GiftBoxes WHERE giftbox_id = ?", [line.giftbox_id]);
+            b.forEach((x) => needs.push({ ...x, need: qty }));
+            const [subs] = await conn.query(
+                `SELECT cic.quantity, p.name, p.stock
+                 FROM Cart_Item_Contents cic JOIN Products p ON cic.product_id = p.product_id
+                 WHERE cic.cart_item_id = ?`, [cartItemId]);
+            subs.forEach((x) => needs.push({ name: x.name, stock: x.stock, need: x.quantity * qty }));
+        }
+        if (line.card_product_id) {
+            const [c] = await conn.query("SELECT name, stock FROM Products WHERE product_id = ?", [line.card_product_id]);
+            c.forEach((x) => needs.push({ ...x, need: qty }));
+        }
+        for (const n of needs) {
+            if (n.stock < n.need) {
+                throw httpError(409, `"${n.name}" không đủ tồn kho (cần ${n.need}, còn ${n.stock}).`);
             }
         }
 
         await conn.query("UPDATE Cart_Items SET quantity = ? WHERE cart_item_id = ?", [qty, cartItemId]);
         await conn.query("UPDATE Carts SET updated_at = NOW() WHERE cart_id = ?", [line.cart_id]);
-
         await conn.commit();
         return await getCartByUserId(userId);
     } catch (err) {
@@ -466,9 +271,7 @@ async function updateItemQuantity(userId, cartItemId, newQuantity) {
     }
 }
 
-/**
- * 7. Xóa 1 dòng khỏi giỏ — Kiểm quyền sở hữu userId (Chống IDOR)
- */
+/** 5. Xóa 1 dòng khỏi giỏ — kiểm quyền sở hữu (chống IDOR) */
 async function removeCartItem(userId, cartItemId) {
     const pool = getPool();
     const [rows] = await pool.query(
@@ -478,22 +281,15 @@ async function removeCartItem(userId, cartItemId) {
          WHERE ci.cart_item_id = ? AND c.user_id = ?`,
         [cartItemId, userId]
     );
+    if (rows.length === 0) throw httpError(404, "Không tìm thấy sản phẩm hoặc bạn không có quyền xóa.");
 
-    if (rows.length === 0) {
-        const err = new Error("Không tìm thấy sản phẩm hoặc bạn không có quyền xóa.");
-        err.statusCode = err.status = 404;
-        throw err;
-    }
-
+    // Cart_Item_Contents tự xóa theo (ON DELETE CASCADE)
     await pool.query("DELETE FROM Cart_Items WHERE cart_item_id = ?", [cartItemId]);
     await pool.query("UPDATE Carts SET updated_at = NOW() WHERE cart_id = ?", [rows[0].cart_id]);
-
     return await getCartByUserId(userId);
 }
 
-/**
- * 8. Đồng bộ giỏ hàng từ Guest localStorage sang MySQL khi Customer đăng nhập
- */
+/** 6. Đồng bộ giỏ Guest (localStorage) sang MySQL khi đăng nhập */
 async function syncGuestCart(userId, guestItems = []) {
     const warnings = [];
     if (Array.isArray(guestItems)) {

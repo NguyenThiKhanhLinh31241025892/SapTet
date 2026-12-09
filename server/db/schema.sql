@@ -12,8 +12,10 @@ SET NAMES utf8mb4;
 DROP TABLE IF EXISTS Reviews;
 DROP TABLE IF EXISTS Shipping;
 DROP TABLE IF EXISTS Payments;
+DROP TABLE IF EXISTS Order_Item_Contents;
 DROP TABLE IF EXISTS Order_Items;
 DROP TABLE IF EXISTS Orders;
+DROP TABLE IF EXISTS Cart_Item_Contents;
 DROP TABLE IF EXISTS Cart_Items;
 DROP TABLE IF EXISTS Carts;
 DROP TABLE IF EXISTS GiftBox_Items;
@@ -158,6 +160,9 @@ CREATE TABLE GiftBoxes (
   theme       VARCHAR(50)   NULL,
   image_url   VARCHAR(255)  NULL,
   stock       INT           NOT NULL DEFAULT 0,
+  capacity_slots INT        NOT NULL DEFAULT 6,   -- sức chứa tối đa (số ô = tổng số món lẻ)
+  CONSTRAINT uq_giftboxes_code UNIQUE (box_code),
+  CONSTRAINT chk_giftboxes_capacity CHECK (capacity_slots > 0),
   -- Showcase 2D/3D
   image_top_url     VARCHAR(255)  NULL,
   texture_front_url VARCHAR(255)  NULL,
@@ -233,6 +238,12 @@ CREATE TABLE Cart_Items (
   combo_id     INT NULL,
   giftbox_id   INT NULL,
   quantity     INT NOT NULL DEFAULT 1,
+  is_custom       TINYINT(1)   NOT NULL DEFAULT 0,  -- 1 = hộp tự phối (giftbox_id là VỎ HỘP, món nằm ở Cart_Item_Contents)
+  card_product_id INT          NULL,                -- thiệp (Products.category = 'Thiệp')
+  card_message    VARCHAR(250) NULL,                -- lời chúc, tối đa 250 ký tự
+  config_hash     CHAR(64)     NULL,                -- băm cấu hình để gộp dòng trùng
+  CONSTRAINT uq_ci_cart_hash UNIQUE (cart_id, config_hash),
+  CONSTRAINT fk_ci_card    FOREIGN KEY (card_product_id) REFERENCES Products(product_id),
   CONSTRAINT fk_ci_cart    FOREIGN KEY (cart_id)    REFERENCES Carts(cart_id) ON DELETE CASCADE,
   CONSTRAINT fk_ci_product FOREIGN KEY (product_id) REFERENCES Products(product_id),
   CONSTRAINT fk_ci_combo   FOREIGN KEY (combo_id)   REFERENCES Combos(combo_id),
@@ -270,7 +281,13 @@ CREATE TABLE Order_Items (
   combo_id      INT           NULL,
   giftbox_id    INT           NULL,
   quantity      INT           NOT NULL DEFAULT 1,
-  unit_price    DECIMAL(12,2) NOT NULL,
+  unit_price    DECIMAL(12,2) NOT NULL,           -- giá 1 đơn vị đã chốt (hộp + món + thiệp)
+  is_custom       TINYINT(1)    NOT NULL DEFAULT 0,
+  card_product_id INT           NULL,
+  card_message    VARCHAR(250)  NULL,
+  box_price       DECIMAL(12,2) NULL,             -- giá vỏ hộp lúc đặt (chỉ hộp tự phối)
+  card_price      DECIMAL(12,2) NULL,             -- giá thiệp lúc đặt
+  CONSTRAINT fk_oi_card    FOREIGN KEY (card_product_id) REFERENCES Products(product_id),
   CONSTRAINT fk_oi_order   FOREIGN KEY (order_id)   REFERENCES Orders(order_id) ON DELETE CASCADE,
   CONSTRAINT fk_oi_product FOREIGN KEY (product_id) REFERENCES Products(product_id),
   CONSTRAINT fk_oi_combo   FOREIGN KEY (combo_id)   REFERENCES Combos(combo_id),
@@ -335,4 +352,34 @@ CREATE TABLE Reviews (
   CONSTRAINT fk_reviews_giftbox FOREIGN KEY (giftbox_id) REFERENCES GiftBoxes(giftbox_id),
   CONSTRAINT chk_reviews_one    CHECK ((product_id IS NOT NULL) + (combo_id IS NOT NULL) + (giftbox_id IS NOT NULL) = 1),
   CONSTRAINT chk_reviews_rating CHECK (rating BETWEEN 1 AND 5)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
+-- 15. Cart_Item_Contents (món lẻ bên trong 1 hộp tự phối trong giỏ)
+--     Giá KHÔNG lưu ở đây: luôn tính lại từ Products khi đọc giỏ.
+-- ---------------------------------------------------------------------
+CREATE TABLE Cart_Item_Contents (
+  cart_item_id INT NOT NULL,
+  product_id   INT NOT NULL,
+  quantity     INT NOT NULL,
+  PRIMARY KEY (cart_item_id, product_id),
+  CONSTRAINT fk_cic_item    FOREIGN KEY (cart_item_id) REFERENCES Cart_Items(cart_item_id) ON DELETE CASCADE,
+  CONSTRAINT fk_cic_product FOREIGN KEY (product_id)   REFERENCES Products(product_id),
+  CONSTRAINT chk_cic_qty CHECK (quantity > 0)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
+-- 16. Order_Item_Contents (ẢNH CHỤP món lẻ trong hộp tự phối lúc đặt hàng)
+--     Lưu unit_price tại thời điểm đặt để đơn cũ không đổi khi giá đổi.
+-- ---------------------------------------------------------------------
+CREATE TABLE Order_Item_Contents (
+  order_item_id INT           NOT NULL,
+  product_id    INT           NOT NULL,
+  quantity      INT           NOT NULL,
+  unit_price    DECIMAL(12,2) NOT NULL,
+  PRIMARY KEY (order_item_id, product_id),
+  CONSTRAINT fk_oic_item    FOREIGN KEY (order_item_id) REFERENCES Order_Items(order_item_id) ON DELETE CASCADE,
+  CONSTRAINT fk_oic_product FOREIGN KEY (product_id)    REFERENCES Products(product_id),
+  CONSTRAINT chk_oic_qty   CHECK (quantity > 0),
+  CONSTRAINT chk_oic_price CHECK (unit_price >= 0)
 ) ENGINE=InnoDB;

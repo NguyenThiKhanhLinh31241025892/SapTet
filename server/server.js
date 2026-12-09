@@ -101,6 +101,11 @@ app.use("/api/cart", cartRoutes);
 // Đăng ký Shipping API
 app.use("/api/shipping", shippingRoutes);
 
+// Đăng ký Tính giá hộp tự phối + báo giá giỏ hàng (Task 42)
+const { customBoxRouter, pricingRouter } = require("./src/routes/pricing");
+app.use("/api/custom-box", customBoxRouter);
+app.use("/api/pricing", pricingRouter);
+
 // Xử lý API không tồn tại và lỗi
 app.use(notFound);
 app.use(errorHandler);

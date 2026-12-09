@@ -9,6 +9,7 @@ USE sap_tet;
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 TRUNCATE TABLE Reviews; TRUNCATE TABLE Shipping; TRUNCATE TABLE Payments;
+TRUNCATE TABLE Order_Item_Contents; TRUNCATE TABLE Cart_Item_Contents;
 TRUNCATE TABLE Order_Items; TRUNCATE TABLE Orders; TRUNCATE TABLE Cart_Items;
 TRUNCATE TABLE Carts; TRUNCATE TABLE GiftBox_Items; TRUNCATE TABLE Combo_Products;
 TRUNCATE TABLE GiftBoxes; TRUNCATE TABLE Combos; TRUNCATE TABLE Products;
@@ -185,6 +186,9 @@ INSERT INTO Reviews (review_id, user_id, product_id, combo_id, giftbox_id, ratin
   (5, 1, NULL, 5, NULL, 4, '[DEMO] Bài test hiển thị đánh giá 4 sao. Đây không phải đánh giá của khách thật.', '2026-11-28 18:45:00'),
   (6, 4, 21, NULL, NULL, 5, '[DEMO] Bài test hiển thị đánh giá 5 sao. Đây không phải đánh giá của khách thật.', '2026-11-29 07:50:00');
 
+-- Sức chứa vỏ hộp (số ô) theo bảng GiftBoxes trong Master Plan: nhỏ 6 / vừa 9 / lớn 12
+UPDATE GiftBoxes SET capacity_slots = CASE box_code
+  WHEN 'GB-001' THEN 6 WHEN 'GB-002' THEN 9 WHEN 'GB-003' THEN 12 ELSE 6 END;
 -- ===================== SHOWCASE 2D/3D =====================
 -- Đường dẫn PNG/texture là đường dẫn dự kiến (images/showcase/...), cần có file ảnh thật khớp tên.
 -- Kích thước tính bằng cm; shape: rectangle, square, circle, bag.
