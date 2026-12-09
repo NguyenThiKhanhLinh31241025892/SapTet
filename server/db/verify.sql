@@ -87,3 +87,45 @@ WHERE box_code IS NULL OR box_code = ''
 SELECT product_code, name FROM Products ORDER BY product_id;
 SELECT combo_code, name FROM Combos ORDER BY combo_id;
 SELECT box_code, name FROM GiftBoxes ORDER BY giftbox_id;
+
+-- 12. Showcase 2D/3D: mọi món/combo/hộp có đủ dữ liệu (kỳ vọng: 0 dòng thiếu)
+SELECT 'Products' AS bang, COUNT(*) AS dong_thieu FROM Products
+WHERE image_top_url IS NULL OR texture_front_url IS NULL OR texture_top_url IS NULL
+   OR length_cm IS NULL OR width_cm IS NULL OR height_cm IS NULL OR color_hex IS NULL OR shape IS NULL
+UNION ALL
+SELECT 'Combos', COUNT(*) FROM Combos
+WHERE image_top_url IS NULL OR texture_front_url IS NULL OR texture_top_url IS NULL
+   OR length_cm IS NULL OR width_cm IS NULL OR height_cm IS NULL OR color_hex IS NULL OR shape IS NULL
+   OR slot_cols IS NULL OR slot_rows IS NULL
+UNION ALL
+SELECT 'GiftBoxes', COUNT(*) FROM GiftBoxes
+WHERE image_top_url IS NULL OR texture_front_url IS NULL OR texture_top_url IS NULL
+   OR length_cm IS NULL OR width_cm IS NULL OR height_cm IS NULL OR color_hex IS NULL OR shape IS NULL
+   OR grid_cols IS NULL OR grid_rows IS NULL
+UNION ALL
+SELECT 'Mon le thieu slot', COUNT(*) FROM Products WHERE category <> 'Thiệp' AND (slot_cols IS NULL OR slot_rows IS NULL)
+UNION ALL
+SELECT 'Combo_Products thieu vi tri', COUNT(*) FROM Combo_Products WHERE slot_col IS NULL OR slot_row IS NULL;
+
+-- 13. Vị trí món trong combo: không trùng ô, không vượt lưới của combo (kỳ vọng: 0 dòng)
+SELECT cp.combo_id, cp.slot_col, cp.slot_row, COUNT(*) AS so_mon
+FROM Combo_Products cp
+GROUP BY cp.combo_id, cp.slot_col, cp.slot_row
+HAVING COUNT(*) > 1;
+
+SELECT c.combo_code, p.product_code, cp.slot_col, cp.slot_row, c.slot_cols, c.slot_rows
+FROM Combo_Products cp
+JOIN Combos c ON c.combo_id = cp.combo_id
+JOIN Products p ON p.product_id = cp.product_id
+WHERE cp.slot_col > c.slot_cols OR cp.slot_row > c.slot_rows;
+
+-- 14. Xem thử dữ liệu Showcase
+SELECT product_code, name, shape, length_cm, width_cm, height_cm, color_hex, slot_cols, slot_rows,
+       image_top_url, texture_front_url, texture_top_url
+FROM Products ORDER BY product_id LIMIT 5;
+SELECT box_code, name, shape, length_cm, width_cm, height_cm, color_hex, grid_cols, grid_rows FROM GiftBoxes;
+SELECT c.combo_code, p.product_code, cp.slot_col, cp.slot_row
+FROM Combo_Products cp
+JOIN Combos c ON c.combo_id = cp.combo_id
+JOIN Products p ON p.product_id = cp.product_id
+WHERE c.combo_code = 'CB-005' ORDER BY cp.slot_row, cp.slot_col;

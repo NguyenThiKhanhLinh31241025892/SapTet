@@ -1,30 +1,20 @@
-// BƯỚC 5 - Lưu / khôi phục giỏ hàng bằng localStorage (js/cart-storage.js).
-// Tuân theo docs/data-contract.md:
-//   - Khóa localStorage duy nhất cho cả website: "sapTetCart".
-//   - Giỏ hàng là MẢNG các dòng. Dòng combo: { id, quantity }.
-//     Dòng hộp tự phối: { id, type: "custom", quantity, boxId, items: [{ id, quantity }] }.
-//   - KHÔNG lưu giá, tên, tổng tiền: tất cả được tính lại từ mảng `products` (xem cart.js).
-// File này CHỈ đọc/ghi localStorage. Mọi logic thêm/xóa/tăng/giảm nằm trong js/cart.js
-// và gọi lại loadCart()/saveCart() ở đây, nên chỉ có MỘT giỏ hàng duy nhất.
-// Thứ tự nạp: data/products.js -> js/cart-storage.js -> js/cart.js -> js/cart-page.js
+// Giữ giỏ hàng local; đồng bộ Customer cần PIC Cart hoàn thiện.
+// BƯỚC 5 - Lưu / khôi phục giỏ hàng bằng localStorage & đồng bộ API MySQL (js/cart-storage.js).
 "use strict";
 
 (function () {
   const CART_KEY = "sapTetCart";
+  const API_CART_URL = "http://127.0.0.1:8080/api/cart";
 
-  // Bản sao trong bộ nhớ, CHỈ dùng khi trình duyệt chặn localStorage
-  // (chế độ riêng tư, bị tắt lưu trữ...) để giỏ vẫn chạy trong lúc đang mở trang.
   let memoryCart = [];
+  let isSyncingFromServer = false;
+  let syncTimer = null;
 
-  // Một dòng hợp lệ tối thiểu phải là object có id dạng chuỗi.
-  // Việc kiểm tra quantity, type, items... do sanitizeCart() trong cart.js đảm nhiệm,
-  // nên ở đây giữ nguyên mọi trường để không làm mất dữ liệu của hộp tự phối.
   function isValidLine(line) {
     return line !== null && typeof line === "object" &&
       typeof line.id === "string" && line.id !== "";
   }
 
-  // Đọc giỏ hàng. Luôn trả về một MẢNG (chưa có dữ liệu, JSON hỏng... đều trả về []).
   function loadCart() {
     let raw;
     try {
@@ -34,7 +24,6 @@
       return JSON.parse(JSON.stringify(memoryCart));
     }
 
-    // Lần đầu truy cập: chưa có khóa -> giỏ trống.
     if (raw === null || raw === "") return [];
 
     try {
@@ -50,7 +39,6 @@
     }
   }
 
-  // Ghi giỏ hàng. Trả về true nếu lưu được vào localStorage, false nếu không.
   function saveCart(cart) {
     if (!Array.isArray(cart)) {
       console.warn("saveCart: giỏ hàng phải là một mảng.");
@@ -59,24 +47,127 @@
     let json;
     try {
       json = JSON.stringify(cart);
-      memoryCart = JSON.parse(json); // bản sao dự phòng
+      memoryCart = JSON.parse(json);
     } catch (error) {
       console.error("saveCart: không chuyển được giỏ hàng sang JSON:", error);
       return false;
     }
     try {
       localStorage.setItem(CART_KEY, json);
+      // Nếu đã đăng nhập và thay đổi đến từ thao tác người dùng -> đẩy đồng bộ lên MySQL
+      if (!isSyncingFromServer && isCustomerLoggedIn()) {
+        schedulePushToServer(cart);
+      }
       return true;
     } catch (error) {
-      // Đầy dung lượng hoặc bị chặn lưu trữ.
       console.error("Không lưu được giỏ hàng vào localStorage:", error);
       return false;
     }
   }
 
+  // ---------- Cầu nối đồng bộ API MySQL cho Customer ----------
+
+  function getAuthToken() {
+    return (
+      localStorage.getItem("sapTetToken") ||
+      localStorage.getItem("access_token") ||
+      localStorage.getItem("token") ||
+      ""
+    );
+  }
+
+  function isCustomerLoggedIn() {
+    return Boolean(getAuthToken());
+  }
+
+  async function callCartApi(path = "", options = {}) {
+    const token = getAuthToken();
+    const res = await fetch(`${API_CART_URL}${path}`, {
+      ...options,
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(options.headers || {})
+      }
+    });
+    const payload = await res.json();
+    if (!res.ok) {
+      throw new Error(payload.message || "Lỗi đồng bộ giỏ hàng với máy chủ.");
+    }
+    return payload.data;
+  }
+
+  function applyServerItems(items) {
+    isSyncingFromServer = true;
+    try {
+      saveCart(items || []);
+      document.dispatchEvent(new CustomEvent("sapTetCartChanged"));
+    } finally {
+      isSyncingFromServer = false;
+    }
+  }
+
+  // Kéo giỏ hàng từ MySQL về cập nhật lại giao diện
+  async function pullCustomerCartFromServer() {
+    if (!isCustomerLoggedIn()) return null;
+    const serverCart = await callCartApi("");
+    applyServerItems(serverCart.items || []);
+    return serverCart;
+  }
+
+  // Đồng bộ giỏ hàng từ Guest localStorage lên MySQL khi Customer đăng nhập
+  async function syncGuestCartOnLogin() {
+    if (!isCustomerLoggedIn()) return null;
+    const guestItems = loadCart();
+
+    if (guestItems.length > 0) {
+      const merged = await callCartApi("/sync", {
+        method: "POST",
+        body: JSON.stringify({ items: guestItems })
+      });
+      applyServerItems(merged.items || []);
+      return merged;
+    }
+    return await pullCustomerCartFromServer();
+  }
+
+  // Tự động đẩy thay đổi lên server khi người dùng thêm/sửa/xóa lúc đang đăng nhập
+  function schedulePushToServer(cartItems) {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(async () => {
+      try {
+        const synced = await callCartApi("/sync", {
+          method: "POST",
+          body: JSON.stringify({ items: cartItems })
+        });
+        applyServerItems(synced.items || []);
+      } catch (err) {
+        console.warn("Không đồng bộ được giỏ hàng lên server:", err.message);
+      }
+    }, 250);
+  }
+
+  // Tự động kiểm tra và đồng bộ ngay khi mở trang nếu đã có Token đăng nhập
+  if (typeof window !== "undefined") {
+    window.addEventListener("DOMContentLoaded", () => {
+      if (isCustomerLoggedIn()) {
+        syncGuestCartOnLogin().catch((err) => {
+          console.warn("Lỗi khởi tạo đồng bộ giỏ hàng:", err.message);
+        });
+      }
+    });
+  }
+
   Object.assign(window, {
     loadCart,
     saveCart,
-    SAP_TET_CART_KEY: CART_KEY // để cart.js dùng chung đúng một khóa
+    SAP_TET_CART_KEY: CART_KEY,
+    CartApiSync: {
+      isCustomerLoggedIn,
+      callCartApi,
+      pullCustomerCartFromServer,
+      syncGuestCartOnLogin
+    }
   });
 })();

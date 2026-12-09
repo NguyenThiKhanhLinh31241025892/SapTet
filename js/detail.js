@@ -3,38 +3,362 @@
 "use strict";
 
 (function () {
-  const params = new URLSearchParams(window.location.search);
-  const productId = params.get("id");
+  const FALLBACK_IMAGE = "images/logo-sap-tet.png";
+  const LEGACY_ID_MAP = {
+    "combo-001": "CB-001",
+    "combo-002": "CB-002",
+    "combo-003": "CB-003",
+    "combo-004": "CB-004"
+  };
 
+  const params = new URLSearchParams(window.location.search);
+  const rawId = (params.get("id") || "").trim();
+  const productId = LEGACY_ID_MAP[rawId.toLowerCase()] || rawId;
+
+  const loadingView = document.querySelector("#detail-loading");
   const detailView = document.querySelector("#detail-view");
   const notFoundView = document.querySelector("#detail-not-found");
   const errorMessage = document.querySelector("#detail-error-message");
   const breadcrumbName = document.querySelector("#detail-breadcrumb-name");
+
+  const imageFrame = document.querySelector("#detail-image-frame");
+  const imageBadge = document.querySelector("#detail-image-badge");
   const imageElement = document.querySelector("#detail-image");
+  const imageCaption = document.querySelector("#detail-image-caption");
+  const galleryNote = document.querySelector("#detail-gallery-note");
+
   const idElement = document.querySelector("#detail-id");
+  const ratingElement = document.querySelector("#detail-rating");
   const nameElement = document.querySelector("#detail-name");
   const categoryElement = document.querySelector("#detail-category");
+  const discountElement = document.querySelector("#detail-discount");
+  const stockBadgeElement = document.querySelector("#detail-stock-badge");
   const priceElement = document.querySelector("#detail-price");
   const descriptionElement = document.querySelector("#detail-description");
+  const highlightsElement = document.querySelector("#detail-highlights");
+
+  const componentsSection = document.querySelector("#detail-components-section");
+  const componentsCount = document.querySelector("#detail-components-count");
+  const componentsList = document.querySelector("#detail-components-list");
+
+  const qtyDecBtn = document.querySelector("#detail-qty-dec");
+  const qtyIncBtn = document.querySelector("#detail-qty-inc");
+  const qtyInput = document.querySelector("#detail-qty-input");
+  const qtyHint = document.querySelector("#detail-qty-hint");
   const addButton = document.querySelector("#detail-add-button");
+  const addLabel = document.querySelector("#detail-add-label");
   const statusElement = document.querySelector("#detail-status");
+
+  const reviewsSection = document.querySelector("#detail-reviews-section");
+  const reviewsList = document.querySelector("#detail-reviews-list");
+  const relatedSection = document.querySelector("#detail-related-section");
+  const relatedGrid = document.querySelector("#detail-related-grid");
 
   function formatVND(price) {
     return new Intl.NumberFormat("vi-VN", {
       style: "currency",
       currency: "VND",
       maximumFractionDigits: 0
-    }).format(price);
+    }).format(Number(price) || 0);
+  }
+
+  function escapeHTML(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
   function resolveImageURL(rawUrl) {
-    if (!rawUrl) return "images/logo-sap-tet.png";
-    if (/^https?:\/\//i.test(rawUrl)) return rawUrl;
-    return rawUrl.replace(/^\/+/, "");
+    if (!rawUrl || typeof rawUrl !== "string") return "";
+    const trimmed = rawUrl.trim();
+    if (!trimmed) return "";
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    return trimmed.replace(/^\/+/, "");
+  }
+
+  // ---------- 1. Xử lý trạng thái hình ảnh (đang tải, lỗi/thiếu, hết hàng) ----------
+  function setupProductImage(rawUrl, altText, isOutOfStock) {
+    const resolved = resolveImageURL(rawUrl);
+
+    if (imageFrame) {
+      imageFrame.classList.remove("is-loaded", "is-fallback", "is-out-of-stock");
+      imageFrame.classList.add("is-loading");
+      if (isOutOfStock) imageFrame.classList.add("is-out-of-stock");
+    }
+
+    if (imageBadge) {
+      if (isOutOfStock) {
+        imageBadge.textContent = "TẠM HẾT HÀNG";
+        imageBadge.dataset.state = "out-of-stock";
+        imageBadge.hidden = false;
+      } else {
+        imageBadge.hidden = true;
+      }
+    }
+
+    const applyFallback = () => {
+      if (imageElement.dataset.fallbackApplied === "true") return;
+      imageElement.dataset.fallbackApplied = "true";
+      imageElement.src = FALLBACK_IMAGE;
+      imageElement.alt = `${altText} (ảnh minh họa Sắp Tết)`;
+      if (imageFrame) {
+        imageFrame.classList.remove("is-loading");
+        imageFrame.classList.add("is-loaded", "is-fallback");
+      }
+      if (galleryNote) {
+        galleryNote.textContent = "Hình ảnh sản phẩm đang được cập nhật — hiển thị biểu trưng Sắp Tết.";
+      }
+    };
+
+    imageElement.dataset.fallbackApplied = "false";
+    imageElement.alt = altText;
+
+    if (!resolved) {
+      applyFallback();
+      return;
+    }
+
+    imageElement.onload = function () {
+      if (imageFrame) {
+        imageFrame.classList.remove("is-loading");
+        imageFrame.classList.add("is-loaded");
+      }
+    };
+
+    imageElement.onerror = applyFallback;
+    imageElement.src = resolved;
+  }
+
+  // ---------- 2. Kiểm tra số lượng & tồn kho ----------
+  function getExistingCartQty(code) {
+    if (typeof window.getCartItems !== "function") return 0;
+    const found = window.getCartItems().find((line) => line.product && line.product.id === code);
+    return found ? Number(found.quantity) || 0 : 0;
+  }
+
+  function setupQuantityValidator(product, code) {
+    const stock = Number(product.stock ?? 0);
+    const apiMax = Number(product.maxQuantity ?? stock);
+    const maxAllowed = Math.max(0, Math.min(stock, apiMax, 99));
+
+    function syncControls(requestedQty) {
+      const inCartQty = getExistingCartQty(code);
+      const remainingCanAdd = Math.max(0, maxAllowed - inCartQty);
+
+      if (maxAllowed <= 0 || !product.inStock) {
+        qtyInput.value = 0;
+        qtyInput.disabled = true;
+        qtyDecBtn.disabled = true;
+        qtyIncBtn.disabled = true;
+        addButton.disabled = true;
+        if (addLabel) addLabel.textContent = "Tạm hết hàng";
+        if (qtyHint) qtyHint.textContent = "Sản phẩm hiện đã hết hàng trong kho.";
+        return 0;
+      }
+
+      if (remainingCanAdd <= 0) {
+        qtyInput.value = 0;
+        qtyInput.disabled = true;
+        qtyDecBtn.disabled = true;
+        qtyIncBtn.disabled = true;
+        addButton.disabled = true;
+        if (addLabel) addLabel.textContent = "Đã đạt giới hạn trong giỏ";
+        if (qtyHint) qtyHint.textContent = `Bạn đã thêm tối đa ${maxAllowed} hộp vào giỏ hàng.`;
+        return 0;
+      }
+
+      qtyInput.disabled = false;
+      addButton.disabled = false;
+      if (addLabel) addLabel.textContent = "Thêm vào giỏ hàng";
+
+      let val = Math.floor(Number(requestedQty));
+      if (!Number.isFinite(val) || val < 1) val = 1;
+      if (val > remainingCanAdd) {
+        val = remainingCanAdd;
+        showStatus(`Chỉ có thể thêm tối đa ${remainingCanAdd} hộp nữa (tồn kho: ${stock}).`, "warning");
+      }
+
+      qtyInput.min = "1";
+      qtyInput.max = String(remainingCanAdd);
+      qtyInput.value = String(val);
+
+      qtyDecBtn.disabled = val <= 1;
+      qtyIncBtn.disabled = val >= remainingCanAdd;
+      if (qtyHint) {
+        qtyHint.textContent = inCartQty > 0
+          ? `Còn ${stock} hộp (đã có ${inCartQty} trong giỏ)`
+          : `Tối đa ${maxAllowed} hộp / đơn`;
+      }
+      return val;
+    }
+
+    qtyDecBtn.addEventListener("click", () => {
+      showStatus("", "info");
+      syncControls(Number(qtyInput.value) - 1);
+    });
+
+    qtyIncBtn.addEventListener("click", () => {
+      showStatus("", "info");
+      syncControls(Number(qtyInput.value) + 1);
+    });
+
+    qtyInput.addEventListener("change", () => {
+      syncControls(qtyInput.value);
+    });
+
+    document.addEventListener("sapTetCartChanged", () => {
+      syncControls(Number(qtyInput.value) || 1);
+    });
+
+    return syncControls;
+  }
+
+  // ---------- 3. Render các khối nội dung từ API ----------
+  function renderRating(rating, reviewCount) {
+    if (!ratingElement) return;
+    const count = Number(reviewCount) || 0;
+    if (rating === null || rating === undefined || count === 0) {
+      ratingElement.innerHTML = `<span class="detail-rating__empty">Chưa có đánh giá</span>`;
+      return;
+    }
+    const score = Number(rating).toFixed(1);
+    const fullStars = Math.round(Number(rating));
+    const stars = "★".repeat(Math.min(5, Math.max(0, fullStars))) + "☆".repeat(Math.max(0, 5 - fullStars));
+    ratingElement.innerHTML = `
+      <span class="detail-rating__stars" aria-hidden="true">${stars}</span>
+      <strong>${score}/5</strong>
+      <span class="detail-rating__count">(${count} đánh giá)</span>
+    `;
+  }
+
+  function renderHighlights(product) {
+    if (!highlightsElement) return;
+    const items = [];
+    if (product.taste) items.push(`Hương vị chủ đạo: <strong>${escapeHTML(product.taste)}</strong>`);
+    if (product.recipient) items.push(`Phù hợp biếu tặng: <strong>${escapeHTML(product.recipient)}</strong>`);
+    if (product.isVegetarian) items.push(`Phù hợp cho <strong>người ăn chay</strong>`);
+    if (product.shelfLifeDays) items.push(`Hạn sử dụng: <strong>${Number(product.shelfLifeDays)} ngày</strong> kể từ ngày đóng gói`);
+    if (!items.length) {
+      items.push("Combo hộp quà phối sẵn, đóng gói chỉn chu theo tiêu chuẩn Sắp Tết");
+    }
+
+    highlightsElement.innerHTML = items.map((text) => `
+      <div class="detail-highlight">
+        <span class="detail-highlight__icon" aria-hidden="true">✦</span>
+        <span>${text}</span>
+      </div>
+    `).join("");
+  }
+
+  function renderComponents(components) {
+    if (!componentsSection || !componentsList) return;
+    if (!Array.isArray(components) || components.length === 0) {
+      componentsSection.hidden = true;
+      return;
+    }
+
+    const totalItems = components.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
+    if (componentsCount) {
+      componentsCount.textContent = `${components.length} loại · ${totalItems} món`;
+    }
+
+    componentsList.innerHTML = components.map((item) => {
+      const imgSrc = resolveImageURL(item.imageUrl) || FALLBACK_IMAGE;
+      const outOfStock = Number(item.stock ?? 1) <= 0;
+      return `
+        <li class="detail-component-item ${outOfStock ? "is-depleted" : ""}">
+          <img
+            src="${escapeHTML(imgSrc)}"
+            alt="${escapeHTML(item.name)}"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
+          >
+          <div class="detail-component-item__info">
+            <p class="detail-component-item__name">${escapeHTML(item.name)}</p>
+            <p class="detail-component-item__meta">
+              <span>Mã: ${escapeHTML(item.code)}</span>
+              <span>•</span>
+              <span>Đơn giá lẻ: ${formatVND(item.price)}</span>
+            </p>
+          </div>
+          <span class="detail-component-item__qty">×${Number(item.quantity) || 1}</span>
+        </li>
+      `;
+    }).join("");
+
+    componentsSection.hidden = false;
+  }
+
+  function renderReviews(reviews) {
+    if (!reviewsSection || !reviewsList) return;
+    if (!Array.isArray(reviews) || reviews.length === 0) {
+      reviewsSection.hidden = true;
+      return;
+    }
+
+    reviewsList.innerHTML = reviews.map((rv) => {
+      const stars = "★".repeat(Math.min(5, Math.max(1, Number(rv.rating) || 5)));
+      const dateText = rv.createdAt
+        ? new Date(rv.createdAt).toLocaleDateString("vi-VN")
+        : "";
+      return `
+        <article class="detail-review-card">
+          <div class="detail-review-card__top">
+            <strong>${escapeHTML(rv.userName || "Khách hàng Sắp Tết")}</strong>
+            <span class="detail-review-card__stars" aria-label="${rv.rating} sao">${stars}</span>
+          </div>
+          <p class="detail-review-card__comment">${escapeHTML(rv.comment || "")}</p>
+          ${dateText ? `<time class="detail-review-card__date">${dateText}</time>` : ""}
+        </article>
+      `;
+    }).join("");
+
+    reviewsSection.hidden = false;
+  }
+
+  function renderRelated(related) {
+    if (!relatedSection || !relatedGrid) return;
+    if (!Array.isArray(related) || related.length === 0) {
+      relatedSection.hidden = true;
+      return;
+    }
+
+    relatedGrid.innerHTML = related.map((item) => {
+      const code = encodeURIComponent(item.code || item.id);
+      const imgSrc = resolveImageURL(item.imageUrl) || FALLBACK_IMAGE;
+      const ratingBadge = item.rating
+        ? `<span class="detail-related-card__rating">★ ${Number(item.rating).toFixed(1)}</span>`
+        : "";
+      return `
+        <a class="detail-related-card" href="product-detail.html?id=${code}">
+          <div class="detail-related-card__img-wrap">
+            ${ratingBadge}
+            <img
+              src="${escapeHTML(imgSrc)}"
+              alt="${escapeHTML(item.name)}"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
+            >
+          </div>
+          <div class="detail-related-card__body">
+            <span class="detail-related-card__cat">${escapeHTML(item.category || "Hộp quà Tết")}</span>
+            <h3>${escapeHTML(item.name)}</h3>
+            <p class="detail-related-card__price">${formatVND(item.price)}</p>
+          </div>
+        </a>
+      `;
+    }).join("");
+
+    relatedSection.hidden = false;
   }
 
   function showNotFound(message) {
+    if (loadingView) loadingView.hidden = true;
     if (detailView) detailView.hidden = true;
+    if (reviewsSection) reviewsSection.hidden = true;
+    if (relatedSection) relatedSection.hidden = true;
     if (notFoundView) notFoundView.hidden = false;
     if (errorMessage) errorMessage.textContent = message;
     document.title = "Không tìm thấy hộp quà | Sắp Tết";
@@ -46,6 +370,7 @@
     statusElement.dataset.state = type || "info";
   }
 
+  // ---------- 4. Gọi API và khởi tạo trang ----------
   async function loadDetailFromAPI() {
     if (!productId) {
       showNotFound("Đường dẫn chưa có mã combo. Vui lòng chọn một hộp quà từ trang danh sách.");
@@ -66,16 +391,51 @@
         return;
       }
 
-      const code = String(product.code || product.id || productId);
+      if (typeof window.cacheProductsFromApi === "function") {
+        window.cacheProductsFromApi([product, ...(product.related || [])]);
+      }
 
-      imageElement.src = resolveImageURL(product.imageUrl || product.image);
-      imageElement.alt = product.name;
+      const code = String(product.code || product.id || productId);
+      const stock = Number(product.stock ?? 0);
+      const isOutOfStock = !product.inStock || stock <= 0;
+
+      setupProductImage(product.imageUrl || product.image, product.name, isOutOfStock);
+
+      if (imageCaption) {
+        imageCaption.textContent = product.type === "combo"
+          ? "COMBO HỘP QUÀ PHỐI SẴN"
+          : "SẢN PHẨM TUYỂN CHỌN SẮP TẾT";
+      }
+
       idElement.textContent = code;
       nameElement.textContent = product.name;
       categoryElement.textContent = product.category || "Hộp quà Tết phối sẵn";
-      priceElement.textContent = formatVND(Number(product.price || 0));
+      priceElement.textContent = formatVND(product.price);
       descriptionElement.textContent = product.description || "";
       breadcrumbName.textContent = product.name;
+
+      if (discountElement) {
+        if (product.discountPercent && Number(product.discountPercent) > 0) {
+          discountElement.textContent = `Tiết kiệm ${Number(product.discountPercent)}%`;
+          discountElement.hidden = false;
+        } else {
+          discountElement.hidden = true;
+        }
+      }
+
+      if (stockBadgeElement) {
+        stockBadgeElement.textContent = isOutOfStock ? "Hết hàng" : `Còn ${stock} hộp`;
+        stockBadgeElement.dataset.state = isOutOfStock ? "out" : "in";
+      }
+
+      renderRating(product.rating, product.reviewCount);
+      renderHighlights(product);
+      renderComponents(product.components);
+      renderReviews(product.reviews);
+      renderRelated(product.related);
+
+      const syncControls = setupQuantityValidator(product, code);
+      syncControls(1);
 
       document.title = `${product.name} | Sắp Tết`;
       const metaDescription = document.querySelector('meta[name="description"]');
@@ -83,7 +443,9 @@
         metaDescription.setAttribute("content", `${product.name} - ${product.description || ""}`);
       }
 
+      if (loadingView) loadingView.hidden = true;
       detailView.hidden = false;
+
       if (window.SapTetRecentlyViewed) {
         window.SapTetRecentlyViewed.record({
           id: code,
@@ -93,33 +455,40 @@
           category: product.category || "Hộp quà Tết"
         });
       }
+
       if (window.SapTetUI && typeof window.SapTetUI.reveal === "function") {
         window.SapTetUI.reveal(detailView);
       }
 
       addButton.addEventListener("click", function () {
         if (typeof addToCart !== "function") {
-          showStatus(
-            "Nút đã sẵn sàng kết nối. Chức năng giỏ hàng chưa được tích hợp trong project hiện tại.",
-            "warning"
-          );
+          showStatus("Chức năng giỏ hàng chưa sẵn sàng.", "warning");
+          return;
+        }
+
+        const requestedQty = syncControls(qtyInput.value);
+        if (requestedQty < 1) {
+          showStatus("Không thể thêm số lượng này vào giỏ hàng.", "error");
           return;
         }
 
         try {
-          const added = addToCart(code);
+          const added = addToCart(code, requestedQty);
           if (added) {
+            const msg = `Đã thêm ${requestedQty} × ${product.name} vào giỏ hàng.`;
             if (window.SapTetUI && typeof window.SapTetUI.toast === "function") {
-              window.SapTetUI.toast({ message: `Đã thêm ${product.name} vào giỏ hàng.`, type: "success" });
+              window.SapTetUI.toast({ message: msg, type: "success" });
               showStatus("", "success");
             } else {
-              showStatus(`Đã thêm ${product.name} vào giỏ hàng. Nhấn biểu tượng giỏ hàng trên thanh điều hướng để xem.`, "success");
+              showStatus(msg, "success");
             }
-          } else if (window.SapTetUI && typeof window.SapTetUI.toast === "function") {
-            showStatus("", "error");
-            window.SapTetUI.toast({ message: "Không thể thêm combo vào giỏ hàng. Vui lòng thử lại.", type: "error" });
+            syncControls(1);
           } else {
-            showStatus("Không thể thêm combo vào giỏ hàng. Vui lòng thử lại.", "error");
+            const errMsg = "Số lượng vượt quá tồn kho hiện có trong giỏ hàng.";
+            if (window.SapTetUI && typeof window.SapTetUI.toast === "function") {
+              window.SapTetUI.toast({ message: errMsg, type: "error" });
+            }
+            showStatus(errMsg, "error");
           }
         } catch (error) {
           showStatus("Chưa thể thêm hộp quà vào giỏ. Vui lòng thử lại.", "error");

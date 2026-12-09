@@ -765,6 +765,7 @@ async function getFilterOptions(query) {
     return options;
 }
 
+// Sản phẩm liên quan: cùng loại, ưu tiên cùng danh mục, rồi đến điểm đánh giá cao
 async function getRelatedProducts(pool, type, row) {
     const conf = TYPES[type];
     const where = [...conf.baseWhere, `t.${conf.idCol} <> ?`];
@@ -826,7 +827,7 @@ async function getProductByCode(rawCode) {
         // Combo gồm những món lẻ nào (kèm category để suy xuất hình dạng/texture 3D)
         if (type === "combo") {
             const [parts] = await pool.query(
-                `SELECT p.product_code AS code, p.name, p.category, p.price, p.stock,
+                `SELECT p.product_code AS code, p.name, p.price, p.stock,
                         p.image_url AS imageUrl, cp.quantity
                  FROM Combo_Products cp
                  JOIN Products p ON p.product_id = cp.product_id

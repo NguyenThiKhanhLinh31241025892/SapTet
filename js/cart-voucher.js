@@ -1,13 +1,11 @@
 // Voucher ở trang giỏ hàng: nhập mã, gọi API kiểm tra, hiện số tiền giảm.
-// Chỉ dùng trong cart.html. Cần Backend chạy (npm run dev trong thư mục server).
+// Chỉ dùng trong cart.html. Sử dụng API_CONFIG và apiRequest dùng chung.
 // Thứ tự nạp: data/products.js -> ... -> js/cart.js -> js/cart-page.js -> js/cart-voucher.js
 // File này chỉ KIỂM TRA mã (POST /api/vouchers/validate), chưa trừ lượt dùng.
 // Việc trừ lượt dùng (redeem) làm ở bước đặt hàng sau khi đơn được tạo.
 "use strict";
 
 (function () {
-  // Địa chỉ Backend. Muốn đổi thì khai báo window.SAP_TET_API_BASE trước khi nạp file này.
-  const API_BASE = window.SAP_TET_API_BASE || "http://127.0.0.1:3000";
   // Chỉ lưu MÃ voucher; số tiền giảm luôn được tính lại từ API theo giỏ hiện tại.
   const VOUCHER_KEY = "sapTetVoucher";
   const CART_KEY = window.SAP_TET_CART_KEY || "sapTetCart";
@@ -105,33 +103,19 @@
     setBusy(true);
 
     try {
-      const response = await fetch(`${API_BASE}/api/vouchers/validate`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code, orderAmount })
-      });
-      const body = await response.json().catch(() => null);
+      const data = await window.apiRequest("/vouchers/validate", {method:"POST",body:{code,orderAmount}});
 
       if (currentRequest !== requestId) return; // đã có lần kiểm tra mới hơn
 
-      if (response.ok && body && body.success) {
-        saveCode(body.data.voucher.code);
-        renderApplied(body.data);
-        showMessage(
-          `Đã áp dụng mã ${body.data.voucher.code}: giảm ${formatMoney(body.data.discountAmount)}.`,
-          "success"
-        );
-      } else {
-        clearCode();
-        renderCleared();
-        const detail = body && body.error && body.error.detail;
-        showMessage(detail || "Không áp dụng được mã giảm giá.", "error");
-      }
+      saveCode(data.voucher.code);
+      renderApplied(data);
+      showMessage(`Đã áp dụng mã ${data.voucher.code}: giảm ${formatMoney(data.discountAmount)}.`, "success");
     } catch (error) {
       if (currentRequest !== requestId) return;
       // Không xác nhận được nên không giảm giá, nhưng giữ mã để thử lại sau
       renderCleared();
-      showMessage("Không kết nối được máy chủ. Hãy bật server (npm run dev) rồi thử lại.", "error");
+      if (error.status >= 400 && error.status < 500) clearCode();
+      showMessage(error.message || "Không xác thực được mã giảm giá.", "error");
     } finally {
       if (currentRequest === requestId) setBusy(false);
     }
