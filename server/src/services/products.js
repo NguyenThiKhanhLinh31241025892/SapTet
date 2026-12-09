@@ -2,6 +2,8 @@ const { getPool } = require("../../db");
 
 const DEFAULT_LIMIT = 12;
 const MAX_LIMIT = 50;
+const MAX_CART_QUANTITY = 99;   // trùng MAX_QUANTITY trong js/cart.js
+const RELATED_LIMIT = 4;       // số sản phẩm liên quan trả về ở trang chi tiết
 
 // Lỗi do người gọi API nhập sai tham số (trả về HTTP 400)
 class ValidationError extends Error {
@@ -301,6 +303,7 @@ function mapRow(type, row) {
         rating: row.rating === null || row.rating === undefined
             ? null
             : Math.round(Number(row.rating) * 10) / 10,
+        maxQuantity: Math.max(0, Math.min(Number(row.stock), MAX_CART_QUANTITY)),
         reviewCount: Number(row.reviewCount)
     };
 
@@ -446,6 +449,33 @@ async function getFilterOptions(query) {
     return options;
 }
 
+// Sản phẩm liên quan: cùng loại, ưu tiên cùng danh mục, rồi đến điểm đánh giá cao
+async function getRelatedProducts(pool, type, row) {
+    const conf = TYPES[type];
+    const where = [...conf.baseWhere, `t.${conf.idCol} <> ?`];
+    const params = [row.id];
+    let sameCategoryFirst = "";
+
+    if (conf.hasAttributes && row.category) {
+        sameCategoryFirst = "(t.category = ?) DESC, ";
+        params.push(row.category);
+    }
+
+    const [rows] = await pool.query(
+        `
+        SELECT ${selectColumns(conf)}
+        FROM ${conf.table} t
+        ${ratingJoin(conf)}
+        WHERE ${where.join(" AND ")}
+        ORDER BY ${sameCategoryFirst}COALESCE(r.avg_rating, 0) DESC, t.${conf.idCol} ASC
+        LIMIT ${RELATED_LIMIT}
+        `,
+        params
+    );
+
+    return rows.map((related) => mapRow(type, related));
+}
+
 // Chi tiết một sản phẩm theo mã (SP-001, TH-001, CB-001, GB-001)
 async function getProductByCode(rawCode) {
     const code = readText(rawCode);
@@ -481,7 +511,8 @@ async function getProductByCode(rawCode) {
         // Combo gồm những món lẻ nào
         if (type === "combo") {
             const [parts] = await pool.query(
-                `SELECT p.product_code AS code, p.name, p.price, cp.quantity
+                `SELECT p.product_code AS code, p.name, p.price, p.stock,
+                        p.image_url AS imageUrl, cp.quantity
                  FROM Combo_Products cp
                  JOIN Products p ON p.product_id = cp.product_id
                  WHERE cp.combo_id = ?
@@ -493,6 +524,8 @@ async function getProductByCode(rawCode) {
                 code: part.code,
                 name: part.name,
                 price: Number(part.price),
+                stock: Number(part.stock),
+                imageUrl: part.imageUrl,
                 quantity: part.quantity
             }));
         }
@@ -542,6 +575,7 @@ async function getProductByCode(rawCode) {
         );
 
         product.reviews = reviews;
+        product.related = await getRelatedProducts(pool, type, rows[0]);
 
         return product;
     }
