@@ -614,3 +614,13 @@ a:focus-visible, .btn:focus-visible, select:focus-visible, input:focus-visible {
 .box-option .box-name {
     color: #211A17;
 }
+.angle-tabs{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.angle-btn{padding:6px 12px;border:1px solid #d9c9a8;border-radius:999px;background:#fff;cursor:pointer;font:inherit;font-size:.85rem}
+.angle-btn.is-active{background:#7a1f2b;color:#fff;border-color:#7a1f2b}
+#box-angle-img{width:100%;max-height:220px;object-fit:contain}
+.capacity-status{margin:8px 0;font-size:.9rem}
+.capacity-status.is-over{color:#b3261e;font-weight:600}
+.card-gift{margin:14px 0;padding:12px;border:1px dashed #d9c9a8;border-radius:12px}
+.card-gift h3{margin:0 0 8px;font-size:1rem}
+.card-gift select,.card-gift textarea{width:100%;margin:6px 0;font:inherit;padding:8px;border-radius:8px;border:1px solid #d9c9a8;box-sizing:border-box}
+.card-preview{padding:10px;background:#fff9ee;border-radius:8px;white-space:pre-wrap;font-style:italic;min-height:2.5em}
