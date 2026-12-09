@@ -41,7 +41,7 @@
     }
     mount.innerHTML = `<div class="account-user-wrap">
       <button class="account-user-button" type="button" aria-expanded="false" aria-haspopup="true">${icon}<span class="login-text">${escapeHTML(user.name)}</span><svg class="account-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <div class="account-user-menu" hidden><span class="account-user-menu-name">${escapeHTML(user.name)}</span>${user.role === "admin" ? `<span>Quản trị viên</span>` : `<a href="account.html">Tài khoản của tôi</a>`}<button type="button" data-account-logout>Đăng xuất</button></div>
+      <div class="account-user-menu" hidden><span class="account-user-menu-name">${escapeHTML(user.name)}</span>${["admin", "quản trị viên"].includes(String(user.role || "").trim().toLowerCase()) ? `<a href="admin/products.html">Quản trị hệ thống</a>` : `<a href="account.html">Tài khoản của tôi</a>`}<button type="button" data-account-logout>Đăng xuất</button></div>
     </div>`;
     const button = $(".account-user-button", mount), menu = $(".account-user-menu", mount);
     button.addEventListener("click", () => {
