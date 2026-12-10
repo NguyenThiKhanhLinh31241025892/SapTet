@@ -60,41 +60,71 @@
                 <span id="detail-breadcrumb-name">Chi tiết combo</span>
             </nav>
 
+            <!-- Trạng thái đang tải dữ liệu -->
+            <section class="detail-loading" id="detail-loading" aria-live="polite">
+                <div class="detail-loading__spinner" aria-hidden="true"></div>
+                <p>Đang tải thông tin chi tiết combo từ hệ thống...</p>
+            </section>
+
+            <!-- Khu vực thông tin chi tiết -->
             <section class="detail-view" id="detail-view" aria-labelledby="detail-name" hidden>
                 <div class="detail-gallery" data-reveal="left">
-                    <div class="detail-image-frame" data-parallax="0.028">
+                    <div class="detail-image-frame is-loading" id="detail-image-frame" data-parallax="0.028">
                         <span class="st-image-shine" aria-hidden="true"></span>
                         <span class="detail-image-kicker">SẮP TẾT · GIFT COLLECTION</span>
                         <span class="detail-image-ornament" aria-hidden="true">✦</span>
+                        <span class="detail-image-badge" id="detail-image-badge" hidden></span>
                         <img id="detail-image" src="" alt="" fetchpriority="high">
-                        <span class="detail-image-caption">COMBO HỘP QUÀ PHỐI SẴN</span>
+                        <span class="detail-image-caption" id="detail-image-caption">COMBO HỘP QUÀ PHỐI SẴN</span>
                     </div>
-                    <p class="detail-gallery-note">Một lựa chọn quà Tết được Sắp Tết tuyển chọn và phối sẵn.</p>
+                    <p class="detail-gallery-note" id="detail-gallery-note">Một lựa chọn quà Tết được Sắp Tết tuyển chọn và phối sẵn.</p>
                 </div>
 
                 <div class="detail-information st-glass-panel st-glass-panel--cream" data-reveal="right">
                     <p class="detail-eyebrow">BỘ SƯU TẬP HỘP QUÀ TẾT</p>
-                    <p class="detail-code">Mã combo: <strong id="detail-id"></strong></p>
+                    <div class="detail-meta-top">
+                        <p class="detail-code">Mã sản phẩm: <strong id="detail-id"></strong></p>
+                        <div class="detail-rating" id="detail-rating" aria-label="Đánh giá sản phẩm"></div>
+                    </div>
+
                     <h1 id="detail-name"></h1>
-                    <p class="detail-category" id="detail-category"></p>
+
+                    <div class="detail-tags" id="detail-tags">
+                        <span class="detail-category" id="detail-category"></span>
+                        <span class="detail-discount-badge" id="detail-discount" hidden></span>
+                        <span class="detail-stock-badge" id="detail-stock-badge"></span>
+                    </div>
+
                     <p class="detail-price" id="detail-price"></p>
                     <p class="detail-description" id="detail-description"></p>
 
-                    <div class="detail-highlights" aria-label="Thông tin sản phẩm">
-                        <div class="detail-highlight">
-                            <span class="detail-highlight__icon" aria-hidden="true">✦</span>
-                            <span>Combo hộp quà phối sẵn</span>
+                    <!-- Thuộc tính nổi bật -->
+                    <div class="detail-highlights" id="detail-highlights" aria-label="Thông tin sản phẩm"></div>
+
+                    <!-- Thành phần món lẻ trong Combo -->
+                    <div class="detail-components" id="detail-components-section" hidden>
+                        <div class="detail-components__header">
+                            <h2>Thành phần trong hộp quà</h2>
+                            <span id="detail-components-count"></span>
                         </div>
-                        <div class="detail-highlight">
-                            <span class="detail-highlight__icon" aria-hidden="true">✦</span>
-                            <span>Thông tin lấy trực tiếp từ dữ liệu sản phẩm</span>
-                        </div>
+                        <ul class="detail-components__list" id="detail-components-list"></ul>
                     </div>
 
+                    <!-- Chọn số lượng & Thêm vào giỏ hàng -->
                     <div class="detail-purchase">
+                        <div class="detail-qty-row">
+                            <label class="detail-qty-label" for="detail-qty-input">Số lượng</label>
+                            <div class="detail-qty-control" role="group" aria-label="Điều chỉnh số lượng">
+                                <button type="button" class="detail-qty-btn" id="detail-qty-dec" aria-label="Giảm số lượng">−</button>
+                                <input type="number" id="detail-qty-input" class="detail-qty-input" value="1" min="1" max="99" inputmode="numeric">
+                                <button type="button" class="detail-qty-btn" id="detail-qty-inc" aria-label="Tăng số lượng">+</button>
+                            </div>
+                            <span class="detail-qty-hint" id="detail-qty-hint"></span>
+                        </div>
+
                         <button class="st-btn st-btn--primary st-btn--lg detail-add-button" id="detail-add-button"
                             type="button">
-                            <span>Thêm vào giỏ hàng</span>
+                            <span id="detail-add-label">Thêm vào giỏ hàng</span>
                             <span class="detail-add-arrow" aria-hidden="true">→</span>
                         </button>
                         <p class="detail-status" id="detail-status" role="status" aria-live="polite"></p>
@@ -104,6 +134,25 @@
                 </div>
             </section>
 
+            <!-- Đánh giá khách hàng -->
+            <section class="detail-reviews" id="detail-reviews-section" hidden>
+                <div class="detail-section-head">
+                    <p class="detail-eyebrow">CẢM NHẬN KHÁCH HÀNG</p>
+                    <h2>Đánh giá về hộp quà</h2>
+                </div>
+                <div class="detail-reviews__list" id="detail-reviews-list"></div>
+            </section>
+
+            <!-- Combo / Sản phẩm liên quan -->
+            <section class="detail-related" id="detail-related-section" hidden>
+                <div class="detail-section-head">
+                    <p class="detail-eyebrow">GỢI Ý CÙNG BỘ SƯU TẬP</p>
+                    <h2>Có thể bạn cũng quan tâm</h2>
+                </div>
+                <div class="detail-related__grid" id="detail-related-grid"></div>
+            </section>
+
+            <!-- Không tìm thấy sản phẩm -->
             <section class="detail-not-found" data-reveal="scale" id="detail-not-found" role="alert" hidden>
                 <span class="detail-not-found__ornament" aria-hidden="true">✦</span>
                 <p class="detail-eyebrow">SẮP TẾT · GIFT COLLECTION</p>

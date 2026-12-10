@@ -1,25 +1,16 @@
-// Cấu hình API dùng chung - Sắp Tết
-
+// Sắp Tết: Local mặc định khi mở từ localhost/127.0.0.1; chuyển sang Render bằng ?backend=render
 (function () {
-
-    // Đổi thành true khi cần test Backend local
-    const USE_LOCAL_BACKEND = false;
-
-    const isLocal = [
-        "localhost",
-        "127.0.0.1"
-    ].includes(window.location.hostname);
-
-    const LOCAL_API =
-        "http://127.0.0.1:8080/api";
-
-    const RENDER_API =
-        "https://saptet-api.onrender.com/api";
-
+    const isLocal = ["localhost", "127.0.0.1"].includes(location.hostname);
+    let useLocal = isLocal;
+    if (isLocal) {
+        try {
+            const mode = new URLSearchParams(location.search).get("backend");
+            if (mode === "local" || mode === "render") sessionStorage.setItem("sapTetBackendMode", mode);
+            const saved = sessionStorage.getItem("sapTetBackendMode");
+            if (saved === "render") useLocal = false;
+        } catch (_) {}
+    }
     window.API_CONFIG = Object.freeze({
-        BASE_URL: isLocal && USE_LOCAL_BACKEND
-            ? LOCAL_API
-            : RENDER_API
+        BASE_URL: useLocal ? "http://" + location.hostname + ":8080/api" : "https://saptet-api.onrender.com/api"
     });
-
 })();

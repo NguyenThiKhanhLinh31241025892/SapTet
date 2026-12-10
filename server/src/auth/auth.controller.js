@@ -26,17 +26,23 @@ async function register(req, res) {
 }
 
 // POST /api/auth/login
+
 async function login(req, res) {
     const result = await authService.login(req.body);
 
-    // Session Token chỉ được gửi qua Cookie
+    const remember = req.body?.remember === true;
+
+    const options = cookieOptions();
+
+    // Ghi nhớ đăng nhập trong tối đa 8 giờ
+    if (remember) {
+        options.maxAge = 8 * 60 * 60 * 1000;
+    }
+
     res.cookie(
         COOKIE_NAME,
         result.sessionToken,
-        {
-            ...cookieOptions(),
-            maxAge: 8 * 60 * 60 * 1000
-        }
+        options
     );
 
     return res.status(200).json({
@@ -48,6 +54,7 @@ async function login(req, res) {
         }
     });
 }
+
 
 // GET /api/auth/me
 async function me(req, res) {

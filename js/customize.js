@@ -3,15 +3,15 @@
 (function () {
   "use strict";
 
-  const API_BASE = "http://127.0.0.1:3000";
   const MAX_QTY = 99; // tối đa 99 cái cho mỗi sản phẩm
 
   // Class lọc danh mục đang dùng trong customize.css (bộ lọc vẫn là CSS thuần).
-  const CATEGORY_CLASS = {
-    "Bánh kẹo": "cat-banh",
-    "Trà & cà phê": "cat-tra",
-    "Đồ uống": "cat-uong",
-    "Khác": "cat-khac"
+const CATEGORY_CLASS = {
+    "Mứt Tết": "cat-banh",
+    "Trà & mật ong": "cat-tra",
+    "Hạt dinh dưỡng": "cat-hat",
+    "Bánh kẹo": "cat-uong",
+    "Trái cây sấy": "cat-khac"
   };
 
   const grid = document.querySelector("#product-grid");
@@ -122,11 +122,11 @@
   const emptyState = document.querySelector(".products-panel .empty-state");
   const CATEGORY_BY_RADIO = {
     "f-all": null,
-    "f-banh": "Bánh kẹo",
-    "f-tra": "Trà & cà phê",
-    "f-hat": "Các loại hạt",
-    "f-uong": "Đồ uống",
-    "f-khac": "Khác"
+    "f-banh": "Mứt Tết",
+    "f-tra": "Trà & mật ong",
+    "f-hat": "Hạt dinh dưỡng",
+    "f-uong": "Bánh kẹo",
+    "f-khac": "Trái cây sấy"
   };
 
   function normalizeText(value) {
@@ -429,7 +429,7 @@
 
   try {
     const [itemData, boxData] = await Promise.all([
-      window.apiRequest("/products?type=item&limit=100"),
+      window.apiRequest("/products?type=item&limit=50"),
       window.apiRequest("/products?type=box&limit=20")
     ]);
 
@@ -444,6 +444,7 @@
     }));
 
     const rawBoxes = Array.isArray(boxData?.items) ? boxData.items : [];
+    window.cacheProductsFromApi?.([...rawItems, ...rawBoxes]);
     giftBoxes = rawBoxes.map((raw) => ({
       id: String(raw.code || raw.id),
       name: raw.name,

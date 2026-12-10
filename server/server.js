@@ -21,6 +21,9 @@ const {
     notFound,
     errorHandler
 } = require("./src/middleware/error.middleware");
+const {
+    requireAuth
+} = require("./src/middleware/auth.middleware");
 
 // Import Database
 const {
@@ -49,7 +52,7 @@ const allowedOrigins = (
     .map(origin => origin.trim())
     .filter(Boolean);
 
-    app.locals.allowedOrigins = allowedOrigins;
+app.locals.allowedOrigins = allowedOrigins;
 
 // Cấu hình CORS
 app.use(cors({
@@ -74,6 +77,7 @@ app.use(cors({
 
     allowedHeaders: [
         "Content-Type",
+        "Authorization",
         "X-CSRF-Token"
     ]
 }));
@@ -82,7 +86,6 @@ app.use(cors({
 app.use(express.json({
     limit: "1mb"
 }));
-
 
 app.use(cookieParser());
 
@@ -94,8 +97,22 @@ app.use("/api/products", productRoutes);
 app.use("/api/vouchers", voucherRoutes);
 app.use("/api/auth", authRoutes);
 
+const cartRoutes = require("./src/routes/cart");
+app.use("/api/cart", cartRoutes);
+
 // Đăng ký Shipping API
 app.use("/api/shipping", shippingRoutes);
+
+// Đăng ký Tính giá hộp tự phối + báo giá giỏ hàng (Task 42)
+const { customBoxRouter, pricingRouter } = require("./src/routes/pricing");
+app.use("/api/custom-box", customBoxRouter);
+app.use("/api/pricing", pricingRouter);
+
+// Đăng ký Admin Quản lý sản phẩm & danh mục (gắn requireAuth để đọc cookie phiên đăng nhập)
+const adminProductsRoutes = require("./src/routes/admin/products");
+app.use("/api/admin/products", requireAuth, adminProductsRoutes);
+const adminCategoriesRoutes = require("./src/routes/admin/categories");
+app.use("/api/admin/categories", requireAuth, adminCategoriesRoutes);
 
 // Xử lý API không tồn tại và lỗi
 app.use(notFound);
