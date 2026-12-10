@@ -4,9 +4,27 @@
   "use strict";
 
   const MAX_QTY = 99; // tối đa 99 cái cho mỗi sản phẩm
+  const MESSAGE_MAX = 250;
+  const editId = new URLSearchParams(window.location.search).get("edit");
+  const DRAFT_KEY = "sapTetCustomDraft";
+  const $ = (selector) => document.querySelector(selector);
+
+  let cardsList = [];
+  let angleIndex = 0;
+  let draftReady = false;
+  const boxDims = new Map(); // mã hộp -> { width, depth } (cm)
+
+  const capacityStatus = $("#capacity-status");
+  const cardSection = $("#card-section");
+  const cardEnabledEl = $("#card-enabled");
+  const cardOptions = $("#card-options");
+  const cardSelect = $("#card-select");
+  const cardMessageEl = $("#card-message");
+  const cardCountEl = $("#card-count");
+  const cardPreviewEl = $("#card-preview");
 
   // Class lọc danh mục đang dùng trong customize.css (bộ lọc vẫn là CSS thuần).
-const CATEGORY_CLASS = {
+  const CATEGORY_CLASS = {
     "Mứt Tết": "cat-banh",
     "Trà & mật ong": "cat-tra",
     "Hạt dinh dưỡng": "cat-hat",
@@ -196,6 +214,201 @@ const CATEGORY_CLASS = {
     });
   }
 
+  /* ===== Sức chứa: món lớn xếp trước, xoay 90° nếu cần, không thu nhỏ ===== */
+
+  function canPack(box, entries) {
+    const dims = box && boxDims.get(box.id);
+    if (!dims) return true; // chưa có kích thước hộp thì không chặn
+
+    const units = [];
+    entries.forEach(({ w, d, qty }) => {
+      if (!w || !d) return;
+      for (let i = 0; i < qty; i++) units.push({ w, d });
+    });
+    units.sort((a, b) => b.w * b.d - a.w * a.d);
+
+    let free = [{ x: 0, y: 0, w: dims.width, h: dims.depth }];
+    for (const unit of units) {
+      let placed = false;
+      for (let i = 0; i < free.length && !placed; i++) {
+        const rect = free[i];
+        for (const [w, h] of [[unit.w, unit.d], [unit.d, unit.w]]) {
+          if (w <= rect.w && h <= rect.h) {
+            free.splice(
+              i, 1,
+              { x: rect.x + w, y: rect.y, w: rect.w - w, h },
+              { x: rect.x, y: rect.y + h, w: rect.w, h: rect.h - h }
+            );
+            placed = true;
+            break;
+          }
+        }
+      }
+      if (!placed) return false;
+    }
+    return true;
+  }
+
+  function entriesWith(changedId, changedQty) {
+    const map = new Map(quantities);
+    if (changedId) {
+      if (changedQty > 0) map.set(changedId, changedQty);
+      else map.delete(changedId);
+    }
+    const entries = [];
+    map.forEach((qty, id) => {
+      const product = findItem(id);
+      if (product) entries.push({ w: product.size.w, d: product.size.d, qty });
+    });
+    return entries;
+  }
+
+  function setCapacity(text, isBad) {
+    if (!capacityStatus) return;
+    capacityStatus.textContent = text;
+    capacityStatus.classList.toggle("is-over", Boolean(isBad));
+  }
+
+  // true = các món hiện tại vừa hộp đang chọn
+  function checkCapacity() {
+    const box = getSelectedBox();
+    if (!box) { setCapacity("", false); return true; }
+    const fits = canPack(box, entriesWith());
+    setCapacity(
+      fits ? "" : `${box.name} không đủ chỗ cho các món đã chọn. Hãy bỏ bớt món hoặc chọn hộp lớn hơn.`,
+      !fits
+    );
+    return fits;
+  }
+
+  async function loadBoxDetail(box) {
+    try {
+      const detail = await window.apiRequest(`/products/${encodeURIComponent(box.id)}`);
+      const dim = detail?.showcase?.view2d?.dimensions;
+      if (dim?.widthCm && dim?.depthCm) {
+        boxDims.set(box.id, { width: Number(dim.widthCm), depth: Number(dim.depthCm) });
+      }
+    } catch (error) {
+      console.warn(`Không lấy được kích thước hộp ${box.id}:`, error.message);
+    }
+  }
+
+  /* ===== 3 góc ảnh hộp ===== */
+
+  function boxAngles(box) {
+    return [
+      { label: "Mặt trước", url: `images/showcase/texture/${box.id}-front.png` },
+      { label: "Mặt trên", url: `images/showcase/texture/${box.id}-top.png` },
+      { label: "Từ trên xuống", url: `images/showcase/topdown/${box.id}.png` }
+    ];
+  }
+
+  function renderAngle() {
+    const img = $("#box-angle-img");
+    const box = getSelectedBox();
+    if (!img || !box) return;
+    const angle = boxAngles(box)[angleIndex];
+    img.onerror = () => { img.onerror = null; img.src = box.image; }; // thiếu ảnh -> ảnh hộp chính
+    img.src = angle.url;
+    img.alt = `${box.name} - ${angle.label}`;
+    document.querySelectorAll("[data-angle]").forEach((button) => {
+      const active = Number(button.dataset.angle) === angleIndex;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+  }
+
+  function onBoxChange() {
+    angleIndex = 0;
+    renderAngle();
+    updateSummary();
+    checkCapacity();
+  }
+
+  /* ===== Thiệp & lời chúc ===== */
+
+  function renderCardOptions() {
+    if (!cardSection) return;
+    cardSection.hidden = cardsList.length === 0;
+    if (!cardSelect) return;
+    cardSelect.innerHTML = cardsList.map((card) =>
+      `<option value="${escapeHTML(card.id)}">${escapeHTML(card.name)} (${formatVND(card.price)})</option>`
+    ).join("");
+  }
+
+  function getSelectedCard() {
+    if (!cardEnabledEl || !cardEnabledEl.checked) return null;
+    return cardsList.find((card) => card.id === cardSelect.value) || null;
+  }
+
+  function onCardChange() {
+    if (!cardEnabledEl) return;
+    cardOptions.hidden = !cardEnabledEl.checked;
+    const text = cardMessageEl.value.slice(0, MESSAGE_MAX);
+    if (text !== cardMessageEl.value) cardMessageEl.value = text;
+    cardCountEl.textContent = text.length;
+    cardPreviewEl.textContent = text.trim() || "Lời chúc của bạn sẽ hiện ở đây.";
+    updateSummary();
+  }
+
+  function restoreFromCartLine(lineId) {
+    const line = typeof window.getCustomLine === "function" ? window.getCustomLine(lineId) : null;
+    if (!line) return false;
+
+    const radio = getBoxInputs().find((input) => input.value === line.boxId);
+    if (radio) radio.checked = true;
+
+    quantities.clear();
+    line.items.forEach(({ id, quantity }) => {
+      if (findItem(id)) quantities.set(id, quantity);
+    });
+
+    if (cardEnabledEl && line.cardId && cardsList.some((card) => card.id === line.cardId)) {
+      cardEnabledEl.checked = true;
+      cardSelect.value = line.cardId;
+      cardMessageEl.value = String(line.cardMessage || "").slice(0, MESSAGE_MAX);
+    }
+    onCardChange();
+    return true;
+  }
+  /* ===== Giữ lựa chọn khi reload (sessionStorage) ===== */
+
+  function saveDraft() {
+    if (!draftReady || editId) return;
+    try {
+      const checked = $('input[name="box"]:checked');
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
+        box: checked ? checked.value : "",
+        quantities: Array.from(quantities),
+        budget,
+        cardEnabled: Boolean(cardEnabledEl && cardEnabledEl.checked),
+        cardCode: cardSelect ? cardSelect.value : "",
+        message: cardMessageEl ? cardMessageEl.value : ""
+      }));
+    } catch (_) { /* trình duyệt chặn storage thì bỏ qua */ }
+  }
+
+  function restoreDraft() {
+    let draft;
+    try { draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null"); } catch (_) { return; }
+    if (!draft) return;
+
+    const radio = getBoxInputs().find((input) => input.value === draft.box);
+    if (radio) radio.checked = true;
+
+    (draft.quantities || []).forEach(([id, qty]) => {
+      if (findItem(id) && Number(qty) > 0) quantities.set(id, Math.min(MAX_QTY, Number(qty)));
+    });
+
+    if (draft.budget > 0 && budgetInput) budgetInput.value = String(draft.budget);
+
+    if (cardEnabledEl && draft.cardEnabled && cardsList.length) {
+      cardEnabledEl.checked = true;
+      if (cardsList.some((card) => card.id === draft.cardCode)) cardSelect.value = draft.cardCode;
+      cardMessageEl.value = String(draft.message || "").slice(0, MESSAGE_MAX);
+    }
+    onCardChange();
+  }
   /* ===== Tính tổng ===== */
 
   function getTotals() {
@@ -211,7 +424,9 @@ const CATEGORY_CLASS = {
 
     const box = getSelectedBox();
     const boxPrice = box ? box.price : 0;
-    return { count, itemsTotal, box, boxPrice, grandTotal: itemsTotal + boxPrice };
+    const card = getSelectedCard();
+    const cardPrice = card ? card.price : 0;
+    return { count, itemsTotal, box, boxPrice, card, cardPrice, grandTotal: itemsTotal + boxPrice + cardPrice };
   }
 
   /* ===== Cập nhật giao diện ===== */
@@ -269,13 +484,21 @@ const CATEGORY_CLASS = {
     itemsTotalEl.textContent = formatVND(totals.itemsTotal);
     pickedTotalEl.textContent = formatVND(totals.grandTotal);
     updateBudgetStatus(totals.grandTotal);
+    saveDraft();
   }
 
   /* ===== Thao tác chọn ===== */
 
   function setQuantity(id, quantity) {
-    if (!findItem(id)) return;
+    const product = findItem(id);
+    if (!product) return;
     const safe = Math.max(0, Math.min(MAX_QTY, Math.floor(quantity)));
+
+    // Chỉ kiểm sức chứa khi TĂNG số lượng
+    if (safe > getQuantity(id) && !canPack(getSelectedBox(), entriesWith(id, safe))) {
+      setCapacity(`Hộp đã đầy, không còn chỗ cho "${product.name}". Hãy bỏ bớt món hoặc chọn hộp lớn hơn.`, true);
+      return;
+    }
 
     if (safe === 0) quantities.delete(id);
     else quantities.set(id, safe);
@@ -283,6 +506,7 @@ const CATEGORY_CLASS = {
     updateCard(id);
     updateModal();
     updateSummary();
+    checkCapacity();
   }
 
   function keepFocus(scope, action, id) {
@@ -375,21 +599,38 @@ const CATEGORY_CLASS = {
       showCartStatus("Bạn cần chọn ít nhất một món quà để hoàn tất hộp tự phối.");
       return;
     }
-    if (selection.budget > 0 && selection.total > selection.budget) {
-      showCartStatus("Hộp quà đang vượt ngân sách. Hãy điều chỉnh trước khi thêm vào giỏ.");
-      budgetInput.focus();
+    if (!checkCapacity()) {
+      showCartStatus("Các món đã chọn không vừa hộp. Hãy bỏ bớt món hoặc chọn hộp lớn hơn.");
       return;
     }
+    if (selection.budget > 0 && selection.total > selection.budget) {
+      const over = formatVND(selection.total - selection.budget);
+      if (!window.confirm(`Hộp quà đang vượt ngân sách ${over}. Bạn vẫn muốn thêm vào giỏ?`)) {
+        budgetInput.focus();
+        return;
+      }
+    }
+    if (editId) {
+      if (typeof window.updateCustomInCart !== "function" ||
+        !window.updateCustomInCart(editId, selection)) {
+        showCartStatus("Không cập nhật được hộp trong giỏ. Hãy thử lại.");
+        return;
+      }
+      showCartStatus("Đã cập nhật hộp quà trong giỏ.", "success");
+      window.location.href = "cart.html";
+      return;
+    }
+
     if (typeof window.addCustomToCart !== "function") {
       showCartStatus("Chưa tải được chức năng giỏ hàng. Hãy kiểm tra js/cart.js.");
       return;
     }
-
     const newId = window.addCustomToCart(selection);
     if (!newId) {
       showCartStatus("Không thể thêm hộp quà vào giỏ. Hãy thử lại.");
       return;
     }
+    try { sessionStorage.removeItem(DRAFT_KEY); } catch (_) { }
     showCartStatus("Đã thêm hộp quà tự phối vào giỏ.", "success");
     window.location.href = "cart.html";
   }
@@ -423,48 +664,70 @@ const CATEGORY_CLASS = {
   }
 
   async function loadCatalogFromAPI() {
-  if (grid) {
-    grid.innerHTML = '<p class="catalog-empty" role="status">Đang tải danh sách sản phẩm từ máy chủ...</p>';
-  }
-
-  try {
-    const [itemData, boxData] = await Promise.all([
-      window.apiRequest("/products?type=item&limit=50"),
-      window.apiRequest("/products?type=box&limit=20")
-    ]);
-
-    const rawItems = Array.isArray(itemData?.items) ? itemData.items : [];
-    items = rawItems.map((raw) => ({
-      id: String(raw.code || raw.id),
-      name: raw.name,
-      category: raw.category || "Khác",
-      price: Number(raw.price || 0),
-      image: resolveImageURL(raw.imageUrl || raw.image),
-      description: raw.description || ""
-    }));
-
-    const rawBoxes = Array.isArray(boxData?.items) ? boxData.items : [];
-    window.cacheProductsFromApi?.([...rawItems, ...rawBoxes]);
-    giftBoxes = rawBoxes.map((raw) => ({
-      id: String(raw.code || raw.id),
-      name: raw.name,
-      price: Number(raw.price || 0),
-      image: resolveImageURL(raw.imageUrl || raw.image)
-    }));
-
-    renderProducts();
-    renderBoxLabels();
-    applyProductFilters();
-    items.forEach((product) => updateCard(product.id));
-    handleBudgetInput();
-  } catch (error) {
-    console.error("Lỗi tải dữ liệu trang Customize từ API:", error);
     if (grid) {
-      grid.innerHTML = `<p class="catalog-empty" role="status">${escapeHTML(error.message || "Không kết nối được với máy chủ.")}</p>`;
+      grid.innerHTML = '<p class="catalog-empty" role="status">Đang tải danh sách sản phẩm từ máy chủ...</p>';
     }
-    if (customResults) customResults.textContent = "Hiển thị 0/0 sản phẩm";
+
+    try {
+      const [itemData, boxData, cardData] = await Promise.all([
+        window.apiRequest("/products?type=item&limit=50"),
+        window.apiRequest("/products?type=box&limit=20"),
+        window.apiRequest("/products?type=card&limit=20").catch(() => null)
+      ]);
+
+      const rawItems = Array.isArray(itemData?.items) ? itemData.items : [];
+      items = rawItems.map((raw) => {
+        const dim = raw.showcase?.view2d?.dimensions || {};
+        return {
+          id: String(raw.code || raw.id),
+          name: raw.name,
+          category: raw.category || "Khác",
+          price: Number(raw.price || 0),
+          image: resolveImageURL(raw.imageUrl || raw.image),
+          description: raw.description || "",
+          size: { w: Number(dim.widthCm) || 0, d: Number(dim.depthCm) || 0 }
+        };
+      });
+
+      // Bỏ các dòng CUST-... (hộp custom do test tạo ra)
+      const rawBoxes = (Array.isArray(boxData?.items) ? boxData.items : [])
+        .filter((raw) => !String(raw.code || "").startsWith("CUST-"));
+      const rawCards = Array.isArray(cardData?.items) ? cardData.items : [];
+
+      window.cacheProductsFromApi?.([...rawItems, ...rawBoxes, ...rawCards]);
+
+      giftBoxes = rawBoxes.map((raw) => ({
+        id: String(raw.code || raw.id),
+        name: raw.name,
+        price: Number(raw.price || 0),
+        image: resolveImageURL(raw.imageUrl || raw.image)
+      }));
+      cardsList = rawCards.map((raw) => ({
+        id: String(raw.code || raw.id),
+        name: raw.name,
+        price: Number(raw.price || 0)
+      }));
+
+      await Promise.all(giftBoxes.map(loadBoxDetail));
+
+      renderProducts();
+      renderBoxLabels();
+      renderCardOptions();
+      if (!(editId && restoreFromCartLine(editId))) restoreDraft();
+      applyProductFilters();
+      items.forEach((product) => updateCard(product.id));
+      handleBudgetInput();
+      renderAngle();
+      checkCapacity();
+      draftReady = true;
+    } catch (error) {
+      console.error("Lỗi tải dữ liệu trang Customize từ API:", error);
+      if (grid) {
+        grid.innerHTML = `<p class="catalog-empty" role="status">${escapeHTML(error.message || "Không kết nối được với máy chủ.")}</p>`;
+      }
+      if (customResults) customResults.textContent = "Hiển thị 0/0 sản phẩm";
+    }
   }
-}
 
   function init() {
     if (customSearch) customSearch.addEventListener("input", applyProductFilters);
@@ -479,7 +742,16 @@ const CATEGORY_CLASS = {
       if (event.key === "Escape") closeModal();
       else if (event.key === "Tab") trapFocus(event);
     });
-    getBoxInputs().forEach((input) => input.addEventListener("change", updateSummary));
+    getBoxInputs().forEach((input) => input.addEventListener("change", onBoxChange));
+    document.querySelectorAll("[data-angle]").forEach((button) => {
+      button.addEventListener("click", () => {
+        angleIndex = Number(button.dataset.angle) || 0;
+        renderAngle();
+      });
+    });
+    if (cardEnabledEl) cardEnabledEl.addEventListener("change", onCardChange);
+    if (cardSelect) cardSelect.addEventListener("change", onCardChange);
+    if (cardMessageEl) cardMessageEl.addEventListener("input", onCardChange);
     budgetInput.addEventListener("input", handleBudgetInput);
     if (addCustomButton) addCustomButton.addEventListener("click", handleAddCustomToCart);
 
@@ -491,6 +763,8 @@ const CATEGORY_CLASS = {
     return {
       box: totals.box ? { id: totals.box.id, name: totals.box.name, price: totals.box.price } : null,
       items: Array.from(quantities, ([id, quantity]) => ({ id, quantity })),
+      card: totals.card ? { id: totals.card.id, name: totals.card.name, price: totals.card.price } : null,
+      cardMessage: totals.card ? cardMessageEl.value.trim() : "",
       itemsTotal: totals.itemsTotal,
       total: totals.grandTotal,
       budget

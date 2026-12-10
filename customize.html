@@ -67,7 +67,7 @@
     <div class="layout">
       <!-- Cột trái: Mẫu hộp & Tóm tắt ngân sách -->
       <aside class="panel summary-panel" aria-label="Tóm tắt hộp quà tự thiết kế">
-        <h2 class="panel-title">Mẫu hộp &amp; Tóm tắt</h2>
+        <h2 class="panel-title">Bước 1: Chọn mẫu hộp &amp; Tóm tắt</h2>
 
         <input class="box-input" type="radio" name="box" id="box-1" value="box-1" checked>
         <input class="box-input" type="radio" name="box" id="box-2" value="box-2">
@@ -91,12 +91,14 @@
           </label>
         </div>
 
-        <div class="gift-visual" aria-hidden="true">
-          <img class="big-box big-box-1" src="images/logo-sap-tet.png" alt="">
-          <img class="big-box big-box-2" src="images/logo-sap-tet.png" alt="">
-          <img class="big-box big-box-3" src="images/logo-sap-tet.png" alt="">
-          <p>Xem trước phong cách hộp quà đã chọn</p>
-        </div>
+        <div class="gift-visual">
+  <img id="box-angle-img" src="images/logo-sap-tet.png" alt="Hình hộp quà">
+  <div class="angle-tabs" role="group" aria-label="Góc nhìn hộp quà">
+    <button type="button" class="angle-btn is-active" data-angle="0" aria-pressed="true">Mặt trước</button>
+    <button type="button" class="angle-btn" data-angle="1" aria-pressed="false">Mặt trên</button>
+    <button type="button" class="angle-btn" data-angle="2" aria-pressed="false">Từ trên xuống</button>
+  </div>
+</div>
 
         <div class="summary-box">
           <p>Số món đã chọn: <strong id="picked-count">0</strong></p>
@@ -113,6 +115,21 @@
             </p>
           </div>
         </div>
+        <p class="capacity-status" id="capacity-status" role="status" aria-live="polite"></p>
+
+<section class="card-gift" id="card-section" aria-labelledby="card-heading">
+  <h3 id="card-heading">Bước 3: Thiệp &amp; lời chúc</h3>
+  <label class="card-toggle">
+    <input type="checkbox" id="card-enabled"> Kèm thiệp chúc Tết
+  </label>
+  <div id="card-options" hidden>
+    <label for="card-select">Chọn mẫu thiệp</label>
+    <select id="card-select"></select>
+    <label for="card-message">Lời chúc (<span id="card-count">0</span>/250)</label>
+    <textarea id="card-message" rows="4" maxlength="250" placeholder="Ví dụ: Chúc gia đình mình một năm mới an khang, thịnh vượng..."></textarea>
+    <p class="card-preview" id="card-preview" aria-live="polite"></p>
+  </div>
+</section>
 
         <button class="btn btn-solid btn-full st-btn st-btn--primary" id="custom-add-cart" type="button">
           Thêm hộp quà vào giỏ
@@ -122,7 +139,7 @@
 
       <!-- Cột phải: Bộ lọc, tìm kiếm, sắp xếp & danh sách sản phẩm -->
       <section class="panel products-panel" aria-label="Danh sách sản phẩm đơn lẻ">
-        <h2 class="panel-title">Chọn món quà lẻ</h2>
+        <h2 class="panel-title">Bước 2: Chọn món quà lẻ</h2>
 
         <input class="filter-input" type="radio" name="filter" id="f-all" checked>
         <input class="filter-input" type="radio" name="filter" id="f-banh">
