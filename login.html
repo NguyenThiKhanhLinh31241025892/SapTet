@@ -58,12 +58,10 @@
           <div class="auth-form-meta">
             <label class="auth-check">
               <input type="checkbox" name="remember" id="login-remember">
-
               <span class="auth-check-mark"></span>
-
               <span>Ghi nhớ đăng nhập</span>
             </label>
-            <button class="auth-text-button" type="button" data-open-panel="forgot">Quên mật khẩu?</button>
+            <a class="auth-text-button" href="forgot-password.html">Quên mật khẩu?</a>
           </div>
           <button class="st-btn st-btn-primary auth-submit" type="submit"><span class="auth-button-label">Đăng
               nhập</span><span class="auth-spinner" aria-hidden="true"></span></button>
@@ -72,32 +70,6 @@
               class="auth-google-mark">G</span>Tiếp tục với Google</button>
           <p class="auth-switch-copy">Chưa có tài khoản? <a href="register.html">Đăng ký ngay</a></p>
         </form>
-
-        <section class="auth-secondary-panel" id="forgot-panel" hidden aria-labelledby="forgot-title">
-          <button class="auth-back-link" type="button" data-open-panel="login">← <span>Quay lại đăng
-              nhập</span></button>
-          <div class="auth-heading">
-            <span class="auth-eyebrow">KHÔI PHỤC TÀI KHOẢN</span>
-            <h2 id="forgot-title">Quên mật khẩu?</h2>
-            <p>Nhập email đã đăng ký để nhận hướng dẫn đặt lại mật khẩu.</p>
-          </div>
-          <form id="forgot-form" class="auth-form" novalidate>
-            <div class="auth-field">
-              <label for="forgot-email">Địa chỉ email</label>
-              <input class="st-input auth-input" id="forgot-email" type="email" placeholder="example@email.com"
-                required>
-              <small class="auth-error" id="forgot-email-error" aria-live="polite"></small>
-            </div>
-            <button class="st-btn st-btn-primary auth-submit" type="submit"><span class="auth-button-label">Gửi hướng
-                dẫn</span><span class="auth-spinner" aria-hidden="true"></span></button>
-          </form>
-          <div class="auth-success-panel" id="forgot-success" hidden>
-            <span class="auth-success-icon">✓</span>
-            <h3>Đã ghi nhận yêu cầu</h3>
-            <p>Nếu email tồn tại trong hệ thống, bạn sẽ nhận được hướng dẫn đặt lại mật khẩu.</p>
-            <button class="st-btn st-btn-secondary" type="button" data-open-panel="login">Quay lại đăng nhập</button>
-          </div>
-        </section>
       </div>
     </section>
 
@@ -110,7 +82,6 @@
         <span class="auth-visual-kicker">MỘT MÓN QUÀ NHỎ</span>
         <h2>Gửi trọn<br><em>yêu thương</em></h2>
         <p>Mỗi món quà là một lời chúc, mỗi lần trở về là một niềm vui.</p>
-
       </div>
     </aside>
   </main>
