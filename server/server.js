@@ -108,6 +108,10 @@ const { customBoxRouter, pricingRouter } = require("./src/routes/pricing");
 app.use("/api/custom-box", customBoxRouter);
 app.use("/api/pricing", pricingRouter);
 
+// Đăng ký Chatbot tư vấn từ MySQL (Task 53)
+const chatbotRoutes = require("./src/routes/chatbot");
+app.use("/api/chatbot", chatbotRoutes);
+
 // Đăng ký Admin Quản lý sản phẩm & danh mục (gắn requireAuth để đọc cookie phiên đăng nhập)
 const adminProductsRoutes = require("./src/routes/admin/products");
 app.use("/api/admin/products", requireAuth, adminProductsRoutes);
