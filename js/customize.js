@@ -355,7 +355,10 @@
     const line = typeof window.getCustomLine === "function" ? window.getCustomLine(lineId) : null;
     if (!line) return false;
 
-    const radio = getBoxInputs().find((input) => input.value === line.boxId);
+    const radio = getBoxInputs().find((input) => {
+      const box = findBox(input.value);
+      return box && box.id === line.boxId;
+    });
     if (radio) radio.checked = true;
 
     quantities.clear();
@@ -610,9 +613,9 @@
         return;
       }
     }
-    if (editId) {
+        if (editId) {
       if (typeof window.updateCustomInCart !== "function" ||
-        !window.updateCustomInCart(editId, selection)) {
+          !window.updateCustomInCart(editId, selection)) {
         showCartStatus("Không cập nhật được hộp trong giỏ. Hãy thử lại.");
         return;
       }
@@ -630,7 +633,7 @@
       showCartStatus("Không thể thêm hộp quà vào giỏ. Hãy thử lại.");
       return;
     }
-    try { sessionStorage.removeItem(DRAFT_KEY); } catch (_) { }
+    try { sessionStorage.removeItem(DRAFT_KEY); } catch (_) {}
     showCartStatus("Đã thêm hộp quà tự phối vào giỏ.", "success");
     window.location.href = "cart.html";
   }
@@ -754,7 +757,7 @@
     if (cardMessageEl) cardMessageEl.addEventListener("input", onCardChange);
     budgetInput.addEventListener("input", handleBudgetInput);
     if (addCustomButton) addCustomButton.addEventListener("click", handleAddCustomToCart);
-
+    if (editId && addCustomButton) addCustomButton.textContent = "Lưu thay đổi hộp quà";
     loadCatalogFromAPI();
   }
 

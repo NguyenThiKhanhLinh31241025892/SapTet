@@ -6,8 +6,8 @@
   const $ = s => document.querySelector(s);
   const money = n => `${new Intl.NumberFormat("vi-VN").format(Number(n) || 0)}đ`;
   const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const items = () => window.getCartItems?.() || [];
-  const rawCart = () => window.loadCart?.() || [];
+    const items = () => (window.getSelectedItems || window.getCartItems)?.() || [];
+  const rawCart = () => (window.getSelectedRawCart || window.loadCart)?.() || [];
   const subtotal = () => items().reduce((sum,l) => sum+Number(l.lineTotal || 0),0);
   const province = $("#shipping-province"), voucher = $("#voucher-code");
   const voucherButton = $("#apply-voucher-btn"), submit = $("#place-order-btn");

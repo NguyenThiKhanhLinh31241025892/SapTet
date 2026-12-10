@@ -41,8 +41,8 @@
           quantity: safeQuantity,
           boxId: line.boxId,
           items: Array.from(itemQuantities, ([id, quantity]) => ({ id, quantity })),
-          ...(line.cardId ? {cardId:line.cardId} : {}),
-          ...(line.cardMessage ? {cardMessage:line.cardMessage} : {})
+          ...(line.cardId ? { cardId: line.cardId } : {}),
+          ...(line.cardMessage ? { cardMessage: line.cardMessage } : {})
         });
         return;
       }
@@ -122,7 +122,7 @@
     });
     try {
       localStorage.setItem(API_CACHE_KEY, JSON.stringify(Array.from(map.values())));
-    } catch {}
+    } catch { }
   }
 
   function findProduct(productId) {
@@ -158,9 +158,9 @@
               cacheProductsFromApi([...list, ...extraRelated]);
               notifyCartChanged();
             }
-          }).catch(() => {});
+          }).catch(() => { });
         }
-      } catch {}
+      } catch { }
       return response;
     };
   }
@@ -216,24 +216,57 @@
       ? giftBoxes.find(entry => entry.id === id) : null;
   }
 
-  function addCustomToCart(selection) {
-    if (!selection || !selection.box || !Array.isArray(selection.items)) return false;
+  // Chuẩn hóa selection từ Customize thành các trường lưu trong giỏ. Trả null nếu không hợp lệ.
+  function buildCustomFields(selection) {
+    if (!selection || !selection.box || !Array.isArray(selection.items)) return null;
     const box = findGiftBox(selection.box.id);
-    if (!box) return false;
+    if (!box) return null;
 
     const items = selection.items.map((line) => ({
       id: line.id,
       quantity: Math.floor(Number(line.quantity))
     }));
-    if (!items.length || items.some((item) =>
-      !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > MAX_QUANTITY ||
-      !findProduct(item.id) || findProduct(item.id).isCombo !== false)) return false;
+    const invalid = !items.length || items.some((item) => {
+      const product = findProduct(item.id);
+      return !Number.isInteger(item.quantity) || item.quantity < 1 ||
+        item.quantity > MAX_QUANTITY || !product || product.isCombo !== false;
+    });
+    if (invalid) return null;
 
+    const fields = { boxId: box.id, items };
+    const cardId = selection.card && selection.card.id ? String(selection.card.id) : "";
+    if (cardId) {
+      if (!findProduct(cardId)) return null;
+      fields.cardId = cardId;
+      const message = String(selection.cardMessage || "").trim().slice(0, 250);
+      if (message) fields.cardMessage = message;
+    }
+    return fields;
+  }
+
+  function addCustomToCart(selection) {
+    const fields = buildCustomFields(selection);
+    if (!fields) return false;
     const uniqueID = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
     const cart = readCart();
-    cart.push({ id: uniqueID, type: "custom", quantity: 1, boxId: box.id, items });
+    cart.push({ id: uniqueID, type: "custom", quantity: 1, ...fields });
     writeCart(cart);
     return uniqueID;
+  }
+
+  function updateCustomInCart(lineId, selection) {
+    const fields = buildCustomFields(selection);
+    if (!fields) return false;
+    const cart = readCart();
+    const index = cart.findIndex((line) => line.id === lineId && line.type === "custom");
+    if (index < 0) return false;
+    cart[index] = { id: lineId, type: "custom", quantity: cart[index].quantity, ...fields };
+    writeCart(cart);
+    return true;
+  }
+
+  function getCustomLine(lineId) {
+    return readCart().find((line) => line.id === lineId && line.type === "custom") || null;
   }
 
   function increaseQuantity(productId) {
@@ -282,7 +315,11 @@
           };
         });
         if (parts.some((part) => !part)) return null;
-        const boxUnitPrice = box.price + parts.reduce((sum, item) =>
+        const card = line.cardId ? findProduct(line.cardId) : null;
+        if (line.cardId && !card) return null;
+        const cardPrice = card ? card.price : 0;
+
+        const boxUnitPrice = box.price + cardPrice + parts.reduce((sum, item) =>
           sum + item.price * item.quantity, 0);
         const product = {
           id: line.id,
@@ -291,7 +328,12 @@
           image: box.image,
           price: boxUnitPrice,
           isCombo: false,
-          customItems: parts
+          isCustom: true,
+          customBox: { id: box.id, name: box.name, price: box.price },
+          customItems: parts,
+          customCard: card ? { id: card.id, name: card.name, price: card.price } : null,
+          cardMessage: line.cardMessage || "",
+          editUrl: `customize.html?edit=${encodeURIComponent(line.id)}`
         };
         return { product, quantity: line.quantity, lineTotal: boxUnitPrice * line.quantity };
       }
@@ -307,6 +349,70 @@
 
   function getCartTotal() {
     return getCartItems().reduce((sum, item) => sum + item.lineTotal, 0);
+  }
+  // ---------- 4b. Chọn dòng để đặt mua ----------
+  // Lưu danh sách dòng BỎ CHỌN, nên dòng mới thêm vào mặc định được chọn.
+  const UNSELECTED_KEY = "sapTetCartUnselected";
+
+  function readUnselected() {
+    try {
+      const raw = JSON.parse(sessionStorage.getItem(UNSELECTED_KEY));
+      return Array.isArray(raw) ? raw.filter((id) => typeof id === "string") : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function writeUnselected(ids) {
+    try { sessionStorage.setItem(UNSELECTED_KEY, JSON.stringify(ids)); } catch { }
+    notifyCartChanged();
+  }
+
+  function isLineSelected(id) {
+    return !readUnselected().includes(id);
+  }
+
+  function setLineSelected(id, checked) {
+    const set = new Set(readUnselected());
+    if (checked) set.delete(id); else set.add(id);
+    writeUnselected(Array.from(set));
+  }
+
+  function setAllSelected(checked) {
+    writeUnselected(checked ? [] : readCart().map((line) => line.id));
+  }
+
+  function getSelectedItems() {
+    const off = new Set(readUnselected());
+    return getCartItems().filter((item) => !off.has(item.product.id));
+  }
+
+  function getSelectedCount() {
+    return getSelectedItems().reduce((sum, item) => sum + item.quantity, 0);
+  }
+
+  function getSelectedTotal() {
+    return getSelectedItems().reduce((sum, item) => sum + item.lineTotal, 0);
+  }
+  // Các dòng giỏ (dạng thô) đang được tick, để Checkout đối chiếu
+  function getSelectedRawCart() {
+    const off = new Set(readUnselected());
+    return readCart().filter((line) => !off.has(line.id));
+  }
+  // Gọi sau khi đặt hàng thành công: xóa các dòng đã chọn, giữ dòng chưa chọn.
+  function removeSelectedFromCart() {
+    const off = new Set(readUnselected());
+    writeCart(readCart().filter((line) => off.has(line.id)));
+    writeUnselected([]);
+  }
+
+  // Gợi ý mua kèm: món lẻ/combo đã có trong cache API và chưa nằm trong giỏ.
+  function getSuggestions(limit = 3) {
+    const inCart = new Set(readCart().map((line) => line.id));
+    return getCachedApiProducts()
+      .filter((p) => p && ["item", "combo"].includes(p.type) &&
+        !inCart.has(p.id) && getEffectiveLimit(p) > 0)
+      .slice(0, limit);
   }
 
   // ---------- 5. Đồng bộ biểu tượng giỏ hàng ----------
@@ -338,7 +444,18 @@
     getCartCount,
     getCartTotal,
     updateCartBadge,
-    cacheProductsFromApi
+    cacheProductsFromApi,
+    updateCustomInCart,
+    getCustomLine,
+    isLineSelected,
+    setLineSelected,
+    setAllSelected,
+    getSelectedItems,
+    getSelectedCount,
+    getSelectedTotal,
+    removeSelectedFromCart,
+    getSuggestions,
+    getSelectedRawCart,
   });
 
   document.addEventListener("DOMContentLoaded", updateCartBadge);
