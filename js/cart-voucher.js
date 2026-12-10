@@ -7,7 +7,7 @@
 
 (function () {
   // Địa chỉ Backend. Muốn đổi thì khai báo window.SAP_TET_API_BASE trước khi nạp file này.
-  const API_BASE = window.SAP_TET_API_BASE || "http://127.0.0.1:3000";
+  const API_BASE = window.SAP_TET_API_BASE || (window.API_CONFIG?.BASE_URL || "https://saptet-api.onrender.com/api").replace(/\/api\/?$/, "");
   // Chỉ lưu MÃ voucher; số tiền giảm luôn được tính lại từ API theo giỏ hiện tại.
   const VOUCHER_KEY = "sapTetVoucher";
   const CART_KEY = window.SAP_TET_CART_KEY || "sapTetCart";

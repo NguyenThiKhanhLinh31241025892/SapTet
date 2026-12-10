@@ -3,7 +3,7 @@
 (function () {
 
     // Đổi thành true khi cần test Backend local
-    const USE_LOCAL_BACKEND = true;
+    const USE_LOCAL_BACKEND = false;
 
     const isLocal = [
         "localhost",
