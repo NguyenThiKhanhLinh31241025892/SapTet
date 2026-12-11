@@ -97,6 +97,9 @@ app.use("/api/products", productRoutes);
 app.use("/api/vouchers", voucherRoutes);
 app.use("/api/auth", authRoutes);
 
+const accountRoutes = require("./src/routes/account");
+app.use("/api/account", accountRoutes);
+
 const cartRoutes = require("./src/routes/cart");
 app.use("/api/cart", cartRoutes);
 
