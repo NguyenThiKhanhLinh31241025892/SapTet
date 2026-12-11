@@ -99,6 +99,8 @@ app.use("/api/auth", authRoutes);
 
 const cartRoutes = require("./src/routes/cart");
 app.use("/api/cart", cartRoutes);
+const orderRoutes = require("./src/routes/orders");
+app.use("/api/orders", orderRoutes);
 
 // Đăng ký Shipping API
 app.use("/api/shipping", shippingRoutes);
