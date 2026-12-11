@@ -113,6 +113,8 @@ const adminProductsRoutes = require("./src/routes/admin/products");
 app.use("/api/admin/products", requireAuth, adminProductsRoutes);
 const adminCategoriesRoutes = require("./src/routes/admin/categories");
 app.use("/api/admin/categories", requireAuth, adminCategoriesRoutes);
+const adminOrdersRoutes = require("./src/routes/admin/orders");
+app.use("/api/admin/orders", requireAuth, adminOrdersRoutes);
 
 // Xử lý API không tồn tại và lỗi
 app.use(notFound);
