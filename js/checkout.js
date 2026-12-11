@@ -104,22 +104,79 @@
     if(enteredVoucher && !applied){setMessage(message,"Mã giảm giá chưa hợp lệ. Hãy sửa hoặc bỏ mã.",true);return;}
     if(snapshot!==JSON.stringify(rawCart()) || amount!==subtotal() || enteredProvince!==province.value.trim() || (enteredVoucher && voucher.value.trim().toUpperCase()!==enteredVoucher) || !shipping){setMessage(message,"Thông tin đã thay đổi. Vui lòng kiểm tra và thử lại.",true);return;}
     if(!form.reportValidity())return;
-    const paymentMethod=document.querySelector('input[name="paymentMethod"]:checked').value;
-    // Chỉ là bản nháp trong RAM, chưa phải API Contract Order.
-    window.SapTetCheckoutDraft={recipient:{name:$("#recipient-name").value.trim(),email:$("#recipient-email").value.trim(),phone:phone.value.trim()},shipping:{province:quote.province,district:$("#shipping-district").value.trim(),ward:$("#shipping-ward").value.trim(),address:$("#shipping-address").value.trim(),note:$("#shipping-note").value.trim()},items:JSON.parse(snapshot),voucherCode:applied?.voucher.code||null,paymentMethod,subtotal:amount};
-    setMessage(message,paymentMethod==="VNPAY"?"Đã xác thực thông tin tạm tính. Chưa có API tạo đơn và URL VNPay; chưa thực hiện thanh toán.":"Đã xác thực thông tin tạm tính. Chưa có API tạo đơn COD; chưa đặt hàng.",true);
-  });
-  document.addEventListener("DOMContentLoaded",async()=>{
-    try{voucher.value=localStorage.getItem("sapTetVoucher")||"";}catch(_){}
-    renderSummary();setPaymentState();void loadRegions();
-    // Dùng phiên thật để gợi ý, không khóa Guest Checkout và không ghi đè dữ liệu đang nhập.
-    const user=await window.SapTetAccount?.refreshSession();
-    if(user?.role==="customer"){
-      if(!$("#recipient-name").value)$("#recipient-name").value=user.fullName||"";
-      if(!$("#recipient-email").value)$("#recipient-email").value=user.email||"";
+    const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+    const payload = {
+      recipient: {
+        name: $("#recipient-name").value.trim(),
+        email: $("#recipient-email").value.trim(),
+        phone: phone.value.trim()
+      },
+      shipping: {
+        province: quote.province,
+        district: $("#shipping-district").value.trim(),
+        ward: $("#shipping-ward").value.trim(),
+        address: $("#shipping-address").value.trim(),
+        note: $("#shipping-note").value.trim()
+      },
+      items: JSON.parse(snapshot),
+      voucherCode: applied?.voucher.code || null,
+      paymentMethod
+    };
+
+    submit.disabled = true;
+    setMessage(message, "Đang tạo đơn hàng...");
+    try {
+      const token = (() => { try { return localStorage.getItem("sapTetToken"); } catch (_) { return null; } })();
+      const res = await window.apiRequest("/orders", {
+        method: "POST",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        body: payload
+      });
+      const order = res?.data || res;
+
+      try {
+        const recent = JSON.parse(localStorage.getItem("sapTetRecentOrders") || "[]");
+        recent.unshift({
+          orderId: order.orderId,
+          orderCode: order.orderCode,
+          guestLookupToken: order.guestLookupToken || null,
+          totalAmount: order.totalAmount,
+          createdAt: new Date().toISOString()
+        });
+        localStorage.setItem("sapTetRecentOrders", JSON.stringify(recent.slice(0, 20)));
+        if (applied?.voucher?.code) localStorage.removeItem("sapTetVoucher");
+      } catch (_) {}
+
+      if (typeof window.removeOrderedItems === "function") {
+        window.removeOrderedItems(payload.items);
+      } else if (typeof window.clearCart === "function") {
+        window.clearCart();
+      }
+
+      setMessage(
+        message,
+        order.guestLookupToken
+          ? `Đặt hàng thành công! Mã đơn: ${order.orderCode}. Mã tra cứu khách: ${order.guestLookupToken}`
+          : `Đặt hàng thành công! Mã đơn của bạn là ${order.orderCode}.`
+      );
+      renderSummary();
+    } catch (error) {
+      setMessage(message, error.message || "Không thể tạo đơn hàng. Vui lòng thử lại.", true);
+    } finally {
+      renderTotals();
     }
   });
-  document.addEventListener("sapTetCartChanged",renderSummary);
-  window.addEventListener("storage",event=>{if(event.key===null || event.key==="sapTetCart")renderSummary();});
-  window.SapTetCheckout={getDraft:()=>window.SapTetCheckoutDraft||null,refresh:renderSummary};
+  document.addEventListener("DOMContentLoaded", async () => {
+    try { voucher.value = localStorage.getItem("sapTetVoucher") || ""; } catch (_) {}
+    renderSummary(); setPaymentState(); void loadRegions();
+    // Dùng phiên thật để gợi ý, không khóa Guest Checkout và không ghi đè dữ liệu đang nhập.
+    const user = await window.SapTetAccount?.refreshSession();
+    if (user?.role === "customer") {
+      if (!$("#recipient-name").value) $("#recipient-name").value = user.fullName || "";
+      if (!$("#recipient-email").value) $("#recipient-email").value = user.email || "";
+    }
+  });
+  document.addEventListener("sapTetCartChanged", renderSummary);
+  window.addEventListener("storage", event => { if (event.key === null || event.key === "sapTetCart") renderSummary(); });
+  window.SapTetCheckout = { getDraft: () => window.SapTetCheckoutDraft || null, refresh: renderSummary };
 })();
