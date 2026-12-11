@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tổng quan Dashboard - Admin Sắp Tết</title>
+    <style>
+        :root {
+            --red: #9e1b1e;
+            --gold: #d4af37;
+            --bg: #faf7f2;
+            --card: #ffffff;
+            --border: #e5ddd0;
+            --text: #2b2118;
+            --muted: #75685a;
+        }
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--text); }
+        header {
+            background: var(--red); color: #fff; padding: 14px 24px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        header nav a { color: #fff; text-decoration: none; margin-left: 18px; font-weight: 500; opacity: 0.85; }
+        header nav a.active { opacity: 1; border-bottom: 2px solid var(--gold); padding-bottom: 4px; }
+        .container { max-width: 1200px; margin: 24px auto; padding: 0 16px; }
+        .page-head {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
+        }
+        .page-head h1 { margin: 0; font-size: 24px; color: var(--red); }
+        .page-head p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+        .btn {
+            padding: 9px 16px; border: none; border-radius: 8px; cursor: pointer;
+            font-weight: 600; font-size: 14px; background: var(--red); color: #fff;
+        }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .kpi-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--red);
+            border-radius: 10px;
+            padding: 18px;
+            box-shadow: 0 2px 6px rgba(43, 33, 24, 0.04);
+        }
+        .kpi-card.gold { border-top-color: var(--gold); }
+        .kpi-card.warn { border-top-color: #d97706; }
+        .kpi-label {
+            font-size: 13px; font-weight: 600; color: var(--muted);
+            text-transform: uppercase; letter-spacing: 0.3px;
+        }
+        .kpi-value {
+            font-size: 24px; font-weight: 700; color: var(--text);
+            margin: 10px 0 6px; word-break: break-word;
+        }
+        .kpi-sub { font-size: 13px; color: var(--muted); }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+        @media (max-width: 900px) {
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+        .card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 10px; padding: 18px; overflow-x: auto;
+        }
+        .card h2 {
+            margin: 0 0 14px; font-size: 17px; color: var(--red);
+            border-bottom: 1px solid var(--border); padding-bottom: 10px;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+        th { color: var(--muted); font-weight: 600; }
+        .badge {
+            display: inline-block; padding: 3px 8px; border-radius: 999px;
+            font-size: 12px; font-weight: 600; background: #fef3c7; color: #92400e;
+        }
+        .badge-type { background: #efe9df; color: var(--text); }
+        .alert {
+            padding: 12px 16px; border-radius: 8px; margin-bottom: 16px;
+            background: #fee2e2; color: #991b1b; display: none;
+        }
+        .alert.show { display: block; }
+    </style>
+</head>
+<body>
+    <header>
+        <strong>SẮP TẾT — QUẢN TRỊ HỆ THỐNG</strong>
+        <nav>
+            <a href="index.html" class="active">Dashboard</a>
+            <a href="products.html">Sản phẩm & Combo</a>
+            <a href="categories.html">Danh mục</a>
+            <a href="orders.html">Đơn hàng</a>
+            <a href="../index.html">Về trang bán hàng</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="page-head">
+            <div>
+                <h1>Dashboard Tổng Quan Kinh Doanh</h1>
+                <p id="last-updated">Số liệu tổng hợp trực tiếp từ cơ sở dữ liệu MySQL (Orders, Payments, Order_Items, Users)</p>
+            </div>
+            <button id="btn-refresh" class="btn">Làm mới số liệu</button>
+        </div>
+
+        <div id="dash-alert" class="alert"></div>
+
+        <!-- 5 THẺ KPI CHÍNH -->
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">1. Doanh thu thực thu</div>
+                <div class="kpi-value" id="kpi-revenue">—</div>
+                <div class="kpi-sub">Giao dịch thanh toán thành công</div>
+            </div>
+
+            <div class="kpi-card gold">
+                <div class="kpi-label">2. Số đơn hàng</div>
+                <div class="kpi-value" id="kpi-orders">—</div>
+                <div class="kpi-sub" id="kpi-orders-sub">Đang tải...</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">3. Bán chạy nhất</div>
+                <div class="kpi-value" id="kpi-bestseller" style="font-size: 18px;">—</div>
+                <div class="kpi-sub" id="kpi-bestseller-sub">Đang tải...</div>
+            </div>
+
+            <div class="kpi-card warn">
+                <div class="kpi-label">4. Đơn chờ xử lý</div>
+                <div class="kpi-value" id="kpi-pending">—</div>
+                <div class="kpi-sub">Trạng thái: Chờ xác nhận</div>
+            </div>
+
+            <div class="kpi-card gold">
+                <div class="kpi-label">5. Số khách hàng</div>
+                <div class="kpi-value" id="kpi-customers">—</div>
+                <div class="kpi-sub">Tài khoản vai trò Khách hàng</div>
+            </div>
+        </section>
+
+        <!-- BẢNG ĐỐI CHIẾU CHI TIẾT -->
+        <section class="grid-2">
+            <div class="card">
+                <h2>Top 5 Sản phẩm / Combo bán chạy</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Tên mặt hàng</th>
+                            <th>Loại</th>
+                            <th>Đã bán</th>
+                            <th>Doanh số</th>
+                        </tr>
+                    </thead>
+                    <tbody id="top-selling-tbody">
+                        <tr><td colspan="5">Đang tải dữ liệu...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>Đơn hàng đang chờ xác nhận</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Khách nhận</th>
+                            <th>Tổng tiền</th>
+                            <th>Thanh toán</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pending-orders-tbody">
+                        <tr><td colspan="4">Đang tải dữ liệu...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script src="../js/api-config.js"></script>
+    <script src="../js/api-client.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
