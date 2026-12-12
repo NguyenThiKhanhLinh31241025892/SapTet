@@ -1,14 +1,17 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tự thiết kế hộp quà | Sắp Tết</title>
-  <meta name="description" content="Tự chọn mẫu hộp quà Tết, phối sản phẩm đơn lẻ, tính tổng tiền và kiểm soát ngân sách tại Sắp Tết.">
+  <meta name="description"
+    content="Tự chọn mẫu hộp quà Tết, phối sản phẩm đơn lẻ, tính tổng tiền và kiểm soát ngân sách tại Sắp Tết.">
   <meta name="theme-color" content="#fffdf8">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/customize.css">
   <link rel="stylesheet" href="css/hover-motion.css">
@@ -16,6 +19,7 @@
   <script src="js/api-config.js"></script>
   <script src="js/api-client.js"></script>
 </head>
+
 <body class="page-customize">
   <header class="site-header">
     <div class="header-container">
@@ -32,16 +36,8 @@
         <a href="about.html" class="nav-link">Về Sắp Tết</a>
 
         <a href="cart.html" class="nav-link cart-link" aria-label="Giỏ hàng" data-cart-link>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="8" cy="21" r="1"></circle>
             <circle cx="19" cy="21" r="1"></circle>
             <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
@@ -92,13 +88,13 @@
         </div>
 
         <div class="gift-visual">
-  <img id="box-angle-img" src="images/logo-sap-tet.png" alt="Hình hộp quà">
-  <div class="angle-tabs" role="group" aria-label="Góc nhìn hộp quà">
-    <button type="button" class="angle-btn is-active" data-angle="0" aria-pressed="true">Mặt trước</button>
-    <button type="button" class="angle-btn" data-angle="1" aria-pressed="false">Mặt trên</button>
-    <button type="button" class="angle-btn" data-angle="2" aria-pressed="false">Từ trên xuống</button>
-  </div>
-</div>
+          <img id="box-angle-img" src="images/logo-sap-tet.png" alt="Hình hộp quà">
+          <div class="angle-tabs" role="group" aria-label="Góc nhìn hộp quà">
+            <button type="button" class="angle-btn is-active" data-angle="0" aria-pressed="true">Mặt trước</button>
+            <button type="button" class="angle-btn" data-angle="1" aria-pressed="false">Mặt trên</button>
+            <button type="button" class="angle-btn" data-angle="2" aria-pressed="false">Từ trên xuống</button>
+          </div>
+        </div>
 
         <div class="summary-box">
           <p>Số món đã chọn: <strong id="picked-count">0</strong></p>
@@ -113,23 +109,33 @@
             <p class="budget-status" id="budget-status" role="status" aria-live="polite">
               Nhập ngân sách để biết hộp quà còn hay vượt bao nhiêu.
             </p>
+
+            <button type="button" class="btn btn-outline" id="suggest-btn">
+              Gợi ý món theo ngân sách
+            </button>
+
+            <div class="suggest-box" id="suggest-box" hidden>
+              <p class="suggest-msg" id="suggest-msg" role="status" aria-live="polite"></p>
+              <ul class="suggest-list" id="suggest-list"></ul>
+            </div>
           </div>
         </div>
         <p class="capacity-status" id="capacity-status" role="status" aria-live="polite"></p>
 
-<section class="card-gift" id="card-section" aria-labelledby="card-heading">
-  <h3 id="card-heading">Bước 3: Thiệp &amp; lời chúc</h3>
-  <label class="card-toggle">
-    <input type="checkbox" id="card-enabled"> Kèm thiệp chúc Tết
-  </label>
-  <div id="card-options" hidden>
-    <label for="card-select">Chọn mẫu thiệp</label>
-    <select id="card-select"></select>
-    <label for="card-message">Lời chúc (<span id="card-count">0</span>/250)</label>
-    <textarea id="card-message" rows="4" maxlength="250" placeholder="Ví dụ: Chúc gia đình mình một năm mới an khang, thịnh vượng..."></textarea>
-    <p class="card-preview" id="card-preview" aria-live="polite"></p>
-  </div>
-</section>
+        <section class="card-gift" id="card-section" aria-labelledby="card-heading">
+          <h3 id="card-heading">Bước 3: Thiệp &amp; lời chúc</h3>
+          <label class="card-toggle">
+            <input type="checkbox" id="card-enabled"> Kèm thiệp chúc Tết
+          </label>
+          <div id="card-options" hidden>
+            <label for="card-select">Chọn mẫu thiệp</label>
+            <select id="card-select"></select>
+            <label for="card-message">Lời chúc (<span id="card-count">0</span>/250)</label>
+            <textarea id="card-message" rows="4" maxlength="250"
+              placeholder="Ví dụ: Chúc gia đình mình một năm mới an khang, thịnh vượng..."></textarea>
+            <p class="card-preview" id="card-preview" aria-live="polite"></p>
+          </div>
+        </section>
 
         <button class="btn btn-solid btn-full st-btn st-btn--primary" id="custom-add-cart" type="button">
           Thêm hộp quà vào giỏ
@@ -196,7 +202,8 @@
           <p class="modal-price" id="modal-price"></p>
           <p class="modal-desc" id="modal-desc"></p>
           <div class="modal-actions">
-            <button type="button" class="btn btn-solid modal-pick" data-action="add" id="modal-add">+ Chọn sản phẩm</button>
+            <button type="button" class="btn btn-solid modal-pick" data-action="add" id="modal-add">+ Chọn sản
+              phẩm</button>
             <div class="modal-qty" id="modal-qty" hidden>
               <span>Số lượng:</span>
               <div class="qty-control">
@@ -282,4 +289,5 @@
   <script src="js/customize.js"></script>
   <script defer src="js/account.js"></script>
 </body>
+
 </html>
