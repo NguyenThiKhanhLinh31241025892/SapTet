@@ -76,7 +76,7 @@
             <div class="account-welcome__ornament" aria-hidden="true">✦</div>
           </div>
           <div class="account-stat-grid">
-            <article class="account-stat"><span class="account-stat__icon">▤</span><span class="account-stat__label">Đơn hàng</span><strong>—</strong><small>Thông tin sẽ được cập nhật</small></article>
+            <article class="account-stat"><span class="account-stat__icon">▤</span><span class="account-stat__label">Đơn hàng</span><strong data-overview-order-count>0</strong><small>Thông tin sẽ được cập nhật</small></article>
             <article class="account-stat"><span class="account-stat__icon">◷</span><span class="account-stat__label">Sản phẩm đã xem</span><strong data-recent-count>0</strong><small>Sản phẩm gần đây</small></article>
             <article class="account-stat"><span class="account-stat__icon">◇</span><span class="account-stat__label">Ưu đãi</span><strong>—</strong><small>Ưu đãi dành cho thành viên</small></article>
           </div>
@@ -89,8 +89,23 @@
         </section>
 
         <section class="account-panel" data-account-panel="orders" hidden>
-          <div class="account-section-heading"><div><p class="account-eyebrow">LỊCH SỬ MUA SẮM</p><h2>Đơn hàng của tôi</h2><p class="account-panel-desc">Theo dõi và xem lại những đơn hàng bạn đã đặt.</p></div></div>
-          <div class="account-empty"><span class="account-empty__icon">▤</span><h3>Chưa có dữ liệu đơn hàng</h3><p>Đơn hàng sẽ xuất hiện tại đây sau khi hệ thống đặt hàng được kết nối.</p><a class="account-btn account-btn--primary" href="products.html">Khám phá hộp quà</a></div>
+          <div class="account-section-heading">
+            <div>
+              <p class="account-eyebrow">LỊCH SỬ MUA SẮM</p>
+              <h2>Đơn hàng của tôi</h2>
+              <p class="account-panel-desc">Theo dõi trạng thái và xem chi tiết những đơn hàng bạn đã đặt.</p>
+            </div>
+          </div>
+
+          <div class="order-status-tabs" role="tablist" aria-label="Lọc trạng thái đơn hàng" data-order-tabs>
+            <button type="button" class="order-status-tab is-active" data-order-status="all">Tất cả <span data-order-count="all">0</span></button>
+            <button type="button" class="order-status-tab" data-order-status="pending_payment">Chờ thanh toán <span data-order-count="pending_payment">0</span></button>
+            <button type="button" class="order-status-tab" data-order-status="pending_delivery">Chờ giao <span data-order-count="pending_delivery">0</span></button>
+            <button type="button" class="order-status-tab" data-order-status="shipping">Đang giao <span data-order-count="shipping">0</span></button>
+            <button type="button" class="order-status-tab" data-order-status="completed">Hoàn thành <span data-order-count="completed">0</span></button>
+          </div>
+
+          <div class="account-orders-list" data-orders-list></div>
         </section>
 
         <section class="account-panel" data-account-panel="profile" hidden>

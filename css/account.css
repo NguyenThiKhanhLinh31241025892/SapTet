@@ -346,3 +346,186 @@
   .page-account .account-quick-link svg,
   .page-account .account-quick-link b{transition:none!important}
 }
+
+/* Tabs 5 trạng thái đơn hàng & thẻ đơn mua */
+.order-status-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.order-status-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid #e6d7c3;
+  background: #fffdf9;
+  color: #5c4033;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.order-status-tab span {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #f3e6d3;
+  font-size: 0.8rem;
+}
+
+.order-status-tab.is-active {
+  background: #8b1e24;
+  border-color: #8b1e24;
+  color: #fff;
+}
+
+.order-status-tab.is-active span {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+.account-orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.order-card {
+  border: 1px solid #eadcc8;
+  border-radius: 16px;
+  background: #fff;
+  padding: 18px 20px;
+}
+
+.order-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f2e8da;
+}
+
+.order-card__code {
+  display: block;
+  color: #3a1d17;
+  font-size: 1rem;
+}
+
+.order-card__date {
+  font-size: 0.85rem;
+  color: #7b6659;
+}
+
+.order-badge {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.order-badge--pending_payment { background: #fff3cd; color: #856404; }
+.order-badge--pending_delivery { background: #e7f1ff; color: #0b5ed7; }
+.order-badge--shipping { background: #e0f2fe; color: #0369a1; }
+.order-badge--completed { background: #dcfce7; color: #166534; }
+.order-badge--cancelled { background: #fee2e2; color: #991b1b; }
+
+.order-card__items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 0;
+}
+
+.order-item-row {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  gap: 12px;
+  align-items: start;
+}
+
+.order-item__thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid #efe3d2;
+}
+
+.order-item__meta,
+.order-item__card {
+  display: block;
+  font-size: 0.86rem;
+  color: #6c584c;
+  margin-top: 2px;
+}
+
+.order-item__contents {
+  margin: 6px 0 0;
+  padding-left: 0;
+  list-style: none;
+  font-size: 0.84rem;
+  color: #5c4033;
+}
+
+.order-item__price {
+  font-weight: 600;
+  color: #3a1d17;
+}
+
+.order-card__summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed #eadcc8;
+  font-size: 0.92rem;
+}
+
+.order-card__total {
+  color: #8b1e24;
+  font-size: 1.05rem;
+}
+
+.order-card__actions {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.order-card__detail {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #f2e8da;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.order-card__detail[hidden] {
+  display: none;
+}
+
+.order-detail-box {
+  background: #fffaf3;
+  border: 1px solid #efe3d2;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 0.88rem;
+}
+
+.order-detail-box h4 {
+  margin: 0 0 8px;
+  font-size: 0.92rem;
+  color: #8b1e24;
+}
+
+.order-detail-box p {
+  margin: 4px 0;
+}
