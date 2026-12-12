@@ -171,6 +171,54 @@
                     <p class="detail-eyebrow">CẢM NHẬN KHÁCH HÀNG</p>
                     <h2>Đánh giá về hộp quà</h2>
                 </div>
+
+                <!-- Khung viết đánh giá -->
+                <div class="detail-review-composer st-glass-panel st-glass-panel--cream" id="detail-review-composer">
+                    <p class="detail-review-notice" id="detail-review-notice" hidden></p>
+
+                    <form class="detail-review-form" id="detail-review-form" novalidate hidden>
+                        <div class="detail-review-form__head">
+                            <h3>Chia sẻ trải nghiệm của bạn</h3>
+                            <span class="detail-review-form__badge">✓ Đã mua sản phẩm</span>
+                        </div>
+
+                        <div class="detail-review-stars-row">
+                            <span class="detail-review-label">Mức độ hài lòng:</span>
+                            <div class="detail-star-picker" id="detail-star-picker" role="radiogroup" aria-label="Chọn số sao đánh giá">
+                                <button type="button" class="detail-star-btn is-active" data-rating="1" aria-label="1 sao">★</button>
+                                <button type="button" class="detail-star-btn is-active" data-rating="2" aria-label="2 sao">★</button>
+                                <button type="button" class="detail-star-btn is-active" data-rating="3" aria-label="3 sao">★</button>
+                                <button type="button" class="detail-star-btn is-active" data-rating="4" aria-label="4 sao">★</button>
+                                <button type="button" class="detail-star-btn is-active" data-rating="5" aria-label="5 sao">★</button>
+                            </div>
+                            <span class="detail-star-text" id="detail-star-text">5/5 — Rất hài lòng</span>
+                            <input type="hidden" id="detail-review-rating" name="rating" value="5">
+                        </div>
+
+                        <div class="detail-review-field">
+                            <label class="detail-review-label" for="detail-review-comment">Nhận xét chi tiết</label>
+                            <textarea
+                                id="detail-review-comment"
+                                name="comment"
+                                rows="3"
+                                maxlength="500"
+                                placeholder="Chia sẻ cảm nhận của bạn về hương vị, đóng gói hoặc chất lượng hộp quà..."
+                                required
+                            ></textarea>
+                            <div class="detail-review-field__meta">
+                                <span id="detail-review-char-count">0/500 ký tự</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-review-actions">
+                            <button type="submit" class="st-btn st-btn--primary" id="detail-review-submit">
+                                Gửi đánh giá
+                            </button>
+                            <p class="detail-review-status" id="detail-review-status" role="status" aria-live="polite"></p>
+                        </div>
+                    </form>
+                </div>
+
                 <div class="detail-reviews__list" id="detail-reviews-list"></div>
             </section>
 

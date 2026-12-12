@@ -96,8 +96,13 @@ app.use("/api/health", healthRoutes);
 // Đăng ký Products API
 app.use("/api/products", productRoutes);
 app.use("/api/recommendations", recommendationRoutes);
+const reviewRoutes = require("./src/routes/reviews");
+app.use("/api/reviews", reviewRoutes);
 app.use("/api/vouchers", voucherRoutes);
 app.use("/api/auth", authRoutes);
+
+const accountRoutes = require("./src/routes/account");
+app.use("/api/account", accountRoutes);
 
 const cartRoutes = require("./src/routes/cart");
 app.use("/api/cart", cartRoutes);
