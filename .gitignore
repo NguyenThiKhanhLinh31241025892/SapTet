@@ -14,3 +14,6 @@ build/
 # System files
 .DS_Store
 Thumbs.db
+
+# Temporary 3D optimization files
+/3D-Optimize/
