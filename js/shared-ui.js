@@ -402,6 +402,11 @@
 
   initRepeatableMaskTransitions();
   initLiquidCursor();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLiquidNavIndicator, { once: true });
+  } else {
+    initLiquidNavIndicator();
+  }
 
   window.SapTetUI = Object.assign(window.SapTetUI || {}, {
     toast,
