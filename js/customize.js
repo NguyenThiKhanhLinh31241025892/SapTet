@@ -22,6 +22,10 @@
   const cardMessageEl = $("#card-message");
   const cardCountEl = $("#card-count");
   const cardPreviewEl = $("#card-preview");
+  const suggestBtn = $("#suggest-btn");
+  const suggestBox = $("#suggest-box");
+  const suggestMsg = $("#suggest-msg");
+  const suggestList = $("#suggest-list");
 
   // Class lọc danh mục đang dùng trong customize.css (bộ lọc vẫn là CSS thuần).
   const CATEGORY_CLASS = {
@@ -412,6 +416,82 @@
     }
     onCardChange();
   }
+  /* ===== Gợi ý món theo ngân sách ===== */
+
+  function showSuggestMessage(text, isError) {
+    suggestBox.hidden = false;
+    suggestMsg.textContent = text;
+    suggestMsg.classList.toggle("is-error", Boolean(isError));
+  }
+
+  function renderSuggestions(list) {
+    suggestList.innerHTML = list.map((raw) => {
+      const id = escapeHTML(String(raw.code || raw.id));
+      const name = escapeHTML(raw.name);
+      return `
+        <li class="suggest-item">
+          <img src="${escapeHTML(resolveImageURL(raw.imageUrl))}" alt="" loading="lazy">
+          <div><strong>${name}</strong><span>${formatVND(Number(raw.price) || 0)}</span></div>
+          <button type="button" data-suggest-add="${id}" aria-label="Thêm ${name} vào hộp">+ Thêm</button>
+        </li>`;
+    }).join("");
+  }
+
+  async function handleSuggest() {
+    if (budget <= 0) {
+      showSuggestMessage("Hãy nhập ngân sách dự kiến trước để nhận gợi ý.", true);
+      suggestList.innerHTML = "";
+      budgetInput.focus();
+      return;
+    }
+    const remaining = budget - getTotals().grandTotal;
+    if (remaining <= 0) {
+      showSuggestMessage("Hộp đã hết hoặc vượt ngân sách, không còn chỗ để gợi ý thêm.", true);
+      suggestList.innerHTML = "";
+      return;
+    }
+
+    suggestBtn.disabled = true;
+    showSuggestMessage("Đang tìm món phù hợp...");
+    suggestList.innerHTML = "";
+    try {
+      const data = await window.apiRequest(`/recommendations?remainingBudget=${remaining}`);
+      // Bỏ món đã có trong hộp
+      const fresh = (Array.isArray(data?.items) ? data.items : [])
+        .filter((raw) => !quantities.has(String(raw.code || raw.id)));
+      if (fresh.length === 0) {
+        showSuggestMessage(`Không có món mới phù hợp với ${formatVND(remaining)} còn lại.`, true);
+        return;
+      }
+      window.cacheProductsFromApi?.(fresh);
+      renderSuggestions(fresh);
+      showSuggestMessage(`Còn ${formatVND(remaining)}. Gợi ý ${fresh.length} món vừa ngân sách:`);
+    } catch (error) {
+      showSuggestMessage(error.message || "Không lấy được gợi ý. Hãy thử lại.", true);
+    } finally {
+      suggestBtn.disabled = false;
+    }
+  }
+
+  function handleSuggestAdd(event) {
+    const button = event.target.closest("[data-suggest-add]");
+    if (!button) return;
+    const id = button.dataset.suggestAdd;
+    if (!findItem(id)) {
+      showSuggestMessage("Món này chưa có trong danh sách chọn. Hãy tải lại trang.", true);
+      return;
+    }
+    const before = getQuantity(id);
+    setQuantity(id, before + 1); // tự kiểm sức chứa, cập nhật hộp và tổng tiền
+    if (getQuantity(id) > before) {
+      button.disabled = true;
+      button.textContent = "Đã thêm";
+    }
+    const remaining = budget - getTotals().grandTotal;
+    showSuggestMessage(remaining >= 0
+      ? `Đã thêm. Còn ${formatVND(remaining)} trong ngân sách.`
+      : `Đã thêm. Vượt ngân sách ${formatVND(-remaining)}.`, remaining < 0);
+  }
   /* ===== Tính tổng ===== */
 
   function getTotals() {
@@ -613,9 +693,9 @@
         return;
       }
     }
-        if (editId) {
+    if (editId) {
       if (typeof window.updateCustomInCart !== "function" ||
-          !window.updateCustomInCart(editId, selection)) {
+        !window.updateCustomInCart(editId, selection)) {
         showCartStatus("Không cập nhật được hộp trong giỏ. Hãy thử lại.");
         return;
       }
@@ -633,7 +713,7 @@
       showCartStatus("Không thể thêm hộp quà vào giỏ. Hãy thử lại.");
       return;
     }
-    try { sessionStorage.removeItem(DRAFT_KEY); } catch (_) {}
+    try { sessionStorage.removeItem(DRAFT_KEY); } catch (_) { }
     showCartStatus("Đã thêm hộp quà tự phối vào giỏ.", "success");
     window.location.href = "cart.html";
   }
@@ -758,6 +838,8 @@
     budgetInput.addEventListener("input", handleBudgetInput);
     if (addCustomButton) addCustomButton.addEventListener("click", handleAddCustomToCart);
     if (editId && addCustomButton) addCustomButton.textContent = "Lưu thay đổi hộp quà";
+    if (suggestBtn) suggestBtn.addEventListener("click", handleSuggest);
+    if (suggestList) suggestList.addEventListener("click", handleSuggestAdd);
     loadCatalogFromAPI();
   }
 
