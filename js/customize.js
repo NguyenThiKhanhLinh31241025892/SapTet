@@ -492,6 +492,27 @@
       ? `Đã thêm. Còn ${formatVND(remaining)} trong ngân sách.`
       : `Đã thêm. Vượt ngân sách ${formatVND(-remaining)}.`, remaining < 0);
   }
+  /* ===== Showcase 2D ===== */
+  function refreshShowcase() {
+    if (!window.Showcase2D) return;
+    const box = getSelectedBox();
+    const dims = box && boxDims.get(box.id);
+    const entries = [];
+    quantities.forEach((qty, id) => {
+      const p = findItem(id);
+      if (p) entries.push({ id, name: p.name, w: p.size.w, d: p.size.d, qty });
+    });
+    const card = getSelectedCard();
+    window.Showcase2D.render({
+      box: box && dims ? { id: box.id, name: box.name, width: dims.width, depth: dims.depth } : null,
+      entries,
+      card: card ? { id: card.id, name: card.name } : null,
+      message: card ? cardMessageEl.value.trim() : ""
+    }, {
+      onChange: (id, delta) => setQuantity(id, getQuantity(id) + delta),
+      onClear: (id) => setQuantity(id, 0)
+    });
+  }
   /* ===== Tính tổng ===== */
 
   function getTotals() {
@@ -568,6 +589,7 @@
     pickedTotalEl.textContent = formatVND(totals.grandTotal);
     updateBudgetStatus(totals.grandTotal);
     saveDraft();
+    refreshShowcase();
   }
 
   /* ===== Thao tác chọn ===== */
