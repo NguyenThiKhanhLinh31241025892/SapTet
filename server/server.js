@@ -128,6 +128,8 @@ const adminProductsRoutes = require("./src/routes/admin/products");
 app.use("/api/admin/products", requireAuth, adminProductsRoutes);
 const adminCategoriesRoutes = require("./src/routes/admin/categories");
 app.use("/api/admin/categories", requireAuth, adminCategoriesRoutes);
+const adminPromotionsRoutes = require("./src/routes/admin/promotions");
+app.use("/api/admin/promotions", requireAuth, adminPromotionsRoutes);
 const adminOrdersRoutes = require("./src/routes/admin/orders");
 app.use("/api/admin/orders", requireAuth, adminOrdersRoutes);
 const adminDashboardRoutes = require("./src/routes/admin/dashboard");
