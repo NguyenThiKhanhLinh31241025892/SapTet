@@ -10,6 +10,15 @@
   const notice = document.querySelector("#combo-notice");
 
   let combos = [];
+  // Ánh xạ ảnh thumbnail theo mã sản phẩm
+  const PRODUCT_THUMBNAILS = {
+    "CB-001": "images/combo-khoi-xuan.webp",
+    "CB-002": "images/combo-an-khang.png",
+    "CB-003": "images/combo-thinh-vuong.webp",
+    "CB-004": "images/combo-tra-xuan.png",
+    "CB-005": "images/combo-mut-truyen-thong.png",
+    "CB-006": "images/combo-hat-dinh-duong.png"
+  };
 
   function formatVND(amount) {
     return `${new Intl.NumberFormat("vi-VN").format(amount)}đ`;
@@ -51,8 +60,36 @@
       const productId = String(product.code || product.id);
       const id = escapeHTML(productId);
       const name = escapeHTML(product.name);
+      const productCode = productId.trim().toUpperCase();
+
+      const has3DModel = [
+        "CB-001",
+        "CB-002",
+        "CB-003",
+        "CB-004",
+        "CB-005",
+        "CB-006"
+      ].includes(productCode);
+
+      const threeDButton = has3DModel
+        ? `
+    <button
+      type="button"
+      class="st-btn st-btn--outline st-btn--sm catalog-card__3d"
+      data-view-3d
+      data-product-code="${escapeHTML(productCode)}"
+      aria-label="Xem mô hình 3D ${name}">
+      <span aria-hidden="true">◇</span> Xem 3D
+    </button>
+  `
+        : "";
       const category = escapeHTML(product.category || "Hộp quà Tết");
-      const imageSrc = escapeHTML(resolveImageURL(product.imageUrl || product.image));
+      const thumbnailPath =
+        PRODUCT_THUMBNAILS[productCode] ||
+        product.imageUrl ||
+        product.image;
+
+      const imageSrc = escapeHTML(resolveImageURL(thumbnailPath));
       const detailURL = `product-detail.html?id=${encodeURIComponent(productId)}`;
 
       return `
@@ -64,8 +101,19 @@
             <p class="catalog-card__tag">${category}</p>
             <h3>${name}</h3>
             <p class="catalog-card__price">${formatVND(product.price)}</p>
-            <a class="st-btn st-btn--outline st-btn--sm catalog-card__link" href="${detailURL}">Xem chi tiết →</a>
-            <button type="button" class="st-btn st-btn--primary st-btn--md st-btn--full catalog-card__add" data-add-cart="${id}">Thêm vào giỏ hàng</button>
+           <a class="st-btn st-btn--outline st-btn--sm catalog-card__link"
+   href="${detailURL}">
+   Xem chi tiết →
+</a>
+
+${threeDButton}
+
+<button
+  type="button"
+  class="st-btn st-btn--primary st-btn--md st-btn--full catalog-card__add"
+  data-add-cart="${id}">
+  Thêm vào giỏ hàng
+</button>
           </div>
         </article>`;
     }).join("");
