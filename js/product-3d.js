@@ -2,17 +2,39 @@
     "use strict";
 
     // 1. Ánh xạ mã sản phẩm với mô hình 3D
-    const PRODUCT_MODELS = {
-        "CB-001": {
-            src: "assets/3d/boxes/box-1.glb",
-            poster: "assets/3d/posters/box-1.png"
-        },
+    
+const PRODUCT_MODELS = {
+    "CB-001": {
+        src: "assets/3d/boxes/box-1.glb",
+        poster: "images/combo-khoi-xuan.webp"
+    },
 
-        "CB-002": {
-            src: "assets/3d/boxes/box-2.glb",
-            poster: "assets/3d/posters/box-2.png"
-        }
-    };
+    "CB-002": {
+        src: "assets/3d/boxes/box-2.glb",
+        poster: "images/combo-an-khang.png"
+    },
+
+    "CB-003": {
+        src: "assets/3d/boxes/box-3.glb",
+        poster: "images/combo-thinh-vuong.webp"
+    },
+
+    "CB-004": {
+        src: "assets/3d/boxes/box-4.glb",
+        poster: "images/combo-tra-xuan.webp"
+    },
+
+    "CB-005": {
+        src: "assets/3d/boxes/box-5.glb",
+        poster: "images/combo-[ten-san-pham-5].png"
+    },
+
+    "CB-006": {
+        src: "assets/3d/boxes/box-6.glb",
+        poster: "images/combo-[ten-san-pham-6].png"
+    }
+};
+
 
     // 2. Cấu hình Model Viewer
     const MODEL_VIEWER_URL =
