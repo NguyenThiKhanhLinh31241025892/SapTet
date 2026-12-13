@@ -1136,3 +1136,150 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Form đánh giá sản phẩm ---------- */
+.detail-review-composer {
+    padding: 1.25rem 1.5rem;
+    border-radius: 16px;
+    margin-bottom: 1.5rem;
+    border: 1px solid rgba(181, 5, 0, 0.14);
+}
+
+.detail-review-notice {
+    margin: 0;
+    font-size: 0.95rem;
+    color: #5c4638;
+}
+
+.detail-review-notice a {
+    color: #b50500;
+    font-weight: 700;
+    text-decoration: underline;
+    margin-left: 0.35rem;
+}
+
+.detail-review-form__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.detail-review-form__head h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: #2b1810;
+}
+
+.detail-review-form__badge {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #1f6e43;
+    background: #e8f7ee;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+}
+
+.detail-review-stars-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.detail-review-label {
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: #2b1810;
+}
+
+.detail-star-picker {
+    display: inline-flex;
+    gap: 0.2rem;
+}
+
+.detail-star-btn {
+    background: none;
+    border: none;
+    padding: 0 0.1rem;
+    font-size: 1.65rem;
+    line-height: 1;
+    color: #d6c7b8;
+    cursor: pointer;
+    transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.detail-star-btn.is-active {
+    color: #e09f1f;
+}
+
+.detail-star-btn:hover {
+    transform: scale(1.12);
+}
+
+.detail-star-text {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #8f110b;
+}
+
+.detail-review-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+}
+
+.detail-review-field textarea {
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    border-radius: 12px;
+    border: 1px solid rgba(92, 70, 56, 0.25);
+    background: #fffdf8;
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: #2b1810;
+    resize: vertical;
+}
+
+.detail-review-field textarea:focus {
+    outline: none;
+    border-color: #b50500;
+    box-shadow: 0 0 0 3px rgba(181, 5, 0, 0.1);
+}
+
+.detail-review-field__meta {
+    display: flex;
+    justify-content: flex-end;
+    font-size: 0.8rem;
+    color: #7c6556;
+}
+
+.detail-review-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+}
+
+.detail-review-status {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.detail-review-status[data-state="error"] {
+    color: #b50500;
+}
+
+.detail-review-status[data-state="success"] {
+    color: #1f6e43;
+}
+
+.detail-reviews__empty {
+    color: #6f5a4d;
+    font-style: italic;
+}

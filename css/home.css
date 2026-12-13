@@ -2249,3 +2249,183 @@ pointer-events: none;
     transition: none !important;
   }
 }
+/* =========================================================
+   POPUP VOUCHER TRANG CHỦ
+========================================================= */
+.voucher-trigger-btn {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 980;
+  padding: 12px 18px;
+  border: 1.5px solid #FFDE59;
+  border-radius: 999px;
+  background: #B50500;
+  color: #FFDE59;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(154, 23, 8, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.voucher-trigger-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(154, 23, 8, 0.45);
+}
+
+.voucher-popup {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.voucher-popup.is-open {
+  display: flex;
+}
+
+.voucher-popup__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(24, 6, 4, 0.68);
+  backdrop-filter: blur(3px);
+}
+
+.voucher-popup__dialog {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 440px;
+  padding: 32px 28px 28px;
+  border: 2px solid #C8A15A;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #FFFDF8 0%, #FFF6E8 100%);
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+  animation: voucherPopIn 0.28s ease-out;
+}
+
+@keyframes voucherPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.voucher-popup__close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(181, 5, 0, 0.08);
+  color: #9A1708;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.voucher-popup__close:hover {
+  background: rgba(181, 5, 0, 0.16);
+}
+
+.voucher-popup__eyebrow {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #B50500;
+  color: #FFDE59;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.voucher-popup__title {
+  margin: 0 0 8px;
+  color: #B50500;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.voucher-popup__desc {
+  margin: 0 0 20px;
+  color: #4A3B38;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.voucher-popup__box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 8px 18px;
+  border: 1.5px dashed #B50500;
+  border-radius: 12px;
+  background: #FFFFFF;
+}
+
+.voucher-popup__code {
+  color: #B50500;
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.voucher-popup__btn {
+  padding: 11px 20px;
+  border: none;
+  border-radius: 9px;
+  background: #B50500;
+  color: #FFFDF8;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.voucher-popup__btn:hover:not(:disabled) {
+  background: #9A1708;
+}
+
+.voucher-popup__btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.voucher-popup__feedback {
+  margin: 12px 0 0;
+  color: #354A3A;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.home-state-message {
+  grid-column: 1 / -1;
+  padding: 32px 20px;
+  border: 1px dashed rgba(181, 5, 0, 0.25);
+  border-radius: 14px;
+  background: #FFFDF8;
+  color: #5C4946;
+  text-align: center;
+  font-size: 15px;
+}
+
+.home-state-message--error {
+  color: #B50500;
+  background: #FFF5F5;
+}
