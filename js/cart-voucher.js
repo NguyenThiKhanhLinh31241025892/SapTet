@@ -93,7 +93,9 @@
 
   async function checkVoucher(code) {
     const currentRequest = ++requestId;
-    const orderAmount = typeof getCartTotal === "function" ? getCartTotal() : 0;
+        const orderAmount = typeof getSelectedTotal === "function"
+      ? getSelectedTotal()
+      : (typeof getCartTotal === "function" ? getCartTotal() : 0);
 
     if (orderAmount <= 0) {
       renderCleared();
