@@ -51,6 +51,15 @@
 
   const reviewsSection = document.querySelector("#detail-reviews-section");
   const reviewsList = document.querySelector("#detail-reviews-list");
+  const reviewNotice = document.querySelector("#detail-review-notice");
+  const reviewForm = document.querySelector("#detail-review-form");
+  const starPicker = document.querySelector("#detail-star-picker");
+  const starText = document.querySelector("#detail-star-text");
+  const ratingInput = document.querySelector("#detail-review-rating");
+  const commentInput = document.querySelector("#detail-review-comment");
+  const charCountElement = document.querySelector("#detail-review-char-count");
+  const reviewSubmitBtn = document.querySelector("#detail-review-submit");
+  const reviewStatusElement = document.querySelector("#detail-review-status");
   const relatedSection = document.querySelector("#detail-related-section");
   const relatedGrid = document.querySelector("#detail-related-grid");
 
@@ -291,32 +300,156 @@
     componentsSection.hidden = false;
   }
 
-  function renderReviews(reviews) {
-    if (!reviewsSection || !reviewsList) return;
-    if (!Array.isArray(reviews) || reviews.length === 0) {
-      reviewsSection.hidden = true;
-      return;
-    }
+  const STAR_LABELS = {
+  1: "1/5 — Chưa hài lòng",
+  2: "2/5 — Tạm ổn",
+  3: "3/5 — Bình thường",
+  4: "4/5 — Hài lòng",
+  5: "5/5 — Rất hài lòng"
+};
 
-    reviewsList.innerHTML = reviews.map((rv) => {
-      const stars = "★".repeat(Math.min(5, Math.max(1, Number(rv.rating) || 5)));
-      const dateText = rv.createdAt
-        ? new Date(rv.createdAt).toLocaleDateString("vi-VN")
-        : "";
-      return `
-        <article class="detail-review-card">
-          <div class="detail-review-card__top">
-            <strong>${escapeHTML(rv.userName || "Khách hàng Sắp Tết")}</strong>
-            <span class="detail-review-card__stars" aria-label="${rv.rating} sao">${stars}</span>
-          </div>
-          <p class="detail-review-card__comment">${escapeHTML(rv.comment || "")}</p>
-          ${dateText ? `<time class="detail-review-card__date">${dateText}</time>` : ""}
-        </article>
-      `;
-    }).join("");
-
-    reviewsSection.hidden = false;
+function setSelectedStars(value) {
+  const score = Math.min(5, Math.max(1, Number(value) || 5));
+  if (ratingInput) ratingInput.value = String(score);
+  if (starText) starText.textContent = STAR_LABELS[score] || `${score}/5 sao`;
+  if (starPicker) {
+    starPicker.querySelectorAll(".detail-star-btn").forEach((btn) => {
+      const btnVal = Number(btn.dataset.rating);
+      btn.classList.toggle("is-active", btnVal <= score);
+    });
   }
+}
+
+function showReviewStatus(message, type) {
+  if (!reviewStatusElement) return;
+  reviewStatusElement.textContent = message;
+  reviewStatusElement.dataset.state = type || "info";
+}
+
+function renderReviewEligibility(eligibility) {
+  if (!reviewNotice || !reviewForm) return;
+  if (!eligibility) {
+    reviewNotice.hidden = true;
+    reviewForm.hidden = true;
+    return;
+  }
+
+  if (eligibility.canReview) {
+    reviewNotice.hidden = true;
+    reviewForm.hidden = false;
+    return;
+  }
+
+  reviewForm.hidden = true;
+  reviewNotice.hidden = false;
+  if (!eligibility.isLoggedIn) {
+    reviewNotice.innerHTML = `${escapeHTML(eligibility.reason)} <a href="login.html">Đăng nhập ngay →</a>`;
+  } else {
+    reviewNotice.textContent = eligibility.reason;
+  }
+}
+
+function renderReviews(reviews, eligibility = null) {
+  if (!reviewsSection || !reviewsList) return;
+  reviewsSection.hidden = false;
+  renderReviewEligibility(eligibility);
+
+  if (!Array.isArray(reviews) || reviews.length === 0) {
+    reviewsList.innerHTML = `<p class="detail-reviews__empty">Chưa có đánh giá nào cho hộp quà này. Hãy là người đầu tiên chia sẻ cảm nhận sau khi mua hàng!</p>`;
+    return;
+  }
+
+  reviewsList.innerHTML = reviews.map((rv) => {
+    const stars = "★".repeat(Math.min(5, Math.max(1, Number(rv.rating) || 5)))
+      + "☆".repeat(Math.max(0, 5 - (Number(rv.rating) || 5)));
+    const dateText = rv.createdAt
+      ? new Date(rv.createdAt).toLocaleDateString("vi-VN")
+      : "";
+    return `
+      <article class="detail-review-card">
+        <div class="detail-review-card__top">
+          <strong>${escapeHTML(rv.userName || "Khách hàng Sắp Tết")}</strong>
+          <span class="detail-review-card__stars" aria-label="${rv.rating} sao">${stars}</span>
+        </div>
+        <p class="detail-review-card__comment">${escapeHTML(rv.comment || "")}</p>
+        ${dateText ? `<time class="detail-review-card__date">${dateText}</time>` : ""}
+      </article>
+    `;
+  }).join("");
+}
+
+async function refreshReviewsFromAPI(code) {
+  try {
+    // Nạp CSRF token nếu người dùng đang đăng nhập
+    await window.apiRequest("/auth/me").catch(() => null);
+    const reviewData = await window.apiRequest(`/reviews/${encodeURIComponent(code)}`);
+    if (reviewData) {
+      renderRating(reviewData.rating, reviewData.reviewCount);
+      renderReviews(reviewData.reviews, reviewData.eligibility);
+    }
+  } catch (err) {
+    console.warn("Không tải được trạng thái đánh giá:", err.message);
+  }
+}
+
+function setupReviewComposer(code) {
+  if (starPicker) {
+    starPicker.addEventListener("click", (e) => {
+      const btn = e.target.closest(".detail-star-btn");
+      if (!btn) return;
+      setSelectedStars(btn.dataset.rating);
+    });
+  }
+
+  if (commentInput && charCountElement) {
+    commentInput.addEventListener("input", () => {
+      charCountElement.textContent = `${commentInput.value.length}/500 ký tự`;
+    });
+  }
+
+  if (reviewForm) {
+    reviewForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showReviewStatus("", "info");
+
+      const rating = Number(ratingInput?.value || 5);
+      const comment = (commentInput?.value || "").trim();
+
+      if (comment.length < 5) {
+        showReviewStatus("Vui lòng nhập nhận xét tối thiểu 5 ký tự.", "error");
+        commentInput?.focus();
+        return;
+      }
+
+      if (reviewSubmitBtn) reviewSubmitBtn.disabled = true;
+
+      try {
+        const updated = await window.apiRequest(`/reviews/${encodeURIComponent(code)}`, {
+          method: "POST",
+          body: { rating, comment }
+        });
+
+        if (commentInput) commentInput.value = "";
+        if (charCountElement) charCountElement.textContent = "0/500 ký tự";
+        setSelectedStars(5);
+
+        renderRating(updated.rating, updated.reviewCount);
+        renderReviews(updated.reviews, updated.eligibility);
+
+        if (window.SapTetUI && typeof window.SapTetUI.toast === "function") {
+          window.SapTetUI.toast({ message: "Đã gửi đánh giá sản phẩm thành công!", type: "success" });
+        }
+      } catch (err) {
+        showReviewStatus(err.message || "Không thể gửi đánh giá.", "error");
+        if (window.SapTetUI && typeof window.SapTetUI.toast === "function") {
+          window.SapTetUI.toast({ message: err.message || "Không thể gửi đánh giá.", type: "error" });
+        }
+      } finally {
+        if (reviewSubmitBtn) reviewSubmitBtn.disabled = false;
+      }
+    });
+  }
+}
 
   function renderRelated(related) {
     if (!relatedSection || !relatedGrid) return;
@@ -433,6 +566,8 @@
       renderComponents(product.components);
       renderReviews(product.reviews);
       renderRelated(product.related);
+      setupReviewComposer(code);
+      refreshReviewsFromAPI(code);
 
       const syncControls = setupQuantityValidator(product, code);
       syncControls(1);

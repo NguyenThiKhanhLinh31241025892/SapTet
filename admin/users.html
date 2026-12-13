@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản lý Người dùng - Admin Sắp Tết</title>
+    <style>
+        :root {
+            --red: #9e1b1e;
+            --gold: #d4af37;
+            --bg: #faf7f2;
+            --card: #ffffff;
+            --border: #e5ddd0;
+            --text: #2b2118;
+            --muted: #75685a;
+        }
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--text); }
+        header {
+            background: var(--red); color: #fff; padding: 14px 24px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        header nav a { color: #fff; text-decoration: none; margin-left: 18px; font-weight: 500; opacity: 0.85; }
+        header nav a.active { opacity: 1; border-bottom: 2px solid var(--gold); padding-bottom: 4px; }
+        .container { max-width: 1200px; margin: 24px auto; padding: 0 16px; }
+        .toolbar {
+            display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+            background: var(--card); padding: 14px; border-radius: 10px;
+            border: 1px solid var(--border); margin-bottom: 16px;
+        }
+        .toolbar input, .toolbar select {
+            padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px;
+        }
+        .toolbar input { flex: 1; min-width: 240px; }
+        .btn {
+            padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer;
+            font-weight: 600; font-size: 14px;
+        }
+        .btn-primary { background: var(--red); color: #fff; }
+        .btn-secondary { background: #efe9df; color: var(--text); }
+        .btn-warning { background: #f59e0b; color: #fff; }
+        .btn-success { background: #16a34a; color: #fff; }
+        .btn-sm { padding: 5px 10px; font-size: 13px; }
+        .card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 10px; overflow-x: auto;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
+        th { background: #f5efe6; font-weight: 700; }
+        .badge { padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; display: inline-block; }
+        .badge-admin { background: #fef3c7; color: #92400e; }
+        .badge-customer { background: #e0f2fe; color: #075985; }
+        .badge-active { background: #dcfce7; color: #166534; }
+        .badge-locked { background: #fee2e2; color: #991b1b; }
+        .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .alert { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 14px; display: none; }
+        .alert.show { display: block; }
+        .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        /* Modal Chi tiết */
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+            display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal {
+            background: #fff; border-radius: 12px; width: 100%; max-width: 540px;
+            max-height: 90vh; overflow-y: auto; padding: 20px 24px;
+        }
+        .modal h3 { margin-top: 0; color: var(--red); border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .detail-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 14px; }
+        .detail-row span:first-child { color: var(--muted); font-weight: 600; }
+        .detail-row span:last-child { text-align: right; max-width: 65%; word-break: break-word; }
+    </style>
+</head>
+<body>
+    <header>
+        <div><strong>SẮP TẾT — QUẢN TRỊ HỆ THỐNG</strong></div>
+        <nav>
+            <a href="./products.html">Sản phẩm &amp; Combo</a>
+            <a href="./categories.html">Danh mục</a>
+            <a href="./users.html" class="active">Người dùng</a>
+            <a href="../index.html">Về trang bán hàng</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div id="global-alert" class="alert"></div>
+
+        <!-- Thanh tìm kiếm & lọc -->
+        <div class="toolbar">
+            <input type="text" id="filter-q" placeholder="Tìm theo họ tên, email hoặc số điện thoại..." />
+            <select id="filter-role">
+                <option value="all">Tất cả vai trò</option>
+                <option value="Khách hàng">Khách hàng</option>
+                <option value="Quản trị viên">Quản trị viên</option>
+            </select>
+            <select id="filter-status">
+                <option value="all">Tất cả trạng thái</option>
+                <option value="active">Đang hoạt động</option>
+                <option value="locked">Đã khóa</option>
+            </select>
+            <button class="btn btn-primary" id="btn-search">Tìm / Lọc</button>
+            <button class="btn btn-secondary" id="btn-reset">Đặt lại</button>
+        </div>
+
+        <!-- Bảng danh sách người dùng -->
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Họ và tên</th>
+                        <th>Email</th>
+                        <th>Số điện thoại</th>
+                        <th>Vai trò</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày tạo</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="users-tbody">
+                    <tr><td colspan="8">Đang tải danh sách người dùng...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Modal Xem chi tiết người dùng -->
+    <div class="modal-backdrop" id="user-detail-modal">
+        <div class="modal">
+            <h3>Chi tiết tài khoản người dùng</h3>
+            <div id="user-detail-body">Đang tải...</div>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">
+                <button type="button" class="btn btn-secondary" id="btn-close-detail">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api-config.js"></script>
+    <script src="../js/api-client.js"></script>
+    <script src="./js/users.js"></script>
+</body>
+</html>
