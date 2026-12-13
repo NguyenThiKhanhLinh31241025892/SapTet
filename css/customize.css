@@ -624,3 +624,35 @@ a:focus-visible, .btn:focus-visible, select:focus-visible, input:focus-visible {
 .card-gift h3{margin:0 0 8px;font-size:1rem}
 .card-gift select,.card-gift textarea{width:100%;margin:6px 0;font:inherit;padding:8px;border-radius:8px;border:1px solid #d9c9a8;box-sizing:border-box}
 .card-preview{padding:10px;background:#fff9ee;border-radius:8px;white-space:pre-wrap;font-style:italic;min-height:2.5em}
+.card-gift h3,
+.card-gift label,
+.card-toggle{color:#FFF8E8}
+.card-gift select,
+.card-gift textarea{background:#FFFDF8;color:#3b1a14}
+.card-preview{color:#5b1a12}
+.capacity-status{color:#FFE9B0}
+.capacity-status.is-over{color:#FFD27A;font-weight:700}
+#suggest-btn{margin-top:10px;width:100%;background:#FFFDF8;color:#7a1f2b;border-color:#E1BF78}
+.suggest-box{margin-top:10px}
+.suggest-msg{font-size:.85rem;color:#FFF5DE;margin:0 0 8px}
+.suggest-msg.is-error{color:#FFD27A;font-weight:600}
+.suggest-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.suggest-item{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;padding:8px;border-radius:10px;background:#FFFDF8;color:#3b1a14}
+.suggest-item img{width:44px;height:44px;object-fit:cover;border-radius:6px}
+.suggest-item strong{display:block;font-size:.82rem;line-height:1.3}
+.suggest-item span{font-size:.8rem;color:#A9160D;font-weight:700}
+.suggest-item button{padding:6px 10px;border:1px solid #E1BF78;border-radius:8px;background:#F4D895;color:#681216;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}
+.suggest-item button:disabled{opacity:.5;cursor:not-allowed}
+/* Fix màu chữ trong ô nhập ngân sách */
+#budget-input {
+  color: #3b2418 !important;
+  -webkit-text-fill-color: #3b2418;
+  caret-color: #3b2418;
+  opacity: 1;
+}
+
+#budget-input::placeholder {
+  color: #999 !important;
+  -webkit-text-fill-color: #999;
+  opacity: 1;
+}

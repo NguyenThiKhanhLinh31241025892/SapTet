@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản lý Khuyến mãi &amp; Voucher - Admin Sắp Tết</title>
+    <style>
+        :root {
+            --red: #9e1b1e;
+            --gold: #d4af37;
+            --bg: #faf7f2;
+            --card: #ffffff;
+            --border: #e5ddd0;
+            --text: #2b2118;
+            --muted: #75685a;
+        }
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--text); }
+        header {
+            background: var(--red); color: #fff; padding: 14px 24px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        header nav a { color: #fff; text-decoration: none; margin-left: 18px; font-weight: 500; opacity: 0.85; }
+        header nav a.active { opacity: 1; border-bottom: 2px solid var(--gold); padding-bottom: 4px; }
+        .container { max-width: 1240px; margin: 24px auto; padding: 0 16px; }
+        .page-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .page-head h2 { margin: 0; color: var(--red); }
+        .toolbar {
+            display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+            background: var(--card); padding: 14px; border-radius: 10px;
+            border: 1px solid var(--border); margin-bottom: 16px;
+        }
+        .toolbar input, .toolbar select {
+            padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px;
+        }
+        .toolbar input { flex: 1; min-width: 240px; }
+        .btn {
+            padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer;
+            font-weight: 600; font-size: 14px;
+        }
+        .btn-primary { background: var(--red); color: #fff; }
+        .btn-secondary { background: #efe9df; color: var(--text); }
+        .btn-warning { background: #f59e0b; color: #fff; }
+        .btn-success { background: #16a34a; color: #fff; }
+        .btn-danger { background: #dc2626; color: #fff; }
+        .btn-sm { padding: 5px 10px; font-size: 13px; }
+        .card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 10px; overflow-x: auto;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: middle; }
+        th { background: #f5efe6; font-weight: 700; white-space: nowrap; }
+        .code-pill {
+            display: inline-block; padding: 3px 8px; border-radius: 6px;
+            background: #fef2f2; border: 1px dashed var(--red); color: var(--red);
+            font-family: ui-monospace, monospace; font-weight: 700; letter-spacing: 0.4px;
+        }
+        .sub-text { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+        .badge { padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+        .badge-active { background: #dcfce7; color: #166534; }
+        .badge-locked { background: #fee2e2; color: #991b1b; }
+        .badge-expired { background: #f3f4f6; color: #4b5563; }
+        .badge-upcoming { background: #fef3c7; color: #92400e; }
+        .actions { display: flex; gap: 6px; flex-wrap: nowrap; }
+        /* Modal */
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+            display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal {
+            background: #fff; border-radius: 12px; width: 100%; max-width: 660px;
+            max-height: 92vh; overflow-y: auto; padding: 20px 24px;
+        }
+        .modal h3 { margin-top: 0; color: var(--red); }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px;
+        }
+        .form-group input:disabled { background: #f3f4f6; color: #6b7280; cursor: not-allowed; }
+        .field-error { color: #dc2626; font-size: 12px; margin-top: 3px; }
+        .alert { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 14px; display: none; }
+        .alert.show { display: block; }
+        .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    </style>
+</head>
+<body>
+    <header>
+        <div><strong>SẮP TẾT — QUẢN TRỊ HỆ THỐNG</strong></div>
+        <nav>
+            <a href="./products.html">Sản phẩm &amp; Combo</a>
+            <a href="./categories.html">Danh mục</a>
+            <a href="./promotions.html" class="active">Khuyến mãi</a>
+            <a href="../index.html">Về trang bán hàng</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div id="global-alert" class="alert"></div>
+
+        <div class="page-head">
+            <h2>Quản lý Mã Khuyến Mãi &amp; Voucher</h2>
+        </div>
+
+        <!-- Thanh lọc & Thêm mới -->
+        <div class="toolbar">
+            <input type="text" id="filter-q" placeholder="Tìm theo mã voucher (TET2026...) hoặc tên chương trình..." />
+            <select id="filter-status">
+                <option value="all">Tất cả trạng thái</option>
+                <option value="active">Đang áp dụng</option>
+                <option value="locked">Đã khóa / Tắt mã</option>
+                <option value="upcoming">Sắp diễn ra</option>
+                <option value="expired">Đã hết hạn</option>
+            </select>
+            <button class="btn btn-secondary" id="btn-search">Lọc</button>
+            <button class="btn btn-primary" id="btn-open-create">+ Tạo mã khuyến mãi</button>
+        </div>
+
+        <!-- Bảng danh sách mã -->
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Mã Code</th>
+                        <th>Chương trình khuyến mãi</th>
+                        <th>Mức giảm</th>
+                        <th>Điều kiện áp dụng</th>
+                        <th>Thời hạn</th>
+                        <th>Lượt dùng</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="promotions-tbody">
+                    <tr><td colspan="8">Đang tải dữ liệu...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Modal Thêm / Sửa Voucher -->
+    <div class="modal-backdrop" id="promotion-modal">
+        <div class="modal">
+            <h3 id="modal-title">Tạo mã khuyến mãi mới</h3>
+            <div id="modal-alert" class="alert alert-error"></div>
+
+            <form id="promotion-form">
+                <input type="hidden" id="f-mode" value="create" />
+                <input type="hidden" id="f-id" value="" />
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Mã Voucher *</label>
+                        <input type="text" id="f-code" placeholder="VD: TET2026, SAPTET50K" maxlength="30" required style="text-transform: uppercase;" />
+                        <div class="field-error" data-err="code"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Đối tượng áp dụng *</label>
+                        <select id="f-audience">
+                            <option value="Tất cả">Tất cả khách hàng</option>
+                            <option value="Khách mới">Khách mới (chưa có đơn)</option>
+                            <option value="Khách đã mua">Khách đã mua hàng</option>
+                        </select>
+                        <div class="field-error" data-err="audience"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Tên chương trình khuyến mãi *</label>
+                    <input type="text" id="f-description" placeholder="VD: Ưu đãi khai xuân giảm 15% đơn từ 500k" maxlength="255" required />
+                    <div class="field-error" data-err="description"></div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Loại giảm giá *</label>
+                        <select id="f-discountType">
+                            <option value="Phần trăm">Phần trăm (%)</option>
+                            <option value="Cố định">Số tiền cố định (VNĐ)</option>
+                        </select>
+                        <div class="field-error" data-err="discountType"></div>
+                    </div>
+                    <div class="form-group">
+                        <label id="lbl-discountValue">Mức giảm (%) *</label>
+                        <input type="number" id="f-discountValue" min="1" step="any" placeholder="VD: 15" required />
+                        <div class="field-error" data-err="discountValue"></div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group" id="wrap-maxDiscount">
+                        <label>Giảm tối đa (VNĐ — bỏ trống nếu không giới hạn)</label>
+                        <input type="number" id="f-maxDiscountValue" min="1000" step="1000" placeholder="VD: 100000" />
+                        <div class="field-error" data-err="maxDiscountValue"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Đơn hàng tối thiểu (VNĐ — bỏ trống = 0đ)</label>
+                        <input type="number" id="f-minOrderValue" min="0" step="1000" placeholder="VD: 300000" />
+                        <div class="field-error" data-err="minOrderValue"></div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Ngày bắt đầu *</label>
+                        <input type="date" id="f-startDate" required />
+                        <div class="field-error" data-err="startDate"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Ngày kết thúc *</label>
+                        <input type="date" id="f-endDate" required />
+                        <div class="field-error" data-err="endDate"></div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Tổng lượt sử dụng (bỏ trống = không giới hạn)</label>
+                        <input type="number" id="f-usageLimit" min="1" step="1" placeholder="VD: 100" />
+                        <div class="field-error" data-err="usageLimit"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Số lượt tối đa / mỗi khách *</label>
+                        <input type="number" id="f-usageLimitPerUser" min="1" step="1" value="1" required />
+                        <div class="field-error" data-err="usageLimitPerUser"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="f-isActive" checked style="width:auto;" />
+                        Kích hoạt mã ngay (bỏ tích để khóa / tạm ngưng)
+                    </label>
+                </div>
+
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+                    <button type="button" class="btn btn-secondary" id="btn-close-modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary" id="btn-save">Lưu mã khuyến mãi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/api-config.js"></script>
+    <script src="../js/api-client.js"></script>
+    <script src="./js/promotions.js"></script>
+</body>
+</html>

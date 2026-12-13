@@ -24,6 +24,7 @@ DROP TABLE IF EXISTS GiftBoxes;
 DROP TABLE IF EXISTS Combos;
 DROP TABLE IF EXISTS Products;
 DROP TABLE IF EXISTS Vouchers;
+DROP TABLE IF EXISTS Sessions;
 DROP TABLE IF EXISTS Users;
 
 -- ---------------------------------------------------------------------
@@ -37,6 +38,7 @@ CREATE TABLE Users (
   phone         VARCHAR(15)  NULL,
   address       VARCHAR(255) NULL,
   role          VARCHAR(20)  NOT NULL DEFAULT 'Khách hàng',
+  is_active     BOOLEAN      NOT NULL DEFAULT TRUE,
   created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT uq_users_email UNIQUE (email),
   CONSTRAINT chk_users_role CHECK (role IN ('Khách hàng', 'Quản trị viên'))
@@ -382,4 +384,17 @@ CREATE TABLE Order_Item_Contents (
   CONSTRAINT fk_oic_product FOREIGN KEY (product_id)    REFERENCES Products(product_id),
   CONSTRAINT chk_oic_qty   CHECK (quantity > 0),
   CONSTRAINT chk_oic_price CHECK (unit_price >= 0)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
+-- 17. Sessions (lưu phiên đăng nhập & CSRF token)
+-- ---------------------------------------------------------------------
+CREATE TABLE Sessions (
+  session_hash BINARY(32) PRIMARY KEY,
+  user_id      INT        NOT NULL,
+  csrf_token   CHAR(64)   NOT NULL,
+  created_at   DATETIME   NOT NULL,
+  expires_at   DATETIME   NOT NULL,
+  revoked_at   DATETIME   NULL,
+  CONSTRAINT fk_sessions_user FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
