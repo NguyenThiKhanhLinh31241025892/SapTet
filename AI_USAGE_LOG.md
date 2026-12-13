@@ -39,3 +39,10 @@ Qua quá trình phân tích và phản biện, hai công cụ AI nhìn chung th�
 AI thứ hai đánh giá các chức năng cốt lõi mà AI thứ nhất đề xuất là phù hợp, nhưng chỉ ra một số yêu cầu chưa rõ ràng về quy tắc nghiệp vụ, giới hạn kỹ thuật, bảo mật và khả năng triển khai trong thời gian 37 ngày.
 
 Từ kết quả phản biện, nhóm được đề xuất giữ lại các chức năng cốt lõi, làm rõ cơ chế tính ngân sách, giới hạn sức chứa hộp quà, quản lý tồn kho và quy trình đặt hàng. Đồng thời, nhóm có thể đưa hộp quà mẫu và gợi ý sản phẩm theo ngân sách ở mức đơn giản vào MVP, trong khi các chức năng phức tạp như mô phỏng 3D, AI nâng cao và đặt hàng doanh nghiệp số lượng lớn sẽ được phát triển sau.
+
+## Giao diện — chuyển hiệu ứng đã duyệt sang branch homepage-motion
+
+- Ghép hiệu ứng liquid cursor dùng chung và mask cuộn thuận/nghịch cho nền section câu chuyện thương hiệu; giữ khung nội dung và chữ trắng.
+- Thu gọn khoảng cách dọc ở các section hộp quà nổi bật, lý do chọn Sắp Tết và ưu đãi; đổi mũi tên chéo hướng lên thành mũi tên ngang trên trang.
+- Gắn shared UI vào các trang quản trị còn thiếu để hiệu ứng con trỏ dùng được trên các trang đó.
+- Giữ nguyên nội dung trang, dữ liệu, API và tài nguyên của branch; không tạo commit.
