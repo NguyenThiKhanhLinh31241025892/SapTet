@@ -15,10 +15,117 @@
   document.addEventListener("DOMContentLoaded", () => {
     loadFeaturedCombos();
     initVoucherPopup();
+    initHomeStory();
+    initHeroDepth();
+    initStoryGiftInteraction();
   });
 
   function formatMoney(amount) {
     return `${new Intl.NumberFormat("vi-VN").format(Number(amount) || 0)}đ`;
+  }
+
+  function initHomeStory() {
+    const story = document.querySelector("[data-home-story]");
+    if (!story) return;
+
+    const chapters = Array.from(story.querySelectorAll("[data-story-chapter]"));
+    const panels = Array.from(story.querySelectorAll("[data-story-panel]"));
+    const progressLabel = story.querySelector("[data-story-progress]");
+    let scheduled = false;
+
+    const updateStory = () => {
+      const bounds = story.getBoundingClientRect();
+      const travel = Math.max(1, story.offsetHeight - window.innerHeight);
+      const progress = Math.max(0, Math.min(1, -bounds.top / travel));
+      const step = Math.min(2, Math.floor(progress * 3));
+      story.dataset.step = String(step);
+      story.style.setProperty("--story-progress", progress.toFixed(3));
+      chapters.forEach((chapter, index) => {
+        const active = index === step;
+        chapter.classList.toggle("is-active", active);
+        chapter.setAttribute("aria-hidden", String(!active));
+      });
+      panels.forEach((panel, index) => {
+        const active = index === step;
+        panel.classList.toggle("is-active", active);
+        panel.setAttribute("aria-hidden", String(!active));
+        panel.inert = !active;
+      });
+      if (progressLabel) {
+        const nextLabel = `0${step + 1}`;
+        if (progressLabel.textContent !== nextLabel) {
+          progressLabel.textContent = nextLabel;
+          progressLabel.classList.remove("is-ticking");
+          void progressLabel.offsetWidth;
+          progressLabel.classList.add("is-ticking");
+        }
+      }
+      scheduled = false;
+    };
+
+    const scheduleUpdate = () => {
+      if (scheduled) return;
+      scheduled = true;
+      window.requestAnimationFrame(updateStory);
+    };
+
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+    updateStory();
+  }
+
+  function initHeroDepth() {
+    const stage = document.querySelector("[data-home-hero-stage]");
+    if (!stage || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia?.("(hover: hover) and (pointer: fine)").matches) return;
+
+    let frame = 0;
+    stage.addEventListener("pointermove", (event) => {
+      const bounds = stage.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+      const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        stage.style.setProperty("--pointer-x", `${x * -18}px`);
+        stage.style.setProperty("--pointer-y", `${y * -14}px`);
+        frame = 0;
+      });
+    });
+
+    stage.addEventListener("pointerleave", () => {
+      stage.style.setProperty("--pointer-x", "0px");
+      stage.style.setProperty("--pointer-y", "0px");
+    });
+  }
+
+  function initStoryGiftInteraction() {
+    const stage = document.querySelector("[data-story-stage]");
+    if (!stage || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia?.("(hover: hover) and (pointer: fine)").matches) return;
+
+    let frame = 0;
+    const cards = Array.from(stage.querySelectorAll(".story-gift-card"));
+    stage.addEventListener("pointermove", (event) => {
+      const bounds = stage.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+      const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        cards.forEach((card) => {
+          const depth = Number(card.style.getPropertyValue("--depth")) || 1;
+          card.style.setProperty("--lift-x", `${x * -13 * depth}px`);
+          card.style.setProperty("--lift-y", `${y * -11 * depth}px`);
+        });
+        frame = 0;
+      });
+    });
+
+    stage.addEventListener("pointerleave", () => {
+      cards.forEach((card) => {
+        card.style.setProperty("--lift-x", "0px");
+        card.style.setProperty("--lift-y", "0px");
+      });
+    });
   }
 
   function escapeHtml(text) {

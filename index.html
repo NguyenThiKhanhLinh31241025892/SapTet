@@ -60,97 +60,87 @@
 
     <!-- HERO BANNER -->
     <main>
-    <h1 class="sr-only">Sắp Tết – Hộp quà Tết tự thiết kế và combo</h1>
-        <section class="hero-banner" aria-label="Giới thiệu Sắp Tết">
-            <!-- Ảnh banner đã có headline và tagline -->
-            <img
-                class="hero-image"
-                src="images/hero-banner.webp"
-                alt="Sắp Tết - Tết là để gửi trao, một món quà nhỏ gửi trọn yêu thương"
-            >
-
-            <!-- Nút CTA được tạo bằng HTML/CSS -->
-            <a href="products.html" class="hero-cta">
-                Khám phá hộp quà
-                <span aria-hidden="true">→</span>
-            </a>
-        </section>
-
-
-
-
-
-<!-- SECTION 2: PREMIUM GIFT OPTIONS -->
-<section class="gift-options" data-reveal="up">
-    <div class="section-container">
-
-        <h2 class="section-title">
-            CHỌN PHONG CÁCH HỘP QUÀ BẠN MUỐN
-        </h2>
-
-        <p class="section-description">
-            Một món quà được chọn bằng sự tinh tế,
-            gửi trao bằng cả tấm lòng.
-        </p>
-
-        <div class="gift-options-grid">
-
-            <!-- HỘP QUÀ THIẾT KẾ SẴN -->
-            <article class="gift-card gift-card-ready">
-
-                <img
-                    class="gift-card-image"
-                    src="images/gift-ready.png"
-                    alt="Hộp quà Tết thiết kế sẵn với bao bì đỏ vàng sang trọng"
-                    loading="lazy"
-                >
-
-                <div class="gift-card-content">
-                    <h3>HỘP QUÀ TUYỂN CHỌN</h3>
-
-                    <p>
-                        Combo quà Tết được Sắp Tết
-                        chuẩn bị chỉn chu, sẵn sàng cho những dịp trao tặng của bạn.
-                    </p>
-
-                    <a href="products.html" class="gift-card-link">
-                        Khám phá bộ sưu tập
-                        <span aria-hidden="true">→</span>
-                    </a>
-                </div>
-            </article>
-
-            <!-- TỰ THIẾT KẾ HỘP QUÀ -->
-            <article class="gift-card gift-card-custom">
-
-                <img
-                    class="gift-card-image"
-                    src="images/gift-custom.png"
-                    alt="Hộp quà Tết mở nắp với các sản phẩm quà tặng được sắp xếp bên trong"
-                    loading="lazy"
-                >
-
-                <div class="gift-card-content">
-                    <h3>HỘP QUÀ CỦA RIÊNG BẠN</h3>
-
-                    <p>
-                        Bạn có thể tự chọn những sản phẩm yêu thích để
-                        tạo nên món quà mang bản sắc riêng của mình.
-                    </p>
-
-                    <a href="customize.html" class="gift-card-link">
-                        Bắt đầu thiết kế
-                        <span aria-hidden="true">→</span>
-                    </a>
-                </div>
-            </article>
-
+    <section class="home-hero" aria-labelledby="home-hero-title">
+        <div class="home-hero__grain" aria-hidden="true"></div>
+        <div class="home-hero__copy" data-home-enter>
+            <h1 id="home-hero-title">Tết là dịp để<br><em>trao gửi yêu thương.</em></h1>
+            <p class="home-hero__lead">Mỗi món quà mở ra một câu chuyện. Chọn hộp quà, gửi lời chúc và để Sắp Tết giúp bạn trao đi điều khó nói thành lời.</p>
+            <div class="home-hero__actions">
+                <a class="home-glass-button home-glass-button--warm" href="products.html">Khám phá hộp quà <span aria-hidden="true">→</span></a>
+                <a class="home-glass-button home-glass-button--clear" href="#gift-story">Xem câu chuyện <span aria-hidden="true">↓</span></a>
+            </div>
         </div>
-    </div>
-</section>
 
+        <div class="home-hero__stage" data-home-hero-stage aria-label="Hộp quà Sắp Tết">
+            <div class="home-hero__halo" aria-hidden="true"></div>
+            <a class="home-hero__gift-link" href="customize.html" aria-label="Tự thiết kế hộp quà Sắp Tết">
+                <img class="home-hero__gift" src="images/home-gift-cutout.png" alt="Hộp quà Tết đỏ và vàng mở ra, sẵn sàng gửi trao yêu thương" data-hero-depth="1">
+            </a>
+        </div>
+    </section>
 
-
+    <section class="home-story" id="gift-story" data-home-story aria-label="Hành trình tạo nên một món quà Sắp Tết">
+        <div class="home-story__track">
+            <div class="home-story__pin">
+                <div class="home-story__heading">
+                    <p class="home-story__progress"><span data-story-progress>01</span><i></i>03</p>
+                </div>
+                <div class="story-stage" data-story-stage>
+                    <div class="story-stage__aura" aria-hidden="true"></div>
+                    <figure class="story-stage__media" data-story-panel>
+                        <div class="story-choice-pair">
+                            <a class="story-choice-tile story-choice-tile--ready" href="products.html">
+                                <img src="images/gift-ready.png" alt="Một hộp quà Tết được Sắp Tết tuyển chọn" loading="eager">
+                                <span>SẮP TẾT CHỌN GIÚP</span><strong>Chọn sẵn</strong>
+                            </a>
+                            <a class="story-choice-tile story-choice-tile--custom" href="customize.html">
+                                <img src="images/gift-custom.png" alt="Tự chọn sản phẩm cho hộp quà riêng" loading="eager">
+                                <span>PHỐI THEO Ý BẠN</span><strong>Tự thiết kế</strong>
+                            </a>
+                        </div>
+                    </figure>
+                    <figure class="story-stage__media" data-story-panel>
+                        <div class="story-gift-cloud" aria-label="Bộ sưu tập hộp quà">
+                            <a class="story-gift-card story-gift-card--one" href="products.html" style="--depth:1;--tilt:-1.5deg"><img src="images/product-1.png" alt="Hộp quà Phúc Lộc"><span>PHÚC LỘC</span></a>
+                            <a class="story-gift-card story-gift-card--two" href="products.html" style="--depth:1.4;--tilt:1.2deg"><img src="images/product-2.png" alt="Hộp quà An Khang"><span>AN KHANG</span></a>
+                            <a class="story-gift-card story-gift-card--three" href="products.html" style="--depth:1.8;--tilt:-1deg"><img src="images/product-3.png" alt="Hộp quà Tài Lộc"><span>TÀI LỘC</span></a>
+                            <a class="story-gift-card story-gift-card--four" href="products.html" style="--depth:1.2;--tilt:1.6deg"><img src="images/product-4.png" alt="Một hộp quà Tết được phối riêng"><span>ĐIỀU THƯƠNG</span></a>
+                        </div>
+                    </figure>
+                    <figure class="story-stage__media" data-story-panel>
+                        <div class="story-wishes" aria-label="Ba mẫu thiệp lời chúc Tết">
+                            <figure class="story-wish-card story-wish-card--one" tabindex="0">
+                                <img src="images/story-wish-red-blossoms.png" alt="Thiệp đỏ trang trí hoa mai, cá chép và chim én">
+                                <figcaption><span>GỬI ĐẾN BẠN</span><strong>Bình an như ý</strong></figcaption>
+                            </figure>
+                            <figure class="story-wish-card story-wish-card--two" tabindex="0">
+                                <img src="images/story-wish-cream-blossoms.png" alt="Thiệp nền kem trang trí hoa xuân màu hồng và vàng">
+                                <figcaption><span>MONG MỘT MÙA XUÂN</span><strong>Ấm áp, đủ đầy</strong></figcaption>
+                            </figure>
+                            <figure class="story-wish-card story-wish-card--three" tabindex="0">
+                                <img src="images/story-wish-red-lotus.png" alt="Thiệp đỏ trang trí hoa sen và mây vàng">
+                                <figcaption><span>THƯƠNG CHÚC</span><strong>Vạn điều may</strong></figcaption>
+                            </figure>
+                        </div>
+                    </figure>
+                </div>
+                <div class="home-story__chapters" aria-live="polite">
+                    <article class="story-chapter is-active" data-story-chapter>
+                        <h2>Mở đầu bằng<br><em>một lựa chọn.</em></h2>
+                        <span>Một sắc đỏ, một dải ruy băng, một chiếc hộp được chọn riêng cho người nhận.</span>
+                    </article>
+                    <article class="story-chapter" data-story-chapter>
+                        <h2>Gom góp<br><em>những điều thương.</em></h2>
+                        <span>Từng món quà được đặt vào vừa vặn với sở thích, ngân sách và câu chuyện của bạn.</span>
+                    </article>
+                    <article class="story-chapter" data-story-chapter>
+                        <h2>Gói lại thành<br><em>một niềm vui.</em></h2>
+                        <span>Thêm tấm thiệp nhỏ để lời chúc đầu năm được gửi đi theo cách thật riêng.</span>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
 
 <!-- SECTION 3: FEATURED PRODUCTS -->
 <section class="featured-products" id="san-pham-noi-bat" data-reveal="up">
@@ -309,12 +299,9 @@
 
 
 <!-- SECTION 4: BRAND STORY -->
-<section class="brand-story" id="cau-chuyen" data-reveal="fade">
+<section class="brand-story" id="cau-chuyen" data-mask-transition="circle">
+    <div class="brand-story__backdrop" aria-hidden="true"></div>
     <div class="brand-story__inner">
-
-        <p class="brand-story__eyebrow">
-            CÂU CHUYỆN THƯƠNG HIỆU
-        </p>
 
         <h2 class="brand-story__title">
             TẾT LÀ DỊP ĐỂ<br class="desktop-break">
@@ -322,9 +309,6 @@
         </h2>
 
         <div class="brand-story__ornament" aria-hidden="true">
-            <span></span>
-            <span class="brand-story__ornament-star">✦</span>
-            <span></span>
         </div>
 
         <div class="brand-story__content">
@@ -545,7 +529,7 @@
 
             <a href="products.html" class="tet-glass-card__button">
               <span>Khám phá hộp quà</span>
-              <span class="tet-glass-card__arrow">↗</span>
+              <span class="tet-glass-card__arrow">→</span>
             </a>
           </div>
         </article>
@@ -587,7 +571,7 @@
 
             <a href="products.html" class="tet-glass-card__button">
               <span>Khám phá hộp quà</span>
-              <span class="tet-glass-card__arrow">↗</span>
+              <span class="tet-glass-card__arrow">→</span>
             </a>
           </div>
         </article>
@@ -627,7 +611,7 @@
 
             <a href="products.html" class="tet-glass-card__button">
               <span>Khám phá hộp quà</span>
-              <span class="tet-glass-card__arrow">↗</span>
+              <span class="tet-glass-card__arrow">→</span>
             </a>
           </div>
         </article>
@@ -672,12 +656,12 @@
       <div class="st-cta__actions">
         <a href="products.html" class="st-cta__button st-cta__button--primary">
           <span>Khám phá hộp quà</span>
-          <span class="st-cta__arrow">↗</span>
+          <span class="st-cta__arrow">→</span>
         </a>
 
         <a href="customize.html" class="st-cta__button st-cta__button--glass">
           <span>Tự thiết kế hộp quà</span>
-          <span class="st-cta__arrow">↗</span>
+          <span class="st-cta__arrow">→</span>
         </a>
       </div>
     </div>
