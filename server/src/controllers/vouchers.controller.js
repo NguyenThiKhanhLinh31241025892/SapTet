@@ -55,7 +55,20 @@ function handleError(error, res, next) {
 // POST /api/vouchers/validate  { code, orderAmount, userId? }
 async function validateVoucher(req, res, next) {
     try {
-        const result = await voucherService.validateVoucher(req.body || {});
+        const sessionUserId =
+            req.user?.user_id ||
+            req.user?.id ||
+            req.session?.user?.user_id ||
+            req.session?.user?.id ||
+            req.session?.userId ||
+            null;
+
+        const payload = {
+            ...(req.body || {}),
+            userId: req.body?.userId || sessionUserId
+        };
+
+        const result = await voucherService.validateVoucher(payload);
 
         return sendSuccess(res, "Voucher is valid", result);
     } catch (error) {
@@ -90,8 +103,18 @@ async function releaseVoucher(req, res, next) {
         return handleError(error, res, next);
     }
 }
+// GET /api/vouchers
+async function getAvailableVouchers(req, res, next) {
+    try {
+        const vouchers = await voucherService.listAvailableVouchers();
+        return sendSuccess(res, "Available vouchers fetched", { vouchers });
+    } catch (error) {
+        return handleError(error, res, next);
+    }
+}
 
 module.exports = {
+    getAvailableVouchers,
     validateVoucher,
     redeemVoucher,
     releaseVoucher

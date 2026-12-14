@@ -1,15 +1,13 @@
-// Voucher ở trang giỏ hàng: nhập mã, gọi API kiểm tra, hiện số tiền giảm.
-// Chỉ dùng trong cart.html. Sử dụng API_CONFIG và apiRequest dùng chung.
-// Thứ tự nạp: data/products.js -> ... -> js/cart.js -> js/cart-page.js -> js/cart-voucher.js
-// File này chỉ KIỂM TRA mã (POST /api/vouchers/validate), chưa trừ lượt dùng.
-// Việc trừ lượt dùng (redeem) làm ở bước đặt hàng sau khi đơn được tạo.
+// Voucher ở trang giỏ hàng: chọn từ danh sách ưu đãi hoặc nhập mã, gọi API kiểm tra.
 "use strict";
 
 (function () {
-  // Chỉ lưu MÃ voucher; số tiền giảm luôn được tính lại từ API theo giỏ hiện tại.
   const VOUCHER_KEY = "sapTetVoucher";
   const CART_KEY = window.SAP_TET_CART_KEY || "sapTetCart";
 
+  const voucherSection = document.querySelector("#cart-voucher");
+  const toggleButton = document.querySelector("#voucher-toggle");
+  const dropdown = document.querySelector("#voucher-dropdown");
   const form = document.querySelector("#voucher-form");
   const input = document.querySelector("#voucher-input");
   const applyButton = document.querySelector("#voucher-apply");
@@ -23,15 +21,30 @@
 
   if (!form || !input || !applyButton || !message || !removeButton ||
       !discountRow || !discountLabel || !discountValue || !finalRow || !finalValue) {
-    console.error("Thiếu phần tử Voucher trong cart.html: kiểm tra lại các id #voucher-*, #summary-discount-*, #summary-final-*");
+    console.error("Thiếu phần tử Voucher trong cart.html.");
     return;
   }
 
-  let requestId = 0; // chỉ nhận kết quả của lần gọi mới nhất
+  let requestId = 0;
+  let availableVouchers = [];
+  let vouchersLoaded = false;
 
-  // 50000 -> "50.000đ" (cùng kiểu hiển thị với phần còn lại của trang)
   function formatMoney(amount) {
-    return `${new Intl.NumberFormat("vi-VN").format(amount)}đ`;
+    return `${new Intl.NumberFormat("vi-VN").format(Number(amount) || 0)}đ`;
+  }
+
+  function escapeHTML(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getCurrentOrderAmount() {
+    return typeof getSelectedTotal === "function"
+      ? getSelectedTotal()
+      : (typeof getCartTotal === "function" ? getCartTotal() : 0);
   }
 
   // ---------- Lưu mã đã áp dụng ----------
@@ -39,7 +52,7 @@
   function loadSavedCode() {
     try {
       return localStorage.getItem(VOUCHER_KEY) || "";
-    } catch (error) {
+    } catch {
       return "";
     }
   }
@@ -60,7 +73,98 @@
     }
   }
 
-  // ---------- Hiển thị ----------
+  // ---------- Dropdown danh sách voucher ----------
+
+  function setDropdownOpen(isOpen) {
+    if (!dropdown || !toggleButton) return;
+    dropdown.hidden = !isOpen;
+    toggleButton.setAttribute("aria-expanded", String(isOpen));
+    if (isOpen) {
+      renderDropdownOptions();
+    }
+  }
+
+  function formatBenefitLabel(v) {
+    if (v.discountType === "Phần trăm") {
+      return v.maxDiscountValue
+        ? `Giảm ${v.discountValue}% (tối đa ${formatMoney(v.maxDiscountValue)})`
+        : `Giảm ${v.discountValue}%`;
+    }
+    return `Giảm ${formatMoney(v.discountValue)}`;
+  }
+
+  function renderDropdownOptions() {
+    if (!dropdown) return;
+
+    if (!vouchersLoaded) {
+      dropdown.innerHTML = `<div class="cart-voucher__dropdown-empty">Đang tải danh sách ưu đãi...</div>`;
+      return;
+    }
+
+    if (availableVouchers.length === 0) {
+      dropdown.innerHTML = `<div class="cart-voucher__dropdown-empty">Hiện chưa có mã giảm giá khả dụng.</div>`;
+      return;
+    }
+
+    const orderAmount = getCurrentOrderAmount();
+    const activeCode = loadSavedCode().toUpperCase();
+
+    dropdown.innerHTML = availableVouchers.map((v) => {
+      const minOrder = Number(v.minOrderValue || 0);
+      const isEligible = orderAmount >= minOrder && orderAmount > 0;
+      const isSelected = activeCode === v.code;
+      const missingAmount = Math.max(0, minOrder - orderAmount);
+
+      const badgeText = isSelected
+        ? "Đang áp dụng"
+        : isEligible
+          ? formatBenefitLabel(v)
+          : `Mua thêm ${formatMoney(missingAmount)}`;
+
+      const metaParts = [];
+      if (minOrder > 0) metaParts.push(`Đơn từ ${formatMoney(minOrder)}`);
+      if (v.audience && v.audience !== "Tất cả") metaParts.push(`Đối tượng: ${v.audience}`);
+      if (v.endDate) metaParts.push(`HSD: ${v.endDate}`);
+
+      return `
+        <button
+          type="button"
+          class="cart-voucher__option ${isEligible ? "" : "is-disabled"} ${isSelected ? "is-selected" : ""}"
+          role="option"
+          aria-selected="${isSelected}"
+          data-voucher-code="${escapeHTML(v.code)}"
+          data-eligible="${isEligible}"
+        >
+          <div class="cart-voucher__option-top">
+            <span class="cart-voucher__code">${escapeHTML(v.code)}</span>
+            <span class="cart-voucher__badge">${escapeHTML(badgeText)}</span>
+          </div>
+          <p class="cart-voucher__desc">${escapeHTML(v.description || formatBenefitLabel(v))}</p>
+          ${metaParts.length ? `<p class="cart-voucher__meta">${escapeHTML(metaParts.join(" · "))}</p>` : ""}
+        </button>
+      `;
+    }).join("");
+  }
+
+  async function loadAvailableVouchers() {
+    if (typeof window.apiRequest !== "function") return;
+    try {
+      const data = await window.apiRequest("/vouchers");
+      availableVouchers = Array.isArray(data?.vouchers) ? data.vouchers : [];
+      vouchersLoaded = true;
+      if (dropdown && !dropdown.hidden) {
+        renderDropdownOptions();
+      }
+    } catch (error) {
+      vouchersLoaded = true;
+      console.warn("Không tải được danh sách voucher:", error.message);
+      if (dropdown && !dropdown.hidden) {
+        renderDropdownOptions();
+      }
+    }
+  }
+
+  // ---------- Hiển thị trạng thái áp mã ----------
 
   function showMessage(text, state) {
     message.textContent = text;
@@ -81,21 +185,21 @@
     finalRow.hidden = false;
     removeButton.hidden = false;
     input.value = data.voucher.code;
+    if (dropdown && !dropdown.hidden) renderDropdownOptions();
   }
 
   function renderCleared() {
     discountRow.hidden = true;
     finalRow.hidden = true;
     removeButton.hidden = true;
+    if (dropdown && !dropdown.hidden) renderDropdownOptions();
   }
 
   // ---------- Gọi API kiểm tra mã ----------
 
   async function checkVoucher(code) {
     const currentRequest = ++requestId;
-        const orderAmount = typeof getSelectedTotal === "function"
-      ? getSelectedTotal()
-      : (typeof getCartTotal === "function" ? getCartTotal() : 0);
+    const orderAmount = getCurrentOrderAmount();
 
     if (orderAmount <= 0) {
       renderCleared();
@@ -105,16 +209,18 @@
     setBusy(true);
 
     try {
-      const data = await window.apiRequest("/vouchers/validate", {method:"POST",body:{code,orderAmount}});
+      const data = await window.apiRequest("/vouchers/validate", {
+        method: "POST",
+        body: { code, orderAmount }
+      });
 
-      if (currentRequest !== requestId) return; // đã có lần kiểm tra mới hơn
+      if (currentRequest !== requestId) return;
 
       saveCode(data.voucher.code);
       renderApplied(data);
       showMessage(`Đã áp dụng mã ${data.voucher.code}: giảm ${formatMoney(data.discountAmount)}.`, "success");
     } catch (error) {
       if (currentRequest !== requestId) return;
-      // Không xác nhận được nên không giảm giá, nhưng giữ mã để thử lại sau
       renderCleared();
       if (error.status >= 400 && error.status < 500) clearCode();
       showMessage(error.message || "Không xác thực được mã giảm giá.", "error");
@@ -125,12 +231,47 @@
 
   // ---------- Thao tác của người dùng ----------
 
+  if (toggleButton) {
+    toggleButton.addEventListener("click", () => {
+      const willOpen = dropdown ? dropdown.hidden : false;
+      setDropdownOpen(willOpen);
+    });
+  }
+
+  if (dropdown) {
+    dropdown.addEventListener("click", (event) => {
+      const option = event.target.closest(".cart-voucher__option");
+      if (!option) return;
+
+      const code = option.dataset.voucherCode || "";
+      const isEligible = option.dataset.eligible === "true";
+
+      if (!isEligible) {
+        const found = availableVouchers.find((item) => item.code === code);
+        const minOrder = Number(found?.minOrderValue || 0);
+        showMessage(`Đơn hàng cần tối thiểu ${formatMoney(minOrder)} để dùng mã ${code}.`, "error");
+        return;
+      }
+
+      input.value = code;
+      setDropdownOpen(false);
+      checkVoucher(code);
+    });
+  }
+
+  document.addEventListener("click", (event) => {
+    if (voucherSection && !voucherSection.contains(event.target)) {
+      setDropdownOpen(false);
+    }
+  });
+
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+    setDropdownOpen(false);
     const code = input.value.trim().toUpperCase();
 
     if (!code) {
-      showMessage("Vui lòng nhập mã giảm giá.", "error");
+      showMessage("Vui lòng chọn hoặc nhập mã giảm giá.", "error");
       input.focus();
       return;
     }
@@ -139,18 +280,16 @@
   });
 
   removeButton.addEventListener("click", () => {
-    requestId += 1; // bỏ qua mọi kết quả đang chờ
+    requestId += 1;
     clearCode();
     renderCleared();
     input.value = "";
     setBusy(false);
     showMessage("Đã bỏ mã giảm giá.", "info");
-    input.focus();
   });
 
-  // Giỏ đổi (thêm/bớt/xóa, hoặc từ tab khác) thì kiểm tra lại mã theo tổng tiền mới,
-  // vì đơn tối thiểu hoặc mức giảm có thể đã thay đổi.
   function revalidate() {
+    if (dropdown && !dropdown.hidden) renderDropdownOptions();
     const code = loadSavedCode();
     if (code) checkVoucher(code);
   }
@@ -162,7 +301,8 @@
     }
   });
 
-  // Mở trang: nếu trước đó đã áp mã thì kiểm tra lại và hiện ra
+  // Khởi tạo
+  loadAvailableVouchers();
   const savedCode = loadSavedCode();
   if (savedCode) {
     input.value = savedCode;
