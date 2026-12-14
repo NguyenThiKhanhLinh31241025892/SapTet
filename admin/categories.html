@@ -4,47 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Quản lý Danh mục - Admin Sắp Tết</title>
-    <style>
-        :root { --red: #9e1b1e; --gold: #d4af37; --bg: #faf7f2; --border: #e5ddd0; --text: #2b2118; }
-        * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-        body { margin: 0; background: var(--bg); color: var(--text); }
-        header {
-            background: var(--red); color: #fff; padding: 14px 24px;
-            display: flex; justify-content: space-between; align-items: center;
-        }
-        header nav a { color: #fff; text-decoration: none; margin-left: 18px; font-weight: 500; opacity: 0.85; }
-        header nav a.active { opacity: 1; border-bottom: 2px solid var(--gold); padding-bottom: 4px; }
-        .container { max-width: 960px; margin: 24px auto; padding: 0 16px; }
-        .card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 18px; }
-        .form-row { display: flex; gap: 10px; flex-wrap: wrap; }
-        .form-row input { padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; flex: 1; }
-        .btn { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
-        .btn-primary { background: var(--red); color: #fff; }
-        .btn-secondary { background: #efe9df; color: var(--text); }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; font-size: 14px; }
-        th { background: #f5efe6; }
-        .badge { padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-        .badge-sys { background: #fef3c7; color: #92400e; }
-        .badge-active { background: #dcfce7; color: #166534; }
-        .badge-hidden { background: #f3f4f6; color: #4b5563; }
-    </style>
+    <meta name="theme-color" content="#701214">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/hover-motion.css">
+    <link rel="stylesheet" href="css/admin.css">
 </head>
-<body>
-    <header>
-        <div><strong>SẮP TẾT — QUẢN TRỊ HỆ THỐNG</strong></div>
-        <nav>
-            <a href="./products.html">Sản phẩm &amp; Combo</a>
-            <a href="./categories.html" class="active">Danh mục</a>
-            <a href="./promotions.html">Khuyến mãi</a>
-            <a href="./orders.html">Đơn hàng</a>
-            <a href="./users.html">Người dùng</a>
-            <a href="../index.html">Về trang bán hàng</a>
-        </nav>
-    </header>
-
-    <main class="container">
-        <div class="card">
+<body class="st-admin" data-admin-page="categories">
+<main class="container">
+        <div class="card st-glass-panel st-glass-panel--cream">
             <h3 style="margin-top:0; color:var(--red);">Thêm danh mục mới</h3>
             <form id="cat-create-form" class="form-row">
                 <input type="text" id="cat-name" placeholder="Tên danh mục (VD: Hạt dinh dưỡng)" required maxlength="50" />
@@ -53,7 +23,7 @@
             </form>
         </div>
 
-        <div class="card" style="padding:0; overflow-x:auto;">
+        <div class="card st-glass-panel st-glass-panel--cream" style="padding:0; overflow-x:auto;">
             <table>
                 <thead>
                     <tr>
@@ -138,5 +108,7 @@
         })();
     </script>
     <script src="../js/shared-ui.js"></script>
+        <script src="js/admin-shell.js"></script>
+    <script src="js/admin-ui.js"></script>
 </body>
 </html>
