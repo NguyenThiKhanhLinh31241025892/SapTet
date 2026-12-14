@@ -924,3 +924,27 @@
   align-items: center !important;
 }
 
+
+/* FIX: Ảnh sản phẩm phủ kín toàn bộ khung */
+.catalog-card__image.st-image-surface {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  padding: 0 !important;
+  margin: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.catalog-card__image.st-image-surface img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  object-fit: cover !important;
+  object-position: center;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0;
+}
