@@ -715,23 +715,29 @@
 }
 
 /* Trạng thái hình ảnh */
+/* Ảnh sản phẩm luôn hiển thị sắc nét ở mọi trạng thái.
+   Không dùng blur, grayscale hoặc opacity để xử lý trạng thái ảnh. */
 .detail-image-frame.is-loading img {
-  opacity: 0.25;
-  filter: blur(4px);
+  opacity: 1;
+  filter: drop-shadow(0 18px 18px rgba(69, 30, 20, 0.12));
 }
 
 .detail-image-frame.is-loaded img {
   opacity: 1;
+  filter: drop-shadow(0 18px 18px rgba(69, 30, 20, 0.12));
 }
 
 .detail-image-frame.is-fallback img {
   max-width: 240px;
   height: 220px;
-  opacity: 0.82;
+  opacity: 1;
+  filter: none;
 }
 
+/* Sản phẩm hết hàng vẫn giữ ảnh nguyên bản; trạng thái được thể hiện bằng badge. */
 .detail-image-frame.is-out-of-stock img {
-  filter: grayscale(0.65) opacity(0.72);
+  opacity: 1;
+  filter: drop-shadow(0 18px 18px rgba(69, 30, 20, 0.12));
 }
 
 .detail-image-badge {
@@ -1282,4 +1288,223 @@
 .detail-reviews__empty {
     color: #6f5a4d;
     font-style: italic;
+}
+
+/* ==========================================================
+   SẮP TẾT — PRODUCT DETAIL LAYOUT REBALANCE
+   Left: Product gallery + product details
+   Right: Purchase information
+========================================================== */
+
+/* Main two-column layout */
+.page-product-detail .detail-view {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(360px, 0.9fr);
+    align-items: start;
+    gap: clamp(24px, 3.2vw, 44px);
+}
+
+/* Left column */
+.page-product-detail .detail-gallery {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 0;
+}
+
+/* Product image */
+.page-product-detail .detail-image-frame {
+    width: 100%;
+    min-height: clamp(380px, 38vw, 490px);
+}
+
+.page-product-detail .detail-image-frame img {
+    max-width: 100%;
+    height: clamp(300px, 32vw, 400px);
+}
+
+/* Gallery note */
+.page-product-detail .detail-gallery-note {
+    margin: 12px 4px 20px;
+}
+
+/* Highlights — independent glass card */
+.page-product-detail .detail-highlights {
+    display: grid;
+    gap: 12px;
+    margin: 0 0 16px;
+    padding: 20px 22px;
+
+    border: 1px solid rgba(181, 5, 0, 0.13);
+    border-radius: 18px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255, 255, 255, 0.88),
+            rgba(255, 247, 243, 0.82)
+        );
+
+    box-shadow:
+        0 12px 30px rgba(95, 17, 12, 0.055),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+.page-product-detail .detail-highlight {
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+}
+
+.page-product-detail .detail-highlight__icon {
+    flex-basis: 26px;
+    width: 26px;
+    height: 26px;
+}
+
+/* Components — separate product composition card */
+.page-product-detail .detail-components {
+    margin: 0;
+    padding: 20px 22px;
+
+    border: 1px solid rgba(200, 161, 90, 0.42);
+    border-radius: 18px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255, 253, 248, 0.94),
+            rgba(255, 246, 235, 0.86)
+        );
+
+    box-shadow:
+        0 12px 30px rgba(95, 17, 12, 0.055),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+.page-product-detail .detail-components__header {
+    gap: 12px;
+}
+
+.page-product-detail .detail-components__header h2 {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.page-product-detail .detail-components__list {
+    gap: 9px;
+}
+
+.page-product-detail .detail-component-item {
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+    padding: 10px;
+    gap: 11px;
+}
+
+/* Right column — purchase panel */
+.page-product-detail .detail-information {
+    position: sticky;
+    top: 100px;
+    align-self: start;
+    min-width: 0;
+    width: 100%;
+    padding: clamp(24px, 2.5vw, 34px);
+    border-radius: 22px;
+}
+
+.page-product-detail .detail-information h1 {
+    font-size: clamp(27px, 2.7vw, 38px);
+}
+
+.page-product-detail .detail-description {
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.page-product-detail .detail-highlights {
+    /* Highlights are now in the left column */
+}
+
+.page-product-detail .detail-purchase {
+    max-width: none;
+    width: 100%;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+    .page-product-detail .detail-view {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 24px;
+    }
+
+    .page-product-detail .detail-information {
+        top: 84px;
+        padding: 22px;
+    }
+
+    .page-product-detail .detail-image-frame {
+        min-height: 360px;
+    }
+
+    .page-product-detail .detail-image-frame img {
+        height: 300px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+    .page-product-detail .detail-view {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 26px;
+    }
+
+    .page-product-detail .detail-information {
+        position: relative;
+        top: auto;
+        padding: 24px 20px;
+    }
+
+    .page-product-detail .detail-image-frame {
+        min-height: 350px;
+    }
+
+    .page-product-detail .detail-image-frame img {
+        height: 285px;
+    }
+
+    .page-product-detail .detail-highlights,
+    .page-product-detail .detail-components {
+        padding: 17px;
+        border-radius: 16px;
+    }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .page-product-detail .detail-highlights,
+    .page-product-detail .detail-components {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+
+
+/* FINAL IMAGE CLARITY OVERRIDE — product image must remain crisp */
+.page-product-detail .detail-image-frame img,
+.page-product-detail .detail-image-frame.is-loading img,
+.page-product-detail .detail-image-frame.is-loaded img,
+.page-product-detail .detail-image-frame.is-fallback img,
+.page-product-detail .detail-image-frame.is-out-of-stock img {
+  opacity: 1;
+  filter: drop-shadow(0 18px 18px rgba(69, 30, 20, 0.12));
+}
+
+.page-product-detail .detail-image-frame.is-fallback img {
+  filter: none;
 }
