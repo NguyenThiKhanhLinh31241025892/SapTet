@@ -1,3 +1,4 @@
+
 // SẮP TẾT — Combo catalog: API thật + lọc kết hợp + sắp xếp + giỏ hàng.
 "use strict";
 
@@ -65,15 +66,20 @@
 
   function setFilterOpen(open) {
     if (!filterSection || !filterToggle || !filterPanel) return;
+
     filterSection.classList.toggle("is-open", open);
     filterToggle.setAttribute("aria-expanded", String(open));
     filterPanel.inert = !open;
+
     const label = filterToggle.querySelector(".catalog-filter__toggle-label");
-    if (label) label.textContent = open ? "Thu gọn bộ lọc" : "Hiển thị tiêu chí";
+    if (label) {
+      label.textContent = open ? "Thu gọn bộ lọc" : "Hiển thị tiêu chí";
+    }
   }
 
   if (filterToggle && filterPanel && filterSection) {
     setFilterOpen(false);
+
     filterToggle.addEventListener("click", () => {
       setFilterOpen(filterToggle.getAttribute("aria-expanded") !== "true");
     });
@@ -81,9 +87,14 @@
 
   function populateSelect(select, values, placeholder) {
     if (!select) return;
+
     const current = select.value;
+
     select.innerHTML = `<option value="">${escapeHTML(placeholder)}</option>`;
-    [...new Set(values.filter(value => value !== null && value !== undefined && value !== ""))]
+
+    [...new Set(values.filter(
+      value => value !== null && value !== undefined && value !== ""
+    ))]
       .sort((a, b) => String(a).localeCompare(String(b), "vi"))
       .forEach(value => {
         const option = document.createElement("option");
@@ -91,7 +102,10 @@
         option.textContent = String(value);
         select.appendChild(option);
       });
-    if ([...select.options].some(option => option.value === current)) select.value = current;
+
+    if ([...select.options].some(option => option.value === current)) {
+      select.value = current;
+    }
   }
 
   function populateFilters() {
@@ -99,6 +113,11 @@
     populateSelect(tasteInput, combos.map(p => p.taste), "Tất cả phong cách");
     populateSelect(recipientInput, combos.map(p => p.recipient), "Tất cả đối tượng");
   }
+
+  // =========================================================
+  // 1. RENDER PRODUCT CARDS
+  // Đã gộp trải nghiệm xem 3D vào trang chi tiết sản phẩm.
+  // =========================================================
 
   function renderProducts(list) {
     if (!list.length) {
@@ -119,45 +138,66 @@
       const id = escapeHTML(productId);
       const name = escapeHTML(product.name);
       const category = escapeHTML(product.category || "Hộp quà Tết");
-      const image = PRODUCT_THUMBNAILS[code] || product.imageUrl || product.image;
+
+      const image =
+        PRODUCT_THUMBNAILS[code] || product.imageUrl || product.image;
+
       const rating = Number(product.rating);
       const hasRating = Number.isFinite(rating) && rating > 0;
       const discount = Number(product.discountPercent) || 0;
-      const detailURL = `product-detail.html?id=${encodeURIComponent(productId)}`;
-      const has3DModel = /^CB-00[1-6]$/.test(code);
 
-      const threeDButton = has3DModel ? `
-        <button type="button" class="st-btn st-btn--outline st-btn--sm catalog-card__3d"
-          data-view-3d data-product-code="${escapeHTML(code)}"
-          aria-label="Xem mô hình 3D ${name}">
-          <span aria-hidden="true">◇</span> Xem 3D
-        </button>` : "";
+      const detailURL =
+        `product-detail.html?id=${encodeURIComponent(productId)}`;
 
       return `
         <article class="catalog-card st-glass-card st-glass-card--wine st-hover-card"
           data-reveal="up" data-reveal-delay="${index % 4 + 1}">
-          <a class="catalog-card__image st-image-surface" href="${detailURL}"
+
+          <a class="catalog-card__image st-image-surface"
+            href="${detailURL}"
             aria-label="Xem chi tiết ${name}">
-            <img src="${escapeHTML(resolveImageURL(image))}" alt="${name}" loading="lazy">
+
+            <img
+              src="${escapeHTML(resolveImageURL(image))}"
+              alt="${name}"
+              loading="lazy">
           </a>
+
           <div class="catalog-card__body">
+
             <p class="catalog-card__tag">${category}</p>
+
             <h3>${name}</h3>
-            <p class="catalog-card__price">${formatVND(product.price)}</p>
+
+            <p class="catalog-card__price">
+              ${formatVND(product.price)}
+            </p>
+
             <div class="catalog-card__meta">
               <span class="catalog-card__rating">
-                ${hasRating ? `★ ${rating.toFixed(1)} / 5` : "Chưa có đánh giá"}
+                ${hasRating
+                  ? `★ ${rating.toFixed(1)} / 5`
+                  : "Chưa có đánh giá"}
               </span>
-              ${discount > 0 ? `<span class="catalog-card__discount">Giảm ${discount}%</span>` : ""}
+
+              ${discount > 0
+                ? `<span class="catalog-card__discount">Giảm ${discount}%</span>`
+                : ""}
             </div>
+
             <div class="catalog-card__actions">
               <a class="st-btn st-btn--outline st-btn--sm catalog-card__link"
-                href="${detailURL}">Xem chi tiết →</a>
-              ${threeDButton}
+                href="${detailURL}">
+                Xem chi tiết →
+              </a>
             </div>
+
             <button type="button"
               class="st-btn st-btn--primary st-btn--md st-btn--full catalog-card__add"
-              data-add-cart="${id}">Thêm vào giỏ hàng</button>
+              data-add-cart="${id}">
+              Thêm vào giỏ hàng
+            </button>
+
           </div>
         </article>`;
     }).join("");
@@ -167,41 +207,77 @@
     }
   }
 
+  // =========================================================
+  // 2. FILTER & SORT
+  // =========================================================
+
   function applyFilters() {
     const keyword = normalizeText(searchInput.value);
     const category = categoryInput.value;
     const taste = tasteInput.value;
     const recipient = recipientInput.value;
-    const minPrice = minPriceInput.value === "" ? null : Number(minPriceInput.value);
-    const maxPrice = maxPriceInput.value === "" ? null : Number(maxPriceInput.value);
-    const minRating = ratingInput.value === "" ? null : Number(ratingInput.value);
+
+    const minPrice =
+      minPriceInput.value === "" ? null : Number(minPriceInput.value);
+
+    const maxPrice =
+      maxPriceInput.value === "" ? null : Number(maxPriceInput.value);
+
+    const minRating =
+      ratingInput.value === "" ? null : Number(ratingInput.value);
+
     const promotion = promotionInput.value;
 
     let filtered = combos.filter(product => {
       const price = Number(product.price) || 0;
       const rating = Number(product.rating);
       const discount = Number(product.discountPercent) || 0;
+
       return normalizeText(product.name).includes(keyword) &&
         (!category || product.category === category) &&
         (!taste || product.taste === taste) &&
         (!recipient || product.recipient === recipient) &&
         (minPrice === null || price >= minPrice) &&
         (maxPrice === null || price <= maxPrice) &&
-        (minRating === null || (Number.isFinite(rating) && rating >= minRating)) &&
-        (!promotion || (promotion === "yes" ? discount > 0 : discount <= 0));
+        (minRating === null ||
+          (Number.isFinite(rating) && rating >= minRating)) &&
+        (!promotion ||
+          (promotion === "yes" ? discount > 0 : discount <= 0));
     });
 
     switch (sortInput.value) {
-      case "price_asc": filtered.sort((a, b) => Number(a.price) - Number(b.price)); break;
-      case "price_desc": filtered.sort((a, b) => Number(b.price) - Number(a.price)); break;
-      case "rating_desc": filtered.sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0)); break;
-      case "name_asc": filtered.sort((a, b) => String(a.name).localeCompare(String(b.name), "vi")); break;
+      case "price_asc":
+        filtered.sort((a, b) => Number(a.price) - Number(b.price));
+        break;
+
+      case "price_desc":
+        filtered.sort((a, b) => Number(b.price) - Number(a.price));
+        break;
+
+      case "rating_desc":
+        filtered.sort(
+          (a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0)
+        );
+        break;
+
+      case "name_asc":
+        filtered.sort(
+          (a, b) => String(a.name).localeCompare(String(b.name), "vi")
+        );
+        break;
     }
 
     renderProducts(filtered);
-    results.textContent = `Hiển thị ${filtered.length}/${combos.length} hộp quà`;
+
+    results.textContent =
+      `Hiển thị ${filtered.length}/${combos.length} hộp quà`;
+
     notice.textContent = "";
   }
+
+  // =========================================================
+  // 3. CLEAR FILTERS
+  // =========================================================
 
   function clearFilters() {
     searchInput.value = "";
@@ -213,69 +289,129 @@
     tasteInput.value = "";
     recipientInput.value = "";
     promotionInput.value = "";
+
     applyFilters();
   }
 
+  // =========================================================
+  // 4. LOAD COMBOS FROM API
+  // =========================================================
+
   async function loadCombosFromAPI() {
-    comboList.innerHTML = '<p class="catalog-empty">Đang tải danh sách hộp quà...</p>';
+    comboList.innerHTML =
+      '<p class="catalog-empty">Đang tải danh sách hộp quà...</p>';
+
     results.textContent = "";
+
     try {
       if (typeof window.apiRequest !== "function") {
-        throw new Error("Chưa nạp được API client. Kiểm tra api-config.js và api-client.js.");
+        throw new Error(
+          "Chưa nạp được API client. Kiểm tra api-config.js và api-client.js."
+        );
       }
-      const data = await window.apiRequest("/products?type=combo&limit=50");
+
+      const data = await window.apiRequest(
+        "/products?type=combo&limit=50"
+      );
+
       combos = Array.isArray(data?.items) ? data.items : [];
+
       populateFilters();
       applyFilters();
+
     } catch (error) {
       console.error("Lỗi API danh sách Combo:", error);
+
       comboList.innerHTML = `
         <div class="catalog-empty">
           <h3>Không tải được danh sách hộp quà</h3>
-          <p>${escapeHTML(error.message || "Không kết nối được với máy chủ.")}</p>
-          <button type="button" class="catalog-empty__button" data-retry-load>Thử tải lại</button>
+          <p>
+            ${escapeHTML(error.message || "Không kết nối được với máy chủ.")}
+          </p>
+          <button type="button"
+            class="catalog-empty__button"
+            data-retry-load>
+            Thử tải lại
+          </button>
         </div>`;
+
       results.textContent = "Không thể tải danh sách hộp quà.";
     }
   }
 
+  // =========================================================
+  // 5. EVENT LISTENERS
+  // =========================================================
+
   [
-    [searchInput, "input"], [categoryInput, "change"], [sortInput, "change"],
-    [minPriceInput, "input"], [maxPriceInput, "input"],
-    [ratingInput, "change"], [tasteInput, "change"],
-    [recipientInput, "change"], [promotionInput, "change"]
-  ].forEach(([element, eventName]) => element.addEventListener(eventName, applyFilters));
+    [searchInput, "input"],
+    [categoryInput, "change"],
+    [sortInput, "change"],
+    [minPriceInput, "input"],
+    [maxPriceInput, "input"],
+    [ratingInput, "change"],
+    [tasteInput, "change"],
+    [recipientInput, "change"],
+    [promotionInput, "change"]
+  ].forEach(([element, eventName]) => {
+    element.addEventListener(eventName, applyFilters);
+  });
 
   clearButton.addEventListener("click", clearFilters);
+
+  // =========================================================
+  // 6. ADD TO CART
+  // =========================================================
 
   comboList.addEventListener("click", event => {
     if (event.target.closest("[data-empty-clear]")) {
       clearFilters();
       return;
     }
+
     if (event.target.closest("[data-retry-load]")) {
       loadCombosFromAPI();
       return;
     }
+
     const button = event.target.closest("button[data-add-cart]");
     if (!button) return;
+
     const id = button.dataset.addCart;
+
     if (typeof window.addToCart !== "function") {
-      notice.textContent = "Chưa nạp được chức năng giỏ hàng. Vui lòng thử lại.";
+      notice.textContent =
+        "Chưa nạp được chức năng giỏ hàng. Vui lòng thử lại.";
       return;
     }
+
     const ok = window.addToCart(id);
-    const chosen = combos.find(product => String(product.code || product.id) === id);
+
+    const chosen = combos.find(
+      product => String(product.code || product.id) === id
+    );
+
     if (ok && chosen) {
-      if (window.SapTetUI && typeof window.SapTetUI.toast === "function") {
-        window.SapTetUI.toast({ message: `Đã thêm ${chosen.name} vào giỏ hàng.`, type: "success" });
+      if (window.SapTetUI &&
+          typeof window.SapTetUI.toast === "function") {
+
+        window.SapTetUI.toast({
+          message: `Đã thêm ${chosen.name} vào giỏ hàng.`,
+          type: "success"
+        });
+
       } else {
-        notice.textContent = `Đã thêm ${chosen.name} vào giỏ hàng.`;
+        notice.textContent =
+          `Đã thêm ${chosen.name} vào giỏ hàng.`;
       }
+
     } else {
-      notice.textContent = "Không thể thêm sản phẩm vào giỏ hàng.";
+      notice.textContent =
+        "Không thể thêm sản phẩm vào giỏ hàng.";
     }
   });
 
+  // Khởi chạy
   loadCombosFromAPI();
+
 })();

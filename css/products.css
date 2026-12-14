@@ -895,3 +895,56 @@
         transition: none !important;
     }
 }
+
+/* FIX: Hai nút trong product card có cùng chiều rộng */
+.catalog-card .catalog-card__actions {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  width: 100% !important;
+  gap: 0 !important;
+}
+
+.catalog-card .catalog-card__actions > .catalog-card__link {
+  display: flex !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  flex: none !important;
+  box-sizing: border-box !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+.catalog-card .catalog-card__add {
+  display: flex !important;
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+
+/* FIX: Ảnh sản phẩm phủ kín toàn bộ khung */
+.catalog-card__image.st-image-surface {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  padding: 0 !important;
+  margin: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.catalog-card__image.st-image-surface img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  object-fit: cover !important;
+  object-position: center;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0;
+}
