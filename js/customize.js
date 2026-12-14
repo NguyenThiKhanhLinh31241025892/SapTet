@@ -143,13 +143,13 @@
   const customResults = document.querySelector("#custom-results");
   const emptyState = document.querySelector(".products-panel .empty-state");
   const CATEGORY_BY_RADIO = {
-  "f-all": null,
-  "f-banh": ["Mứt"],
-  "f-tra": ["Trà"],
-  "f-hat": ["Hạt"],
-  "f-uong": ["Bánh", "Kẹo"],
-  "f-khac": ["Trái cây sấy"]
-};
+    "f-all": null,
+    "f-banh": ["Mứt"],
+    "f-tra": ["Trà"],
+    "f-hat": ["Hạt"],
+    "f-uong": ["Bánh", "Kẹo"],
+    "f-khac": ["Trái cây sấy"]
+  };
   function normalizeText(value) {
     return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .replace(/đ/g, "d").replace(/Đ/g, "D").toLocaleLowerCase("vi-VN").trim();
@@ -211,9 +211,13 @@
       const label = document.querySelector(`label[for="${input.id}"]`);
       if (!label) return;
       const nameEl = label.querySelector(".box-name");
-      const priceEl = label.querySelector(".box-price");
       if (nameEl) nameEl.textContent = box.name;
-      if (priceEl) priceEl.textContent = formatVND(box.price);
+      const thumb = label.querySelector("img");
+      if (thumb && box.image) {
+        thumb.src = box.image;
+        thumb.alt = box.name;
+        thumb.onerror = () => { thumb.onerror = null; thumb.src = "images/logo-sap-tet.png"; };
+      }
     });
   }
 
@@ -305,17 +309,85 @@
       { label: "Từ trên xuống", url: `images/showcase/topdown/${box.id}.png` }
     ];
   }
+  const angleProbe = new Map();
 
-  function renderAngle() {
+  function probeImage(url) {
+    if (angleProbe.has(url)) {
+      return Promise.resolve(angleProbe.get(url));
+    }
+
+    return new Promise((resolve) => {
+      const im = new Image();
+
+      im.onload = () => {
+        angleProbe.set(url, true);
+        resolve(true);
+      };
+
+      im.onerror = () => {
+        angleProbe.set(url, false);
+        resolve(false);
+      };
+
+      im.src = url;
+    });
+  }
+
+  async function renderAngle() {
     const img = $("#box-angle-img");
     const box = getSelectedBox();
+
     if (!img || !box) return;
-    const angle = boxAngles(box)[angleIndex];
-    img.onerror = () => { img.onerror = null; img.src = box.image; }; // thiếu ảnh -> ảnh hộp chính
-    img.src = angle.url;
-    img.alt = `${box.name} - ${angle.label}`;
+
+    const angles = boxAngles(box);
+    const ok = await Promise.all(angles.map((a) => probeImage(a.url)));
+
+    if (getSelectedBox() !== box) return;
+
+    const available = angles
+      .map((_, i) => (ok[i] ? i : -1))
+      .filter((i) => i >= 0);
+
+    if (!available.includes(angleIndex)) {
+      angleIndex = available.length ? available[0] : 0;
+    }
+
+    const chain = [
+      ok[angleIndex] ? angles[angleIndex].url : "",
+      box.image,
+      "images/logo-sap-tet.png"
+    ].filter(Boolean);
+
+    let step = 0;
+
+    img.onerror = () => {
+      step += 1;
+
+      if (step < chain.length) {
+        img.src = chain[step];
+      } else {
+        img.onerror = null;
+      }
+    };
+
+    img.src = chain[0];
+    img.alt = ok[angleIndex]
+      ? `${box.name} - ${angles[angleIndex].label}`
+      : box.name;
+
+    const tabs = $(".angle-tabs");
+
+    if (tabs) {
+      tabs.hidden = available.length < 2;
+    }
+
     document.querySelectorAll("[data-angle]").forEach((button) => {
-      const active = Number(button.dataset.angle) === angleIndex;
+      const idx = Number(button.dataset.angle);
+
+      button.hidden = !ok[idx];
+
+      const active = idx === angleIndex;
+
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", String(active));
     });
@@ -583,7 +655,7 @@
   function updateSummary() {
     const totals = getTotals();
     pickedCountEl.textContent = totals.count;
-    boxLabelEl.textContent = totals.box ? `${totals.box.name} (${formatVND(totals.boxPrice)})` : "Chưa chọn";
+    boxLabelEl.textContent = totals.box ? totals.box.name : "Chưa chọn";
     itemsTotalEl.textContent = formatVND(totals.itemsTotal);
     pickedTotalEl.textContent = formatVND(totals.grandTotal);
     updateBudgetStatus(totals.grandTotal);

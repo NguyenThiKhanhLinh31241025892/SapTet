@@ -194,7 +194,14 @@
             img.addEventListener("error", () => img.remove());
             const text = document.createElement("div");
             text.className = "sc-card-text";
-            text.textContent = data.message || "";
+            if (data.message) {
+                const msg = document.createElement("span");
+                msg.className = "sc-card-text__msg";
+                const len = [...data.message].length;
+                msg.dataset.size = len <= 60 ? "l" : len <= 140 ? "m" : "s";
+                msg.textContent = data.message;
+                text.appendChild(msg);
+            }
             wrap.append(img, text);
             const title = document.createElement("strong");
             title.textContent = data.message ? data.card.name : `${data.card.name} (chưa có lời chúc)`;
