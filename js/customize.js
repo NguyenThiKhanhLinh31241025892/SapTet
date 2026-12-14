@@ -29,13 +29,13 @@
 
   // Class lọc danh mục đang dùng trong customize.css (bộ lọc vẫn là CSS thuần).
   const CATEGORY_CLASS = {
-    "Mứt Tết": "cat-banh",
-    "Trà & mật ong": "cat-tra",
-    "Hạt dinh dưỡng": "cat-hat",
-    "Bánh kẹo": "cat-uong",
+    "Mứt": "cat-banh",
+    "Trà": "cat-tra",
+    "Hạt": "cat-hat",
+    "Bánh": "cat-uong",
+    "Kẹo": "cat-uong",
     "Trái cây sấy": "cat-khac"
   };
-
   const grid = document.querySelector("#product-grid");
   const pickedCountEl = document.querySelector("#picked-count");
   const boxLabelEl = document.querySelector("#box-label");
@@ -143,14 +143,13 @@
   const customResults = document.querySelector("#custom-results");
   const emptyState = document.querySelector(".products-panel .empty-state");
   const CATEGORY_BY_RADIO = {
-    "f-all": null,
-    "f-banh": "Mứt Tết",
-    "f-tra": "Trà & mật ong",
-    "f-hat": "Hạt dinh dưỡng",
-    "f-uong": "Bánh kẹo",
-    "f-khac": "Trái cây sấy"
-  };
-
+  "f-all": null,
+  "f-banh": ["Mứt"],
+  "f-tra": ["Trà"],
+  "f-hat": ["Hạt"],
+  "f-uong": ["Bánh", "Kẹo"],
+  "f-khac": ["Trái cây sấy"]
+};
   function normalizeText(value) {
     return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .replace(/đ/g, "d").replace(/Đ/g, "D").toLocaleLowerCase("vi-VN").trim();
@@ -172,7 +171,7 @@
       if (!card) return;
       grid.appendChild(card);
       const visible = normalizeText(product.name).includes(search) &&
-        (!selectedCategory || product.category === selectedCategory);
+        (!selectedCategory || selectedCategory.includes(product.category))
       card.hidden = !visible;
       card.style.display = visible ? "" : "none";
       if (visible) matched++;
@@ -492,6 +491,27 @@
       ? `Đã thêm. Còn ${formatVND(remaining)} trong ngân sách.`
       : `Đã thêm. Vượt ngân sách ${formatVND(-remaining)}.`, remaining < 0);
   }
+  /* ===== Showcase 2D ===== */
+  function refreshShowcase() {
+    if (!window.Showcase2D) return;
+    const box = getSelectedBox();
+    const dims = box && boxDims.get(box.id);
+    const entries = [];
+    quantities.forEach((qty, id) => {
+      const p = findItem(id);
+      if (p) entries.push({ id, name: p.name, w: p.size.w, d: p.size.d, qty });
+    });
+    const card = getSelectedCard();
+    window.Showcase2D.render({
+      box: box && dims ? { id: box.id, name: box.name, width: dims.width, depth: dims.depth } : null,
+      entries,
+      card: card ? { id: card.id, name: card.name } : null,
+      message: card ? cardMessageEl.value.trim() : ""
+    }, {
+      onChange: (id, delta) => setQuantity(id, getQuantity(id) + delta),
+      onClear: (id) => setQuantity(id, 0)
+    });
+  }
   /* ===== Tính tổng ===== */
 
   function getTotals() {
@@ -568,6 +588,7 @@
     pickedTotalEl.textContent = formatVND(totals.grandTotal);
     updateBudgetStatus(totals.grandTotal);
     saveDraft();
+    refreshShowcase();
   }
 
   /* ===== Thao tác chọn ===== */

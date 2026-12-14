@@ -97,6 +97,13 @@
             <button type="button" class="angle-btn" data-angle="2" aria-pressed="false">Từ trên xuống</button>
           </div>
         </div>
+        <div class="showcase-2d" id="showcase-2d">
+          <h3 class="showcase-2d__title">Xem trước hộp từ trên xuống</h3>
+          <div class="showcase-2d__fillers" id="showcase-fillers" role="group" aria-label="Màu giấy lót"></div>
+          <div class="showcase-2d__stage" id="showcase-stage"></div>
+          <div class="showcase-2d__info" id="showcase-info" hidden></div>
+          <p class="showcase-2d__hint" id="showcase-hint" role="status" aria-live="polite"></p>
+        </div>
 
         <div class="summary-box">
           <p>Số món đã chọn: <strong id="picked-count">0</strong></p>
@@ -158,10 +165,10 @@
 
         <div class="filter-tabs" role="tablist" aria-label="Lọc theo danh mục">
           <label class="tab" for="f-all">Tất cả</label>
-          <label class="tab" for="f-banh">Mứt Tết</label>
-          <label class="tab" for="f-tra">Trà &amp; mật ong</label>
-          <label class="tab" for="f-hat">Hạt dinh dưỡng</label>
-          <label class="tab" for="f-uong">Bánh kẹo</label>
+          <label class="tab" for="f-banh">Mứt</label>
+          <label class="tab" for="f-tra">Trà</label>
+          <label class="tab" for="f-hat">Hạt</label>
+          <label class="tab" for="f-uong">Bánh &amp; kẹo</label>
           <label class="tab" for="f-khac">Trái cây sấy</label>
         </div>
 
@@ -288,6 +295,7 @@
   <script src="js/cart-storage.js"></script>
   <script src="js/shared-ui.js"></script>
   <script src="js/cart.js"></script>
+  <script src="js/showcase-2d.js"></script>
   <script src="js/customize.js"></script>
   <script defer src="js/account.js"></script>
 </body>

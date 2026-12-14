@@ -656,3 +656,23 @@ a:focus-visible, .btn:focus-visible, select:focus-visible, input:focus-visible {
   -webkit-text-fill-color: #999;
   opacity: 1;
 }
+.showcase-2d{margin:0 0 16px;padding:12px;border-radius:14px;background:#FFFDF8;border:1px solid rgba(200,161,90,.62);color:#3b1a14}
+.showcase-2d__title{margin:0 0 8px;font-size:.95rem;color:#741A16}
+.showcase-2d__fillers{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.sc-filler{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border:1px solid #d9c9a8;border-radius:999px;background:#fff;font:inherit;font-size:.75rem;color:#3b1a14;cursor:pointer}
+.sc-filler i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
+.sc-filler[aria-pressed="true"]{border-color:#B50500;box-shadow:0 0 0 2px rgba(181,5,0,.2);font-weight:700}
+.showcase-2d__stage svg{display:block;width:100%;height:auto}
+.sc-item{cursor:pointer}
+.sc-item:focus{outline:none}
+.sc-item:hover rect.sc-tile,.sc-item:focus-visible rect.sc-tile,.sc-item.is-selected rect.sc-tile{stroke:#B50500;stroke-width:.5}
+.showcase-2d__info{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;margin-top:10px;padding:10px;border-radius:10px;background:#FFF9EE}
+.showcase-2d__info img{width:64px;height:64px;object-fit:contain;border-radius:8px;background:#fff}
+.showcase-2d__info strong{display:block;font-size:.85rem}
+.showcase-2d__info .sc-info-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:.8rem}
+.showcase-2d__info button{padding:4px 10px;border:1px solid #E1BF78;border-radius:8px;background:#F4D895;color:#681216;font:inherit;font-weight:700;cursor:pointer}
+.showcase-2d__hint{margin:8px 0 0;font-size:.8rem;color:#5b3a2a}
+.showcase-2d__info.is-card{display:block;text-align:center}
+.sc-card-preview{position:relative;width:min(240px,100%);margin:0 auto 6px}
+.sc-card-preview img{display:block;width:100%;height:auto;border-radius:8px}
+.sc-card-text{position:absolute;left:14%;right:14%;top:28%;bottom:18%;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.72rem;line-height:1.35;color:#7a1f2b;font-style:italic;white-space:pre-wrap}
