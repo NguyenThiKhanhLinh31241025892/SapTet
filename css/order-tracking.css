@@ -1,0 +1,33 @@
+.ot-page{max-width:900px;margin:0 auto;padding:32px 20px 72px}
+.ot-page h1{color:#7A1713;text-align:center;margin-bottom:16px}
+.ot-card{background:#FFFDF8;border:1px solid rgba(200,161,90,.62);border-radius:18px;padding:22px;margin-bottom:18px;box-shadow:0 12px 28px rgba(91,17,12,.08)}
+.ot-banner{padding:12px 16px;border-radius:12px;font-weight:600;margin-bottom:16px}
+.ot-banner[data-kind="success"]{background:#E8F3E2;color:#2E5A2E}
+.ot-banner[data-kind="error"]{background:#FDE9E7;color:#B50500}
+.ot-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}
+.ot-head h2{margin:0;color:#741A16}
+.ot-head span{font-size:.85rem;color:#806B5E}
+.ot-status{padding:6px 14px;border-radius:999px;background:#F4D895;color:#681216!important;font-weight:700}
+.ot-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px}
+.ot-grid h3{margin:0 0 4px;font-size:.9rem;color:#741A16}
+.ot-grid p{margin:0 0 10px;font-size:.9rem;line-height:1.5}
+.ot-items{list-style:none;margin:0;padding:0;border-top:1px solid #ead9cc}
+.ot-item{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid #ead9cc}
+.ot-item img{width:64px;height:64px;object-fit:contain;border-radius:8px;background:#fff}
+.ot-item strong{display:block}
+.ot-item span{font-size:.85rem;color:#806B5E}
+.ot-contents{margin:6px 0 0;padding-left:18px;font-size:.82rem;color:#5b3a2a}
+.ot-card-note{margin:6px 0 0;font-size:.82rem;color:#5b3a2a}
+.ot-card-note em{display:block;white-space:pre-wrap}
+.ot-totals{margin:14px 0 0}
+.ot-totals div{display:flex;justify-content:space-between;padding:6px 0}
+.ot-total{font-size:1.1rem;font-weight:800;color:#A9160D}
+.ot-note{font-size:.85rem;color:#5b3a2a}
+.ot-form{display:grid;gap:12px}
+.ot-form label{display:grid;gap:4px;font-size:.9rem;font-weight:600}
+.ot-form input{height:42px;padding:0 12px;border:1px solid #d9c9a8;border-radius:8px;font:inherit}
+.ot-btn{min-height:44px;padding:0 20px;border:0;border-radius:10px;background:#B50500;color:#FFFDF8;font:inherit;font-weight:700;cursor:pointer}
+.ot-btn:disabled{opacity:.5;cursor:not-allowed}
+.ot-error{color:#B50500;font-weight:600}
+.ot-loading{color:#806B5E}
+@media (max-width:640px){.ot-grid{grid-template-columns:1fr}.ot-item{grid-template-columns:48px 1fr}.ot-item b{grid-column:2}}

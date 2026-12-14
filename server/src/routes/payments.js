@@ -3,32 +3,10 @@ const express = require("express");
 const crypto = require("node:crypto");
 const router = express.Router();
 const { createVnpayPaymentUrl, verifyAndProcessVnpayCallback } = require("../services/payments");
-
-function optionalAuth(req, res, next) {
-    const authHeader = req.headers.authorization || "";
-    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
-    if (!token) {
-        req.user = null;
-        return next();
-    }
-    try {
-        const parts = token.split(".");
-        if (parts.length !== 3) return next();
-        const [headerB64, payloadB64, signatureB64] = parts;
-        const secret = process.env.JWT_SECRET || "sap_tet_secret_key";
-        const expectedSig = crypto.createHmac("sha256", secret).update(`${headerB64}.${payloadB64}`).digest("base64url");
-        if (signatureB64 !== expectedSig) return next();
-        const payload = JSON.parse(Buffer.from(payloadB64, "base64url").toString("utf8"));
-        const uid = payload.user_id || payload.id || payload.sub;
-        req.user = uid ? { ...payload, user_id: Number(uid) } : null;
-    } catch {
-        req.user = null;
-    }
-    return next();
-}
+const { optionalOrderAuth: optionalAuth, csrfIfLoggedIn } = require("../middleware/order-auth");
 
 // POST /api/payments/vnpay-create
-router.post("/vnpay-create", optionalAuth, async (req, res) => {
+router.post("/vnpay-create", optionalAuth, csrfIfLoggedIn, async (req, res) => {
     try {
         const orderId = Number(req.body?.orderId);
         if (!Number.isInteger(orderId) || orderId < 1) {
@@ -95,7 +73,6 @@ router.get("/vnpay-mock", (req, res) => {
     const orderCode = `ST-${String(txnRef.split("_")[0]).padStart(6, "0")}`;
 
     // Ảnh mã QR VietQR động tự điền đúng số tiền & nội dung mã đơn từ MySQL
-    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${encodeURIComponent(successUrl)}`;
     function buildCallbackUrl(responseCode) {
         const cbParams = {
             vnp_Amount: String(amountVnd * 100),
@@ -119,6 +96,8 @@ router.get("/vnpay-mock", (req, res) => {
 
     const successUrl = buildCallbackUrl("00");
     const cancelUrl = buildCallbackUrl("24");
+
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${encodeURIComponent(successUrl)}`;
 
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     return res.send(`<!doctype html>
