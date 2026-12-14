@@ -32,6 +32,108 @@
     const chapters = Array.from(story.querySelectorAll("[data-story-chapter]"));
     const panels = Array.from(story.querySelectorAll("[data-story-panel]"));
     const progressLabel = story.querySelector("[data-story-progress]");
+
+    // Mobile uses a real three-slide carousel. Desktop keeps the original
+    // scroll-driven scrollytelling logic below without modification.
+    if (window.matchMedia("(max-width: 760px)").matches) {
+      let activeStep = 0;
+      const stage = story.querySelector(".story-stage");
+      const controls = document.createElement("div");
+      controls.className = "home-story__mobile-controls";
+      controls.setAttribute("aria-label", "Điều hướng câu chuyện Sắp Tết");
+
+      const prev = document.createElement("button");
+      prev.type = "button";
+      prev.className = "home-story__mobile-arrow home-story__mobile-arrow--prev";
+      prev.setAttribute("aria-label", "Xem phần trước");
+      prev.setAttribute("title", "Xem phần trước");
+      prev.textContent = "←";
+
+      const dots = document.createElement("div");
+      dots.className = "home-story__mobile-dots";
+
+      const next = document.createElement("button");
+      next.type = "button";
+      next.className = "home-story__mobile-arrow home-story__mobile-arrow--next";
+      next.setAttribute("aria-label", "Xem phần tiếp theo");
+      next.setAttribute("title", "Xem phần tiếp theo");
+      next.textContent = "→";
+
+      const dotButtons = chapters.map((chapter, index) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "home-story__mobile-dot";
+        dot.setAttribute("aria-label", `Xem phần ${index + 1}`);
+        dot.addEventListener("click", () => setStep(index));
+        dots.appendChild(dot);
+        return dot;
+      });
+
+      controls.append(prev, dots, next);
+      const pin = story.querySelector(".home-story__pin");
+      const previousControls = pin?.querySelector(".home-story__mobile-controls");
+      previousControls?.remove();
+      if (pin) pin.appendChild(controls);
+
+      function setStep(index) {
+        activeStep = Math.max(0, Math.min(chapters.length - 1, index));
+        story.dataset.step = String(activeStep);
+        story.style.setProperty("--story-progress", (activeStep / Math.max(1, chapters.length - 1)).toFixed(3));
+
+        chapters.forEach((chapter, i) => {
+          const active = i === activeStep;
+          chapter.classList.toggle("is-active", active);
+          chapter.setAttribute("aria-hidden", String(!active));
+        });
+        panels.forEach((panel, i) => {
+          const active = i === activeStep;
+          panel.classList.toggle("is-active", active);
+          panel.setAttribute("aria-hidden", String(!active));
+          panel.inert = !active;
+        });
+        dotButtons.forEach((dot, i) => {
+          const active = i === activeStep;
+          dot.classList.toggle("is-active", active);
+          dot.setAttribute("aria-current", active ? "step" : "false");
+        });
+        if (progressLabel) {
+          const label = `0${activeStep + 1}`;
+          progressLabel.textContent = label;
+          progressLabel.classList.remove("is-ticking");
+          void progressLabel.offsetWidth;
+          progressLabel.classList.add("is-ticking");
+        }
+        prev.disabled = activeStep === 0;
+        next.disabled = activeStep === chapters.length - 1;
+      }
+
+      prev.addEventListener("click", () => setStep(activeStep - 1));
+      next.addEventListener("click", () => setStep(activeStep + 1));
+
+      let startX = 0;
+      let startY = 0;
+      const swipeSurface = stage || pin;
+      if (swipeSurface) {
+        swipeSurface.addEventListener("touchstart", event => {
+          const touch = event.changedTouches && event.changedTouches[0];
+          if (!touch) return;
+          startX = touch.clientX;
+          startY = touch.clientY;
+        }, { passive: true });
+        swipeSurface.addEventListener("touchend", event => {
+          const touch = event.changedTouches && event.changedTouches[0];
+          if (!touch) return;
+          const dx = touch.clientX - startX;
+          const dy = touch.clientY - startY;
+          if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+          setStep(activeStep + (dx < 0 ? 1 : -1));
+        }, { passive: true });
+      }
+
+      setStep(0);
+      return;
+    }
+
     let scheduled = false;
 
     const updateStory = () => {
