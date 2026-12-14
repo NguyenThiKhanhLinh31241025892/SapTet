@@ -70,24 +70,100 @@
       <div class="catalog-container">
         <h2>Khám phá các combo hộp quà</h2>
         <p class="catalog-subtitle">Tìm hộp quà theo tên, danh mục hoặc mức giá phù hợp.</p>
-        <div class="catalog-controls st-glass-panel st-glass-panel--cream" data-reveal="up" role="search"
-          aria-label="Tìm kiếm, lọc và sắp xếp hộp quà">
-          <label class="catalog-control"><span>Tìm theo tên</span>
-            <input id="combo-search" type="search" placeholder="Ví dụ: Phúc Lộc" autocomplete="off">
-          </label>
-          <label class="catalog-control"><span>Danh mục</span>
-            <select id="combo-category">
-              <option value="">Tất cả danh mục</option>
-            </select>
-          </label>
-          <label class="catalog-control"><span>Sắp xếp theo giá</span>
-            <select id="combo-sort">
-              <option value="default">Mặc định</option>
-              <option value="asc">Giá tăng dần</option>
-              <option value="desc">Giá giảm dần</option>
-            </select>
-          </label>
-        </div>
+        <section class="catalog-filter st-glass-panel st-glass-panel--cream"
+          aria-label="Bộ lọc sản phẩm">
+          <div class="catalog-controls catalog-controls--basic" role="search"
+            aria-label="Tìm kiếm, lọc danh mục và sắp xếp">
+            <label class="catalog-control">
+              <span>Tìm theo tên</span>
+              <input id="combo-search" type="search" placeholder="Ví dụ: Phúc Lộc" autocomplete="off">
+            </label>
+            <label class="catalog-control">
+              <span>Danh mục</span>
+              <select id="combo-category">
+                <option value="">Tất cả danh mục</option>
+              </select>
+            </label>
+            <label class="catalog-control">
+              <span>Sắp xếp theo giá</span>
+              <select id="combo-sort">
+                <option value="default">Mặc định</option>
+                <option value="price_asc">Giá tăng dần</option>
+                <option value="price_desc">Giá giảm dần</option>
+                <option value="rating_desc">Đánh giá cao nhất</option>
+                <option value="name_asc">Tên A–Z</option>
+              </select>
+            </label>
+          </div>
+
+          <button type="button" class="catalog-filter__toggle"
+            id="combo-filter-toggle" aria-expanded="false"
+            aria-controls="combo-filter-panel">
+            <span class="catalog-filter__toggle-copy">
+              <strong>Bộ lọc nâng cao</strong>
+              <small>Lọc theo giá, đánh giá, phong cách và khuyến mãi</small>
+            </span>
+            <span class="catalog-filter__toggle-action">
+              <span class="catalog-filter__toggle-label">Hiển thị tiêu chí</span>
+              <svg class="catalog-filter__chevron" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </span>
+          </button>
+
+          <div class="catalog-filter__collapse" id="combo-filter-panel" inert>
+            <div class="catalog-filter__inner">
+              <div class="catalog-controls catalog-controls--advanced">
+                <label class="catalog-control">
+                  <span>Giá từ (VNĐ)</span>
+                  <input id="combo-min-price" type="number" min="0" step="1000"
+                    placeholder="Giá thấp nhất">
+                </label>
+                <label class="catalog-control">
+                  <span>Đến giá (VNĐ)</span>
+                  <input id="combo-max-price" type="number" min="0" step="1000"
+                    placeholder="Giá cao nhất">
+                </label>
+                <label class="catalog-control">
+                  <span>Đánh giá tối thiểu</span>
+                  <select id="combo-rating">
+                    <option value="">Tất cả đánh giá</option>
+                    <option value="5">5 sao</option>
+                    <option value="4">Từ 4 sao</option>
+                    <option value="3">Từ 3 sao</option>
+                    <option value="2">Từ 2 sao</option>
+                    <option value="1">Từ 1 sao</option>
+                  </select>
+                </label>
+                <label class="catalog-control">
+                  <span>Phong cách / hương vị</span>
+                  <select id="combo-taste">
+                    <option value="">Tất cả phong cách</option>
+                  </select>
+                </label>
+                <label class="catalog-control">
+                  <span>Đối tượng nhận quà</span>
+                  <select id="combo-recipient">
+                    <option value="">Tất cả đối tượng</option>
+                  </select>
+                </label>
+                <label class="catalog-control">
+                  <span>Khuyến mãi</span>
+                  <select id="combo-promotion">
+                    <option value="">Tất cả sản phẩm</option>
+                    <option value="yes">Đang khuyến mãi</option>
+                    <option value="no">Không khuyến mãi</option>
+                  </select>
+                </label>
+                <div class="catalog-filter-actions">
+                  <button type="button" id="combo-clear-filters">Xóa tất cả bộ lọc</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
         <p id="combo-results" class="catalog-results" role="status" aria-live="polite"></p>
         <p id="combo-notice" class="catalog-notice" role="status" aria-live="polite"></p>
         <div class="catalog-grid" id="combo-list" aria-live="polite">
