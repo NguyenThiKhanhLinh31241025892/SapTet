@@ -45,22 +45,56 @@ const HOST = process.env.HOST ||
 app.disable("x-powered-by");
 
 // Danh sách Frontend được phép gọi API
-const allowedOrigins = (
-    process.env.FRONTEND_ORIGINS ||
-    "http://127.0.0.1:5500,http://127.0.0.1:3002,http://localhost:5500,http://localhost:3002"
+
+// ==========================================
+// CORS CONFIGURATION - SAP TET
+// ==========================================
+
+const defaultAllowedOrigins = [
+    // Production - GitHub Pages
+    "https://nguyenthikhanhlinh31241025892.github.io",
+
+    // Local development
+    "http://127.0.0.1:5500",
+    "http://127.0.0.1:3002",
+    "http://localhost:5500",
+    "http://localhost:3002"
+];
+
+// Đọc thêm các domain được khai báo trên Render
+const environmentOrigins = (
+    process.env.FRONTEND_ORIGINS || ""
 )
     .split(",")
     .map(origin => origin.trim())
     .filter(Boolean);
 
-app.locals.allowedOrigins = allowedOrigins;
+// Gộp danh sách, tránh trùng lặp
+const allowedOrigins = new Set([
+    ...defaultAllowedOrigins,
+    ...environmentOrigins
+]);
+
+app.locals.allowedOrigins = [...allowedOrigins];
 
 // Cấu hình CORS
 app.use(cors({
     origin: function (origin, callback) {
-        if (!origin || allowedOrigins.includes(origin)) {
+
+        // Cho phép request không có Origin
+        // Ví dụ: server-to-server hoặc health check
+        if (!origin) {
             return callback(null, true);
         }
+
+        if (allowedOrigins.has(origin)) {
+            return callback(null, true);
+        }
+
+        console.warn(
+            "[CORS] Blocked origin:",
+            origin
+        );
 
         return callback(null, false);
     },
@@ -82,6 +116,7 @@ app.use(cors({
         "X-CSRF-Token"
     ]
 }));
+
 
 // Cho phép API đọc dữ liệu JSON
 app.use(express.json({

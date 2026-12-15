@@ -48,15 +48,33 @@
 
         let response;
 
+
         try {
             response = await fetch(url, config);
-        } catch {
+
+        } catch (cause) {
+
+            // Ghi lại thông tin phục vụ debug
+            console.error("[SAP TET API] Network Error", {
+                requestURL: url,
+                frontendOrigin: window.location.origin,
+                errorMessage: cause?.message || String(cause),
+                suggestion:
+                    "Kiểm tra API URL, CORS và trạng thái Backend Render."
+            });
+
             const error = new Error(
-                "Không thể kết nối đến máy chủ."
+                "Không thể kết nối đến máy chủ. " +
+                "Vui lòng kiểm tra kết nối API hoặc thử lại sau."
             );
+
             error.code = "NETWORK_ERROR";
+            error.cause = cause;
+            error.requestUrl = url;
+
             throw error;
         }
+
 
         const result = await response.json()
             .catch(() => null);
@@ -71,8 +89,8 @@
             error.code =
                 result?.error?.code || "API_ERROR";
             // Trong api-client.js (ngay dưới dòng error.code = result?.error?.code || "API_ERROR";)
-error.detail = result?.error?.detail || null;
-error.fields = result?.error?.fields || null;
+            error.detail = result?.error?.detail || null;
+            error.fields = result?.error?.fields || null;
 
             if (response.status === 401) {
                 csrfToken = null;
