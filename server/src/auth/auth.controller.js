@@ -5,10 +5,18 @@ const {
 } = require("../middleware/auth.middleware");
 
 function cookieOptions() {
+    const isProduction =
+        process.env.NODE_ENV === "production";
+
     return {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
+
+        // Production chạy HTTPS trên Render
+        secure: isProduction,
+
+        // Cho phép Cookie sử dụng trong cross-site request
+        sameSite: isProduction ? "none" : "lax",
+
         path: "/"
     };
 }
