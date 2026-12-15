@@ -77,14 +77,14 @@
     if (!mount) return;
     const user = readUser();
     if (!user || !user.name) {
-      mount.innerHTML = `<a class="login-link account-login-link" href="login.html">${icon}<span class="login-text">Đăng nhập / Đăng ký</span></a>`;
+      mount.innerHTML = `<a class="login-link account-login-link" href="login.html" aria-label="Đăng nhập hoặc đăng ký" title="Đăng nhập / Đăng ký">${icon}<span class="login-text">Đăng nhập / Đăng ký</span></a>`;
       return;
     }
     const isAdmin = ["admin", "quản trị viên"].includes(
       String(user.role || "").trim().toLowerCase()
     );
     mount.innerHTML = `<div class="account-user-wrap">
-      <button class="account-user-button" type="button" aria-expanded="false" aria-haspopup="true">${icon}<span class="login-text">${escapeHTML(user.name)}</span><svg class="account-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="account-user-button" type="button" aria-label="Mở tài khoản" title="Tài khoản" aria-expanded="false" aria-haspopup="true">${icon}<span class="login-text">${escapeHTML(user.name)}</span><svg class="account-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="account-user-menu" hidden><span class="account-user-menu-name">${escapeHTML(user.name)}</span>${isAdmin ? `<a href="admin/products.html">Quản trị hệ thống</a>` : `<a href="account.html">Tài khoản của tôi</a>`}<button type="button" data-account-logout>Đăng xuất</button></div>
     </div>`;
     const button = $(".account-user-button", mount);
