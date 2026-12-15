@@ -172,6 +172,12 @@ app.use("/api/admin/dashboard", requireAuth, adminDashboardRoutes);
 const adminUsersRoutes = require("./src/routes/admin/users");
 app.use("/api/admin/users", requireAuth, adminUsersRoutes);
 
+// Phục vụ giao diện Frontend trực tiếp trên cùng cổng 8080 (chặn truy cập vào thư mục server)
+app.use((req, res, next) => {
+    if (req.path === "/server" || req.path.startsWith("/server/")) return next();
+    express.static(path.join(__dirname, ".."))(req, res, next);
+});
+
 // Xử lý API không tồn tại và lỗi
 app.use(notFound);
 app.use(errorHandler);
