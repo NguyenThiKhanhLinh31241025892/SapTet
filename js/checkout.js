@@ -10,7 +10,7 @@
   const GUEST_KEY = "sapTetGuestOrders";      // { orderId: token tra cứu } cho Guest
   const VOUCHER_KEY = "sapTetVoucher";
   const DRAFT_FIELDS = ["#recipient-name", "#recipient-email", "#recipient-phone", "#shipping-province",
-    "#shipping-district", "#shipping-ward", "#shipping-address", "#shipping-note"];
+    "#shipping-ward", "#shipping-address", "#shipping-note"];
 
   const items = () => (window.getSelectedItems || window.getCartItems)?.() || [];
   const rawCart = () => (window.getSelectedRawCart || window.loadCart)?.() || [];
@@ -30,6 +30,61 @@
   regionList.id = "checkout-supported-regions";
   province.setAttribute("list", regionList.id);
   province.after(regionList);
+
+  const ward = $("#shipping-ward");
+  const wardList = document.createElement("datalist");
+  wardList.id = "checkout-ward-list";
+  ward.setAttribute("list", wardList.id);
+  ward.after(wardList);
+
+  const GEO = "https://provinces.open-api.vn/api/v2";
+
+  const norm = s => String(s || "").toLowerCase().replace(/đ/g, "d")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/\b(tinh|thanh pho|tp)\b/g, "")
+    .replace(/[^a-z0-9]/g, "");
+
+  let geoProvinces = null;
+  let wardSeq = 0;
+
+  async function loadWards() {
+    const seq = ++wardSeq;
+    wardList.replaceChildren();
+
+    const key = norm(province.value);
+    if (!key) return;
+
+    try {
+      if (!geoProvinces) {
+        const r = await fetch(`${GEO}/p/`);
+        if (!r.ok) throw new Error("geo");
+        geoProvinces = await r.json();
+      }
+
+      const p = geoProvinces.find(x => norm(x.name) === key);
+      if (!p) return;
+
+      const r2 = await fetch(`${GEO}/p/${p.code}?depth=2`);
+      if (!r2.ok) throw new Error("geo");
+
+      const data = await r2.json();
+      if (seq !== wardSeq) return;
+
+      for (const w of data.wards || []) {
+        const o = document.createElement("option");
+        o.value = w.name;
+        wardList.append(o);
+      }
+    } catch (_) {
+      // API lỗi thì khách vẫn có thể tự nhập
+    }
+  }
+
+  province.addEventListener("change", () => {
+    ward.value = "";
+    void loadWards();
+  });
+
 
   let shipping = null, discount = null;
   let shipSeq = 0, voucherSeq = 0;
@@ -122,7 +177,7 @@
       shipping = data;
       const days = data.estimatedDays;
       setMessage(shipNote, [data.freeShip ? "Miễn phí giao hàng" : `Phí giao hàng: ${money(data.fee)}`,
-        days ? `Dự kiến ${days.min}–${days.max} ngày` : "", data.tetWarning?.message].filter(Boolean).join(" · "));
+      days ? `Dự kiến ${days.min}–${days.max} ngày` : "", data.tetWarning?.message].filter(Boolean).join(" · "));
       return data;
     } catch (error) {
       if (seq === shipSeq) setMessage(shipNote, error.message || "Không tính được phí giao hàng.", true);
@@ -205,8 +260,10 @@
         method: "POST",
         body: {
           recipient: { name: $("#recipient-name").value.trim(), email: $("#recipient-email").value.trim(), phone: phone.value.trim() },
-          shipping: { province: quote.province, district: $("#shipping-district").value.trim(), ward: $("#shipping-ward").value.trim(),
-            address: $("#shipping-address").value.trim(), note: $("#shipping-note").value.trim() },
+          shipping: {
+            province: quote.province, district: "", ward: $("#shipping-ward").value.trim(),
+            address: $("#shipping-address").value.trim(), note: $("#shipping-note").value.trim()
+          },
           paymentMethod,
           voucherCode: applied ? applied.voucher.code : null,
           items: buildOrderItems()
@@ -268,7 +325,11 @@
     if (handleVnpayReturn()) return;
     try { voucher.value = localStorage.getItem(VOUCHER_KEY) || ""; } catch (_) { /* bỏ qua */ }
     restoreDraft();
-    renderSummary(); setPaymentState(); void loadRegions();
+renderSummary();
+setPaymentState();
+void loadRegions();
+
+if (province.value.trim()) void loadWards();
     if (province.value.trim() && items().length) void quoteShipping();
     // Dùng phiên thật để gợi ý, không khóa Guest Checkout và không ghi đè dữ liệu đang nhập
     const user = await window.SapTetAccount?.refreshSession();
