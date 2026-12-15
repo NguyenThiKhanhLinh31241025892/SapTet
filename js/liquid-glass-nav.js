@@ -25,12 +25,18 @@
         const itemRect = item.getBoundingClientRect();
         const x = itemRect.left - navRect.left + nav.scrollLeft;
         const width = itemRect.width;
+        const mobileDrawer = window.matchMedia("(max-width: 760px)").matches;
 
         const apply = () => {
           lens.style.width = `${width}px`;
-          /* Y is intentionally not calculated from the link.
-             The lens is centered on the navigation's own vertical axis. */
-          lens.style.transform = `translate3d(${x}px, -50%, 0)`;
+          if (mobileDrawer) {
+            const y = itemRect.top - navRect.top + nav.scrollTop;
+            lens.style.height = `${itemRect.height}px`;
+            lens.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+          } else {
+            lens.style.height = '';
+            lens.style.transform = `translate3d(${x}px, -50%, 0)`;
+          }
           lens.style.opacity = '1';
         };
         if (immediate) {
@@ -76,8 +82,12 @@
       });
 
       /* Keep the lens under the current page's label from first paint. */
-      if (current) place(current, true);
+      if (current && getComputedStyle(nav).display !== 'none') place(current, true);
       else lens.style.opacity = '0';
+
+      window.addEventListener('sapTetMobileNavOpened', () => {
+        if (current) requestAnimationFrame(() => place(current, true));
+      });
 
       if ('ResizeObserver' in window) {
         const observer = new ResizeObserver(() => {
