@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Tra cứu trạng thái đơn hàng Sắp Tết.">
+  <title>Tra cứu đơn hàng | Sắp Tết</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/hover-motion.css">
+  <link rel="stylesheet" href="css/account.css">
+  <link rel="stylesheet" href="css/order-tracking.css">
+  <script defer src="js/api-config.js"></script>
+  <script defer src="js/api-client.js"></script>
+  <script defer src="js/shared-ui.js"></script>
+  <script defer src="js/cart-storage.js"></script>
+  <script defer src="js/cart.js"></script>
+  <script defer src="js/account.js"></script>
+  <script defer src="js/order-tracking.js"></script>
+    <link rel="stylesheet" href="css/mobile-menu-glass-fix.css">
+</head>
+<body class="page-order-tracking">
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="logo" aria-label="Sắp Tết - Trang chủ"><img src="images/logo-sap-tet.png" alt="Sắp Tết"></a>
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <a href="index.html" class="nav-link">Trang chủ</a>
+        <a href="products.html" class="nav-link">Hộp quà Tết</a>
+        <a href="customize.html" class="nav-link">Tự thiết kế hộp quà</a>
+        <a href="about.html" class="nav-link">Về Sắp Tết</a>
+        <a href="cart.html" class="nav-link cart-link" data-cart-link aria-label="Giỏ hàng">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          <span class="cart-count" data-cart-count hidden>0</span>
+        </a>
+        <div class="login-link account-nav" data-account-nav></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="ot-page">
+    <h1>Tra cứu đơn hàng</h1>
+    <p class="ot-banner" id="ot-banner" role="status" aria-live="polite" hidden></p>
+
+    <section class="ot-card" id="ot-result" aria-live="polite"></section>
+
+    <section class="ot-card" aria-labelledby="ot-lookup-title">
+      <h2 id="ot-lookup-title">Tra cứu đơn khác</h2>
+      <form id="ot-lookup" class="ot-form" novalidate>
+        <label>Mã đơn hàng<input id="ot-order" placeholder="Ví dụ: ST-000012 hoặc 12" autocomplete="off"></label>
+        <label>Mã tra cứu (dành cho khách chưa đăng nhập)<input id="ot-token" placeholder="Dán mã tra cứu" autocomplete="off"></label>
+        <button type="submit" class="ot-btn">Tra cứu</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="lien-he">
+    <div class="footer-bottom"><p>© 2026 Sắp Tết. All rights reserved.</p></div>
+  </footer>
+    <script defer src="js/mobile-ecommerce-header.js"></script>
+</body>
+</html>

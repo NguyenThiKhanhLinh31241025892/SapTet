@@ -1,43 +1,10 @@
 // server/src/routes/orders.js
 const express = require("express");
-const crypto = require("node:crypto");
 const router = express.Router();
 const { createOrder, getOrderDetail, listCustomerOrders } = require("../services/orders");
 const { transitionOrderStatus } = require("../services/order-status");
+const { optionalOrderAuth: optionalAuth, csrfIfLoggedIn } = require("../middleware/order-auth");
 
-// Giải mã Bearer JWT tùy chọn (Guest vẫn đi qua được với req.user = null)
-function optionalAuth(req, res, next) {
-    const authHeader = req.headers.authorization || "";
-    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
-    if (!token) {
-        req.user = null;
-        return next();
-    }
-
-    try {
-        const parts = token.split(".");
-        if (parts.length !== 3) throw new Error("INVALID_FORMAT");
-        const [headerB64, payloadB64, signatureB64] = parts;
-        const secret = process.env.JWT_SECRET || "sap_tet_secret_key";
-        const expectedSig = crypto
-            .createHmac("sha256", secret)
-            .update(`${headerB64}.${payloadB64}`)
-            .digest("base64url");
-
-        if (signatureB64 !== expectedSig) {
-            return res.status(401).json({ success: false, message: "Phiên đăng nhập không hợp lệ." });
-        }
-        const payload = JSON.parse(Buffer.from(payloadB64, "base64url").toString("utf8"));
-        if (payload.exp && Date.now() >= payload.exp * 1000) {
-            return res.status(401).json({ success: false, message: "Phiên đăng nhập đã hết hạn." });
-        }
-        const uid = payload.user_id || payload.id || payload.sub;
-        req.user = uid ? { ...payload, user_id: Number(uid) } : null;
-        return next();
-    } catch {
-        return res.status(401).json({ success: false, message: "Xác thực đăng nhập thất bại." });
-    }
-}
 
 function handleError(res, err) {
     const status = err.status || err.statusCode || 500;
@@ -54,7 +21,7 @@ function handleError(res, err) {
 router.use(optionalAuth);
 
 // POST /api/orders — Tạo đơn hàng (Guest hoặc Customer)
-router.post("/", async (req, res) => {
+router.post("/", csrfIfLoggedIn, async (req, res) => {
     try {
         if (req.user && req.user.role && req.user.role !== "Customer" && req.user.role !== "Khách hàng") {
             return res.status(403).json({
@@ -99,7 +66,7 @@ router.get("/:id", async (req, res) => {
 });
 
 // PATCH /api/orders/:id/status — Đổi trạng thái đơn (hoàn kho & hoàn voucher đúng 1 lần khi hủy)
-router.patch("/:id/status", async (req, res) => {
+router.patch("/:id/status", csrfIfLoggedIn, async (req, res) => {
     try {
         const orderId = Number(req.params.id);
         if (!Number.isInteger(orderId) || orderId < 1) {

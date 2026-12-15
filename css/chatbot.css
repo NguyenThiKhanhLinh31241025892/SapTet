@@ -1,0 +1,557 @@
+/* ========================================================================== */
+/* SẮP TẾT · AI CHATBOT WIDGET (Task 3.5.11.3)                                */
+/* Tuân thủ Design System & Token chuẩn từ css/style.css                      */
+/* ========================================================================== */
+
+.st-chatbot {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 980;
+  font-family: var(--st-font-family, "Be Vietnam Pro", sans-serif);
+  color: var(--st-color-red-dark, #9A1708);
+}
+
+/* Nút mở chat tròn góc phải dưới */
+.st-chatbot__launcher {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 54px;
+  padding: 0 20px 0 16px;
+  border: 1.5px solid var(--st-color-gold, #C8A15A);
+  border-radius: var(--st-radius-pill, 999px);
+  background: linear-gradient(135deg, var(--st-color-red, #B50500) 0%, var(--st-color-red-dark, #9A1708) 100%);
+  color: var(--st-color-cream, #FFFDF8);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 14px 32px rgba(154, 23, 8, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform var(--st-motion-standard, 250ms) var(--st-ease-enter, ease),
+              box-shadow var(--st-motion-standard, 250ms) ease,
+              background var(--st-motion-standard, 250ms) ease;
+}
+
+.st-chatbot__launcher:hover {
+  transform: translateY(-3px);
+  border-color: var(--st-color-yellow, #FFDE59);
+  box-shadow: 0 18px 38px rgba(154, 23, 8, 0.36), 0 0 0 3px rgba(255, 222, 89, 0.22);
+}
+
+.st-chatbot__launcher:focus-visible {
+  outline: 2px solid var(--st-color-gold, #C8A15A);
+  outline-offset: 3px;
+}
+
+.st-chatbot__launcher-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 222, 89, 0.18);
+  color: var(--st-color-yellow, #FFDE59);
+  flex-shrink: 0;
+}
+
+.st-chatbot__launcher-badge {
+  position: absolute;
+  top: -3px;
+  right: 10px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--st-color-cream, #FFFDF8);
+  border-radius: 50%;
+  background: #22C55E;
+}
+
+/* Cửa sổ Popup Chat */
+.st-chatbot__window {
+  position: absolute;
+  right: 0;
+  bottom: 68px;
+  width: 390px;
+  max-width: calc(100vw - 32px);
+  height: 560px;
+  max-height: calc(100vh - 110px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--st-color-gold, #C8A15A);
+  border-radius: 20px;
+  background: var(--st-color-cream, #FFFDF8);
+  box-shadow: 0 24px 60px rgba(87, 13, 8, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  transform-origin: bottom right;
+  animation: st-chatbot-pop 260ms var(--st-ease-enter, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+
+.st-chatbot__window[hidden] {
+  display: none !important;
+}
+
+@keyframes st-chatbot-pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Header của Popup */
+.st-chatbot__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255, 222, 89, 0.28);
+  background: linear-gradient(135deg, #8A1512 0%, #B50500 55%, #9A1708 100%);
+  color: var(--st-color-cream, #FFFDF8);
+  flex-shrink: 0;
+}
+
+.st-chatbot__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.st-chatbot__avatar {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(255, 222, 89, 0.55);
+  border-radius: 12px;
+  background: rgba(255, 253, 248, 0.12);
+  color: var(--st-color-yellow, #FFDE59);
+  flex-shrink: 0;
+}
+
+.st-chatbot__title-group {
+  min-width: 0;
+}
+
+.st-chatbot__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #FFFDF8;
+}
+
+.st-chatbot__subtitle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  font-size: 11px;
+  color: rgba(255, 253, 248, 0.85);
+}
+
+.st-chatbot__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ADE80;
+}
+
+.st-chatbot__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.st-chatbot__icon-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFDF8;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+.st-chatbot__icon-btn:hover {
+  background: rgba(255, 222, 89, 0.2);
+  border-color: rgba(255, 222, 89, 0.5);
+}
+
+.st-chatbot__icon-btn:focus-visible {
+  outline: 2px solid var(--st-color-yellow, #FFDE59);
+  outline-offset: 2px;
+}
+
+/* Khu vực hiển thị tin nhắn */
+.st-chatbot__messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background:
+    radial-gradient(circle at top right, rgba(200, 161, 90, 0.1), transparent 45%),
+    var(--st-color-cream, #FFFDF8);
+  overscroll-behavior: contain;
+}
+
+.st-chatbot__messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+.st-chatbot__messages::-webkit-scrollbar-thumb {
+  background: rgba(200, 161, 90, 0.45);
+  border-radius: 999px;
+}
+
+/* Bong bóng tin nhắn */
+.st-chat-msg {
+  display: flex;
+  flex-direction: column;
+  max-width: 88%;
+  gap: 6px;
+}
+
+.st-chat-msg--bot {
+  align-self: flex-start;
+}
+
+.st-chat-msg--user {
+  align-self: flex-end;
+}
+
+.st-chat-msg__bubble {
+  padding: 10px 13px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+.st-chat-msg--bot .st-chat-msg__bubble {
+  border: 1px solid var(--st-color-line, #E6D9BF);
+  border-bottom-left-radius: 4px;
+  background: var(--st-color-white, #FFFFFF);
+  color: var(--st-color-red-dark, #9A1708);
+  box-shadow: 0 4px 12px rgba(90, 24, 12, 0.05);
+}
+
+.st-chat-msg--user .st-chat-msg__bubble {
+  border-bottom-right-radius: 4px;
+  background: linear-gradient(135deg, var(--st-color-red, #B50500), var(--st-color-red-dark, #9A1708));
+  color: var(--st-color-cream, #FFFDF8);
+  box-shadow: 0 6px 14px rgba(154, 23, 8, 0.18);
+}
+
+.st-chat-msg--error .st-chat-msg__bubble {
+  border-color: rgba(181, 5, 0, 0.35);
+  background: rgba(181, 5, 0, 0.06);
+  color: var(--st-color-red, #B50500);
+}
+
+/* Hiệu ứng Loading (3 chấm nhảy) */
+.st-chat-typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 15px;
+  border: 1px solid var(--st-color-line, #E6D9BF);
+  border-radius: 14px;
+  border-bottom-left-radius: 4px;
+  background: var(--st-color-white, #FFFFFF);
+}
+
+.st-chat-typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--st-color-gold, #C8A15A);
+  animation: st-chat-bounce 1.2s infinite ease-in-out;
+}
+
+.st-chat-typing span:nth-child(2) {
+  animation-delay: 0.18s;
+}
+
+.st-chat-typing span:nth-child(3) {
+  animation-delay: 0.36s;
+}
+
+@keyframes st-chat-bounce {
+  0%, 80%, 100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  40% {
+    transform: translateY(-5px);
+    opacity: 1;
+    background: var(--st-color-red, #B50500);
+  }
+}
+
+/* Danh sách thẻ sản phẩm gợi ý trong chat */
+.st-chat-products {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.st-chat-card {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 9px;
+  border: 1px solid var(--st-color-line, #E6D9BF);
+  border-radius: 12px;
+  background: var(--st-color-white, #FFFFFF);
+  box-shadow: 0 4px 12px rgba(90, 24, 12, 0.06);
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+
+.st-chat-card:hover {
+  border-color: var(--st-color-gold, #C8A15A);
+  transform: translateY(-1px);
+}
+
+.st-chat-card__img {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--st-color-soft, #FBF3E2);
+  border: 1px solid rgba(230, 217, 191, 0.6);
+}
+
+.st-chat-card__body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.st-chat-card__name {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--st-color-red-dark, #9A1708);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.st-chat-card__price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.st-chat-card__price {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--st-color-red, #B50500);
+}
+
+.st-chat-card__old-price {
+  font-size: 11px;
+  color: var(--st-color-text-muted, #7A5A3A);
+  text-decoration: line-through;
+}
+
+.st-chat-card__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  margin-top: 2px;
+  padding: 4px 10px;
+  border: 1px solid var(--st-color-red, #B50500);
+  border-radius: 6px;
+  background: var(--st-color-soft, #FBF3E2);
+  color: var(--st-color-red, #B50500);
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.st-chat-card__link:hover {
+  background: var(--st-color-red, #B50500);
+  color: var(--st-color-cream, #FFFDF8);
+}
+
+.st-chat-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px dashed var(--st-color-gold, #C8A15A);
+  border-radius: 10px;
+  background: var(--st-color-soft, #FBF3E2);
+  color: var(--st-color-red-dark, #9A1708);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.st-chat-filter-btn:hover {
+  background: #F5E6C8;
+  border-color: var(--st-color-red, #B50500);
+}
+
+/* Câu hỏi gợi ý (Quick Replies) */
+.st-chatbot__suggestions {
+  display: flex;
+  gap: 6px;
+  padding: 8px 14px;
+  overflow-x: auto;
+  border-top: 1px solid rgba(230, 217, 191, 0.7);
+  background: var(--st-color-soft, #FBF3E2);
+  flex-shrink: 0;
+  scrollbar-width: none;
+}
+
+.st-chatbot__suggestions::-webkit-scrollbar {
+  display: none;
+}
+
+.st-chatbot__chip {
+  flex: 0 0 auto;
+  padding: 6px 11px;
+  border: 1px solid var(--st-color-gold, #C8A15A);
+  border-radius: var(--st-radius-pill, 999px);
+  background: var(--st-color-white, #FFFFFF);
+  color: var(--st-color-red-dark, #9A1708);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.st-chatbot__chip:hover:not(:disabled) {
+  border-color: var(--st-color-red, #B50500);
+  background: var(--st-color-red, #B50500);
+  color: var(--st-color-cream, #FFFDF8);
+}
+
+.st-chatbot__chip:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Khu vực nhập câu hỏi */
+.st-chatbot__form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--st-color-line, #E6D9BF);
+  background: var(--st-color-white, #FFFFFF);
+  flex-shrink: 0;
+}
+
+.st-chatbot__input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--st-color-line, #E6D9BF);
+  border-radius: 10px;
+  background: var(--st-color-cream, #FFFDF8);
+  color: var(--st-color-red-dark, #9A1708);
+  font-family: inherit;
+  font-size: 13px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.st-chatbot__input::placeholder {
+  color: var(--st-color-text-muted, #7A5A3A);
+}
+
+.st-chatbot__input:focus {
+  outline: none;
+  border-color: var(--st-color-red, #B50500);
+  box-shadow: 0 0 0 3px rgba(181, 5, 0, 0.12);
+}
+
+.st-chatbot__send {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--st-color-red, #B50500);
+  color: var(--st-color-cream, #FFFDF8);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.st-chatbot__send:hover:not(:disabled) {
+  background: var(--st-color-red-dark, #9A1708);
+  transform: translateY(-1px);
+}
+
+.st-chatbot__send:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Responsive trên điện thoại */
+@media (max-width: 480px) {
+  .st-chatbot {
+    right: 14px;
+    bottom: 14px;
+  }
+
+  .st-chatbot__launcher {
+    height: 48px;
+    padding: 0 14px;
+  }
+
+  .st-chatbot__launcher-text {
+    font-size: 13px;
+  }
+
+  .st-chatbot__window {
+    position: fixed;
+    right: 12px;
+    left: 12px;
+    bottom: 72px;
+    width: auto;
+    max-width: none;
+    height: 72vh;
+    max-height: calc(100vh - 96px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-chatbot__launcher,
+  .st-chatbot__window,
+  .st-chat-typing span,
+  .st-chat-card {
+    animation: none !important;
+    transition: none !important;
+  }
+}

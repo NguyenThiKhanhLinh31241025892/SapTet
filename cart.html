@@ -13,6 +13,9 @@
   <link rel="stylesheet" href="css/cart-voucher.css">
   <link rel="stylesheet" href="css/hover-motion.css">
   <link rel="stylesheet" href="css/account.css">
+  <link rel="stylesheet" href="css/liquid-glass-nav.css">
+  <script src="js/liquid-glass-nav.js" defer></script>
+    <link rel="stylesheet" href="css/mobile-menu-glass-fix.css">
 </head>
 <body class="page-cart">
 <header class="site-header">
@@ -88,22 +91,43 @@
           </div>
         </dl>
 
-        <!-- Voucher: js/cart-voucher.js gọi API /api/vouchers/validate -->
+        <!-- Voucher: js/cart-voucher.js gọi API /api/vouchers & /api/vouchers/validate -->
         <section class="cart-voucher" id="cart-voucher" aria-labelledby="voucher-heading">
-          <h3 class="cart-voucher__title" id="voucher-heading">Mã giảm giá</h3>
-          <form class="cart-voucher__form" id="voucher-form" novalidate>
-            <label class="cart-voucher__label" for="voucher-input">Nhập mã giảm giá</label>
-            <input
-              class="cart-voucher__input"
-              type="text"
-              id="voucher-input"
-              placeholder="Nhập mã giảm giá"
-              maxlength="30"
-              autocomplete="off"
-              spellcheck="false"
+          <div class="cart-voucher__header">
+            <h3 class="cart-voucher__title" id="voucher-heading">Mã giảm giá</h3>
+            <button
+              type="button"
+              class="cart-voucher__toggle"
+              id="voucher-toggle"
+              aria-expanded="false"
+              aria-controls="voucher-dropdown"
             >
-            <button type="submit" class="st-btn st-btn--outline st-btn--sm cart-voucher__apply" id="voucher-apply">Áp dụng</button>
-          </form>
+              <span>Chọn ưu đãi</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+          </div>
+
+          <div class="cart-voucher__combobox">
+            <form class="cart-voucher__form" id="voucher-form" novalidate>
+              <label class="cart-voucher__label" for="voucher-input">Chọn hoặc nhập mã giảm giá</label>
+              <input
+                class="cart-voucher__input"
+                type="text"
+                id="voucher-input"
+                placeholder="Chọn hoặc nhập mã..."
+                maxlength="30"
+                autocomplete="off"
+                spellcheck="false"
+              >
+              <button type="submit" class="st-btn st-btn--outline st-btn--sm cart-voucher__apply" id="voucher-apply">Áp dụng</button>
+            </form>
+
+            <!-- Danh sách voucher xổ xuống -->
+            <div class="cart-voucher__dropdown" id="voucher-dropdown" role="listbox" aria-label="Danh sách mã giảm giá khả dụng" hidden></div>
+          </div>
+
           <p class="cart-voucher__message" id="voucher-message" role="status" aria-live="polite" hidden></p>
           <button type="button" class="cart-voucher__remove" id="voucher-remove" hidden>Bỏ mã giảm giá</button>
         </section>
@@ -209,5 +233,6 @@
 <script src="js/cart-page.js"></script>
 <script src="js/cart-voucher.js"></script>
 <script src="js/account.js"></script>
+    <script defer src="js/mobile-ecommerce-header.js"></script>
 </body>
 </html>

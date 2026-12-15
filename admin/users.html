@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản lý Người dùng - Admin Sắp Tết</title>
+    <meta name="theme-color" content="#701214">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/hover-motion.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="st-admin" data-admin-page="users">
+<main class="container">
+        <div id="global-alert" class="alert"></div>
+
+        <!-- Thanh tìm kiếm & lọc -->
+        <div class="toolbar st-glass-panel st-glass-panel--cream">
+            <input type="text" id="filter-q" placeholder="Tìm theo họ tên, email hoặc số điện thoại..." />
+            <select id="filter-role">
+                <option value="all">Tất cả vai trò</option>
+                <option value="Khách hàng">Khách hàng</option>
+                <option value="Quản trị viên">Quản trị viên</option>
+            </select>
+            <select id="filter-status">
+                <option value="all">Tất cả trạng thái</option>
+                <option value="active">Đang hoạt động</option>
+                <option value="locked">Đã khóa</option>
+            </select>
+            <button class="btn btn-primary" id="btn-search">Tìm / Lọc</button>
+            <button class="btn btn-secondary" id="btn-reset">Đặt lại</button>
+        </div>
+
+        <!-- Bảng danh sách người dùng -->
+        <div class="card st-glass-panel st-glass-panel--cream">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Họ và tên</th>
+                        <th>Email</th>
+                        <th>Số điện thoại</th>
+                        <th>Vai trò</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày tạo</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="users-tbody">
+                    <tr><td colspan="8">Đang tải danh sách người dùng...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Modal Xem chi tiết người dùng -->
+    <div class="modal-backdrop st-modal" id="user-detail-modal">
+        <div class="modal st-modal__dialog st-glass-panel st-glass-panel--cream">
+            <h3>Chi tiết tài khoản người dùng</h3>
+            <div id="user-detail-body">Đang tải...</div>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">
+                <button type="button" class="btn btn-secondary" id="btn-close-detail">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api-config.js"></script>
+    <script src="../js/api-client.js"></script>
+    <script src="./js/users.js"></script>
+    <script src="../js/shared-ui.js"></script>
+    <script src="js/admin-shell.js"></script>
+    <script src="js/admin-ui.js"></script>
+</body>
+</html>

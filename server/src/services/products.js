@@ -1,11 +1,12 @@
+
 const { getPool } = require("../../db");
 
 const DEFAULT_LIMIT = 12;
 const MAX_LIMIT = 50;
-const MAX_CART_QUANTITY = 99;   // trùng MAX_QUANTITY trong js/cart.js
-const RELATED_LIMIT = 4;       // số sản phẩm liên quan trả về ở trang chi tiết
+const MAX_CART_QUANTITY = 99;
+const RELATED_LIMIT = 4;
 
-// Lỗi do người gọi API nhập sai tham số (trả về HTTP 400)
+// Lỗi do người gọi API nhập sai tham số
 class ValidationError extends Error {
     constructor(message) {
         super(message);
@@ -15,7 +16,7 @@ class ValidationError extends Error {
     }
 }
 
-// Các cột dùng chung cho 5 tiêu chí lọc
+// Các cột dùng chung cho tiêu chí lọc
 const ATTRIBUTE_COLUMNS = [
     "t.category",
     "t.taste",
@@ -24,9 +25,15 @@ const ATTRIBUTE_COLUMNS = [
     "t.shelf_life_days AS shelfLifeDays"
 ];
 
+// Kích thước thật từ DB
+const DIM_COLUMNS = [
+    "t.length_cm AS lengthCm",
+    "t.width_cm AS widthCm",
+    "t.height_cm AS heightCm"
+];
+
 // Mỗi loại sản phẩm tương ứng một bảng trong MySQL
 const TYPES = {
-    // Món lẻ: bảng Products, không tính thiệp
     item: {
         table: "Products",
         idCol: "product_id",
@@ -35,10 +42,10 @@ const TYPES = {
             "t.is_active = TRUE",
             "(t.category IS NULL OR t.category <> 'Thiệp')"
         ],
-        columns: ATTRIBUTE_COLUMNS,
+        columns: [...ATTRIBUTE_COLUMNS, ...DIM_COLUMNS],
         hasAttributes: true
     },
-    // Thiệp: bảng Products, category = 'Thiệp'
+
     card: {
         table: "Products",
         idCol: "product_id",
@@ -47,10 +54,10 @@ const TYPES = {
             "t.is_active = TRUE",
             "t.category = 'Thiệp'"
         ],
-        columns: ATTRIBUTE_COLUMNS,
+        columns: [...ATTRIBUTE_COLUMNS, ...DIM_COLUMNS],
         hasAttributes: true
     },
-    // Combo: bảng Combos
+
     combo: {
         table: "Combos",
         idCol: "combo_id",
@@ -62,158 +69,310 @@ const TYPES = {
         ],
         hasAttributes: true
     },
-    // Vỏ hộp / mẫu hộp quà: bảng GiftBoxes
+
     box: {
         table: "GiftBoxes",
         idCol: "giftbox_id",
         codeCol: "box_code",
         baseWhere: [],
-        columns: ["t.size", "t.theme"],
+        columns: [
+            "t.size",
+            "t.theme",
+            ...DIM_COLUMNS,
+            "t.capacity_slots AS capacitySlots",
+            "t.grid_cols AS gridCols",
+            "t.grid_rows AS gridRows",
+            "t.color_hex AS colorHex"
+        ],
         hasAttributes: false
     }
 };
 
 // =====================================================================
-// METADATA SHOWCASE 2D / 3D (Tận dụng Product API GET /api/products/:code)
+// METADATA SHOWCASE 2D / 3D
 // =====================================================================
 
-const BOX_SHOWCASE_SPECS = {
-    "GB-001": {
-        openImageUrl: "/images/giftboxes/g01-open.png",
-        shape: "rectangular_lid_box",
-        dimensions: { widthCm: 28, heightCm: 9, depthCm: 22, canvasWidth: 560, canvasHeight: 440, capacity: 4 },
-        colors: { primary: "#B50500", secondary: "#D4A045", accent: "#FFF6E5", lining: "#F7E7CE" },
-        textures: {
-            outer: "/images/textures/box-red-silk.png",
-            inner: "/images/textures/box-cream-paper.png",
-            lid: "/images/textures/box-gold-foil.png"
-        },
-        slots: [
-            { slotIndex: 0, label: "Ngăn trái trên", position: { x: -6.5, y: 0.5, z: -4.5 }, rotation: { x: 0, y: 0, z: 0 }, scale: 1 },
-            { slotIndex: 1, label: "Ngăn phải trên", position: { x: 6.5, y: 0.5, z: -4.5 }, rotation: { x: 0, y: 0, z: 0 }, scale: 1 },
-            { slotIndex: 2, label: "Ngăn trái dưới", position: { x: -6.5, y: 0.5, z: 4.5 }, rotation: { x: 0, y: 0, z: 0 }, scale: 1 },
-            { slotIndex: 3, label: "Ngăn phải dưới", position: { x: 6.5, y: 0.5, z: 4.5 }, rotation: { x: 0, y: 0, z: 0 }, scale: 1 }
-        ]
+const BOX_3D_DEFAULT = {
+    shape: "rectangular_lid_box",
+    colors: {
+        primary: "#B50500",
+        secondary: "#D4A045",
+        accent: "#FFF6E5",
+        lining: "#F7E7CE"
     },
-    "GB-002": {
-        openImageUrl: "/images/giftboxes/g02-open.png",
-        shape: "double_door_luxury_box",
-        dimensions: { widthCm: 34, heightCm: 11, depthCm: 26, canvasWidth: 680, canvasHeight: 520, capacity: 6 },
-        colors: { primary: "#8B110B", secondary: "#C8A15A", accent: "#FFFDF8", lining: "#F3DFC1" },
-        textures: {
-            outer: "/images/textures/box-royal-lacquer.png",
-            inner: "/images/textures/box-velvet-cream.png",
-            lid: "/images/textures/box-dragon-emboss.png"
-        },
-        slots: [
-            { slotIndex: 0, label: "Ô 1", position: { x: -10, y: 0.5, z: -5.5 }, rotation: { x: 0, y: 0, z: 0 }, scale: 1 },
-            { slotIndex: 1, label: "Ô 2", position: { x: 0, y: 0.5, z: -5.5 }, rotation: { x: 0, y: 0, z: 0 }, scale: 1 },
-            { slotIndex: 2, label: "Ô 3", position: { x: 10, y: 0.5, z: -5.5 }, rotation: { x: 0, y: 0, z: 0 }, scale: 1 },
-            { slotIndex: 3, label: "Ô 4", position: { x: -10, y: 0.5, z: 5.5 }, rotation: { x: 0, y: 0, z: 0 }, scale: 1 },
-            { slotIndex: 4, label: "Ô 5", position: { x: 0, y: 0.5, z: 5.5 }, rotation: { x: 0, y: 0, z: 0 }, scale: 1 },
-            { slotIndex: 5, label: "Ô 6", position: { x: 10, y: 0.5, z: 5.5 }, rotation: { x: 0, y: 0, z: 0 }, scale: 1 }
-        ]
-    },
-    "GB-003": {
-        openImageUrl: "/images/giftboxes/g03-open.png",
-        shape: "two_tier_family_chest",
-        dimensions: { widthCm: 40, heightCm: 14, depthCm: 30, canvasWidth: 800, canvasHeight: 600, capacity: 8 },
-        colors: { primary: "#A3160E", secondary: "#E0B462", accent: "#FFF4DE", lining: "#F6E3C5" },
-        textures: {
-            outer: "/images/textures/box-brocade-red.png",
-            inner: "/images/textures/box-silk-gold.png",
-            lid: "/images/textures/box-blossom-pattern.png"
-        },
-        slots: [
-            { slotIndex: 0, label: "Ô 1", position: { x: -13.5, y: 0.6, z: -6.5 }, rotation: { x: 0, y: 0, z: 0 }, scale: 1 },
-            { slotIndex: 1, label: "Ô 2", position: { x: -4.5, y: 0.6, z: -6.5 }, rotation: { x: 0, y: 0, z: 0 }, scale: 1 },
-            { slotIndex: 2, label: "Ô 3", position: { x: 4.5, y: 0.6, z: -6.5 }, rotation: { x: 0, y: 0, z: 0 }, scale: 1 },
-            { slotIndex: 3, label: "Ô 4", position: { x: 13.5, y: 0.6, z: -6.5 }, rotation: { x: 0, y: 0, z: 0 }, scale: 1 },
-            { slotIndex: 4, label: "Ô 5", position: { x: -13.5, y: 0.6, z: 6.5 }, rotation: { x: 0, y: 0, z: 0 }, scale: 1 },
-            { slotIndex: 5, label: "Ô 6", position: { x: -4.5, y: 0.6, z: 6.5 }, rotation: { x: 0, y: 0, z: 0 }, scale: 1 },
-            { slotIndex: 6, label: "Ô 7", position: { x: 4.5, y: 0.6, z: 6.5 }, rotation: { x: 0, y: 0, z: 0 }, scale: 1 },
-            { slotIndex: 7, label: "Ô 8", position: { x: 13.5, y: 0.6, z: 6.5 }, rotation: { x: 0, y: 0, z: 0 }, scale: 1 }
-        ]
+    textures: {
+        outer: "/images/textures/box-red-silk.png",
+        inner: "/images/textures/box-cream-paper.png",
+        lid: "/images/textures/box-gold-foil.png"
     }
 };
 
-// Suy xuất hình dạng, kích thước, màu & texture 3D cho từng món lẻ theo danh mục
-function getItemVisualProfile(category, code) {
-    const pngImageUrl = `/images/products/png/${String(code || "item").toLowerCase()}.png`;
+const round2 = (n) => Math.round(n * 100) / 100;
+
+// Chia ô theo grid_cols x grid_rows
+function buildBoxSlots(dims, capacity, gridCols, gridRows) {
+    const safeCapacity = Number(capacity) > 0
+        ? Number(capacity)
+        : 0;
+
+    const cols = Number(gridCols) > 0
+        ? Number(gridCols)
+        : Math.ceil(Math.sqrt(safeCapacity || 1));
+
+    const rows = Number(gridRows) > 0
+        ? Number(gridRows)
+        : Math.ceil((safeCapacity || 1) / cols);
+
+    const stepX = dims.widthCm / cols;
+    const stepZ = dims.depthCm / rows;
+    const slots = [];
+
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            const index = r * cols + c;
+
+            if (safeCapacity > 0 && index >= safeCapacity) {
+                break;
+            }
+
+            slots.push({
+                slotIndex: index,
+                label: `Ô ${index + 1}`,
+                position: {
+                    x: round2(
+                        -dims.widthCm / 2 + stepX * (c + 0.5)
+                    ),
+                    y: 0.5,
+                    z: round2(
+                        -dims.depthCm / 2 + stepZ * (r + 0.5)
+                    )
+                },
+                rotation: { x: 0, y: 0, z: 0 },
+                scale: 1
+            });
+        }
+    }
+
+    return slots;
+}
+
+// =====================================================================
+// VISUAL PROFILE CHO MÓN LẺ
+// =====================================================================
+
+function baseItemVisualProfile(category, code) {
+    const pngImageUrl =
+        `/images/products/png/${String(code || "item").toLowerCase()}.png`;
+
     switch (category) {
         case "Trà & mật ong":
+        case "Trà":
+        case "Cà phê":
             return {
                 pngImageUrl,
                 shape: "cylinder_tin_can",
-                dimensions: { widthCm: 8.5, heightCm: 14, depthCm: 8.5, widthPx: 110, heightPx: 165 },
-                colors: { primary: "#2E5A44", secondary: "#D4A045", label: "#FFFDF8" },
+                dimensions: {
+                    widthCm: 8.5,
+                    heightCm: 14,
+                    depthCm: 8.5,
+                    widthPx: 110,
+                    heightPx: 165
+                },
+                colors: {
+                    primary: "#2E5A44",
+                    secondary: "#D4A045",
+                    label: "#FFFDF8"
+                },
                 textureUrl: "/images/textures/item-tea-tin.png"
             };
+
         case "Hạt dinh dưỡng":
+        case "Hạt":
             return {
                 pngImageUrl,
                 shape: "octagonal_jar",
-                dimensions: { widthCm: 9, heightCm: 12, depthCm: 9, widthPx: 120, heightPx: 150 },
-                colors: { primary: "#8C4A27", secondary: "#E3B86B", label: "#FFF8EC" },
+                dimensions: {
+                    widthCm: 9,
+                    heightCm: 12,
+                    depthCm: 9,
+                    widthPx: 120,
+                    heightPx: 150
+                },
+                colors: {
+                    primary: "#8C4A27",
+                    secondary: "#E3B86B",
+                    label: "#FFF8EC"
+                },
                 textureUrl: "/images/textures/item-nut-jar.png"
             };
+
         case "Bánh kẹo":
+        case "Bánh":
+        case "Kẹo":
             return {
                 pngImageUrl,
                 shape: "rectangular_tin_box",
-                dimensions: { widthCm: 14, heightCm: 6.5, depthCm: 10, widthPx: 155, heightPx: 115 },
-                colors: { primary: "#B50500", secondary: "#F0C775", label: "#FFFDF8" },
+                dimensions: {
+                    widthCm: 14,
+                    heightCm: 6.5,
+                    depthCm: 10,
+                    widthPx: 155,
+                    heightPx: 115
+                },
+                colors: {
+                    primary: "#B50500",
+                    secondary: "#F0C775",
+                    label: "#FFFDF8"
+                },
                 textureUrl: "/images/textures/item-cookie-tin.png"
             };
+
         case "Trái cây sấy":
             return {
                 pngImageUrl,
                 shape: "standing_pouch",
-                dimensions: { widthCm: 11, heightCm: 15, depthCm: 5.5, widthPx: 125, heightPx: 165 },
-                colors: { primary: "#C86D2D", secondary: "#F4D58D", label: "#FFFDF8" },
+                dimensions: {
+                    widthCm: 11,
+                    heightCm: 15,
+                    depthCm: 5.5,
+                    widthPx: 125,
+                    heightPx: 165
+                },
+                colors: {
+                    primary: "#C86D2D",
+                    secondary: "#F4D58D",
+                    label: "#FFFDF8"
+                },
                 textureUrl: "/images/textures/item-dried-fruit-pouch.png"
             };
+
         case "Thiệp":
             return {
                 pngImageUrl,
                 shape: "flat_greeting_card",
-                dimensions: { widthCm: 10, heightCm: 0.3, depthCm: 15, widthPx: 115, heightPx: 160 },
-                colors: { primary: "#C91C14", secondary: "#E6BE6A", label: "#FFFDF8" },
+                dimensions: {
+                    widthCm: 10,
+                    heightCm: 0.3,
+                    depthCm: 15,
+                    widthPx: 115,
+                    heightPx: 160
+                },
+                colors: {
+                    primary: "#C91C14",
+                    secondary: "#E6BE6A",
+                    label: "#FFFDF8"
+                },
                 textureUrl: "/images/textures/item-tet-card.png"
             };
-        default: // Mứt Tết & khác
+
+        default:
             return {
                 pngImageUrl,
                 shape: "hexagonal_box",
-                dimensions: { widthCm: 11, heightCm: 7, depthCm: 11, widthPx: 135, heightPx: 125 },
-                colors: { primary: "#A81810", secondary: "#DFB15B", label: "#FFF9EE" },
+                dimensions: {
+                    widthCm: 11,
+                    heightCm: 7,
+                    depthCm: 11,
+                    widthPx: 135,
+                    heightPx: 125
+                },
+                colors: {
+                    primary: "#A81810",
+                    secondary: "#DFB15B",
+                    label: "#FFF9EE"
+                },
                 textureUrl: "/images/textures/item-mut-box.png"
             };
     }
 }
 
-// Bảng màu & kích thước 3D cho Combo theo chủ đề/danh mục
+// Ưu tiên kích thước thật từ DB
+function getItemVisualProfile(category, code, dims) {
+    const visual = baseItemVisualProfile(category, code);
+
+    if (
+        dims &&
+        Number.isFinite(Number(dims.widthCm)) &&
+        Number.isFinite(Number(dims.depthCm)) &&
+        Number.isFinite(Number(dims.heightCm)) &&
+        Number(dims.widthCm) > 0 &&
+        Number(dims.depthCm) > 0 &&
+        Number(dims.heightCm) > 0
+    ) {
+        visual.dimensions = {
+            widthCm: Number(dims.widthCm),
+            heightCm: Number(dims.heightCm),
+            depthCm: Number(dims.depthCm),
+            widthPx: Math.round(Number(dims.widthCm) * 10),
+            heightPx: Math.round(Number(dims.depthCm) * 10)
+        };
+    }
+
+    return visual;
+}
+
+// =====================================================================
+// VISUAL PROFILE CHO COMBO
+// =====================================================================
+
 function getComboVisualProfile(product) {
-    const count = Array.isArray(product.components) ? product.components.length : 3;
+    const count = Array.isArray(product.components)
+        ? product.components.length
+        : 3;
+
     const isLarge = count >= 5;
     const isMedium = count === 4;
 
     const paletteByCategory = {
-        "Truyền thống": { primary: "#B50500", secondary: "#D4A045", accent: "#FFF6E5", lining: "#F6E4C8" },
-        "Dinh dưỡng": { primary: "#7D2E1D", secondary: "#C8A15A", accent: "#FFFDF8", lining: "#F2DFC4" },
-        "Quà biếu": { primary: "#8F110B", secondary: "#E0B663", accent: "#FFF9EE", lining: "#F5E2C3" },
-        "Trà & mật ong": { primary: "#2B5440", secondary: "#D4A045", accent: "#FFFDF8", lining: "#EFE7D6" },
-        "Chay": { primary: "#5D6B3C", secondary: "#D6AE60", accent: "#FFFDF8", lining: "#F2ECD9" }
+        "Truyền thống": {
+            primary: "#B50500",
+            secondary: "#D4A045",
+            accent: "#FFF6E5",
+            lining: "#F6E4C8"
+        },
+        "Dinh dưỡng": {
+            primary: "#7D2E1D",
+            secondary: "#C8A15A",
+            accent: "#FFFDF8",
+            lining: "#F2DFC4"
+        },
+        "Quà biếu": {
+            primary: "#8F110B",
+            secondary: "#E0B663",
+            accent: "#FFF9EE",
+            lining: "#F5E2C3"
+        },
+        "Trà & mật ong": {
+            primary: "#2B5440",
+            secondary: "#D4A045",
+            accent: "#FFFDF8",
+            lining: "#EFE7D6"
+        },
+        "Chay": {
+            primary: "#5D6B3C",
+            secondary: "#D6AE60",
+            accent: "#FFFDF8",
+            lining: "#F2ECD9"
+        }
     };
 
     return {
-        shape: isLarge ? "large_rectangular_gift_box" : (isMedium ? "medium_square_gift_box" : "compact_rectangular_gift_box"),
+        shape: isLarge
+            ? "large_rectangular_gift_box"
+            : (isMedium
+                ? "medium_square_gift_box"
+                : "compact_rectangular_gift_box"),
+
         dimensions: isLarge
             ? { widthCm: 38, heightCm: 11, depthCm: 28 }
             : isMedium
                 ? { widthCm: 32, heightCm: 10, depthCm: 26 }
                 : { widthCm: 28, heightCm: 9, depthCm: 22 },
-        colors: paletteByCategory[product.category] || paletteByCategory["Quà biếu"],
+
+        colors:
+            paletteByCategory[product.category] ||
+            paletteByCategory["Quà biếu"],
+
         textures: {
             boxOuter: "/images/textures/combo-box-outer.png",
             boxInner: "/images/textures/combo-box-inner.png",
@@ -222,23 +381,37 @@ function getComboVisualProfile(product) {
     };
 }
 
-// Tính tọa độ 3D (x, y, z) tự động xếp đều các món lẻ vào trong lòng hộp Combo
+// Tính tọa độ 3D cho các món trong hộp Combo
 function compute3DComponentPlacements(components, boxDimensions) {
-    if (!Array.isArray(components) || components.length === 0) return [];
+    if (!Array.isArray(components) || components.length === 0) {
+        return [];
+    }
 
-    const cols = components.length <= 2 ? components.length : (components.length <= 4 ? 2 : 3);
+    const cols = components.length <= 2
+        ? components.length
+        : (components.length <= 4 ? 2 : 3);
+
     const rows = Math.ceil(components.length / cols);
+
     const usableW = boxDimensions.widthCm * 0.72;
     const usableD = boxDimensions.depthCm * 0.72;
+
     const stepX = cols > 1 ? usableW / (cols - 1) : 0;
     const stepZ = rows > 1 ? usableD / (rows - 1) : 0;
+
     const startX = cols > 1 ? -usableW / 2 : 0;
     const startZ = rows > 1 ? -usableD / 2 : 0;
 
     return components.map((comp, idx) => {
         const col = idx % cols;
         const row = Math.floor(idx / cols);
-        const visual = getItemVisualProfile(comp.category, comp.code);
+
+        // Chỗ 5a: truyền dimensions của món vào visual profile
+        const visual = getItemVisualProfile(
+            comp.category,
+            comp.code,
+            comp.dimensions
+        );
 
         return {
             code: comp.code,
@@ -246,87 +419,136 @@ function compute3DComponentPlacements(components, boxDimensions) {
             quantity: Number(comp.quantity) || 1,
             price: Number(comp.price) || 0,
             stock: Number(comp.stock) || 0,
+
             pngImageUrl: visual.pngImageUrl,
             shape: visual.shape,
+
             dimensions: {
                 widthCm: visual.dimensions.widthCm,
                 heightCm: visual.dimensions.heightCm,
                 depthCm: visual.dimensions.depthCm
             },
+
             colors: visual.colors,
             textureUrl: visual.textureUrl,
+
             position: {
-                x: Math.round((startX + col * stepX) * 100) / 100,
+                x: round2(startX + col * stepX),
                 y: 0.5,
-                z: Math.round((startZ + row * stepZ) * 100) / 100
+                z: round2(startZ + row * stepZ)
             },
-            rotation: { x: 0, y: (idx % 2 === 0 ? 0 : 15), z: 0 },
+
+            rotation: {
+                x: 0,
+                y: idx % 2 === 0 ? 0 : 15,
+                z: 0
+            },
+
             scale: 1
         };
     });
 }
 
-// Dựng payload Showcase 2D & 3D cho từng loại sản phẩm
+// =====================================================================
+// DỰNG SHOWCASE 2D / 3D
+// =====================================================================
+
 function buildShowcaseMetadata(type, product) {
+    // HỘP QUÀ
     if (type === "box") {
-        const spec = BOX_SHOWCASE_SPECS[product.code] || BOX_SHOWCASE_SPECS["GB-001"];
+        const dims = product.dimensions || {
+            widthCm: 30,
+            depthCm: 20,
+            heightCm: 8
+        };
+
+        const capacity = product.capacity || 0;
+
+        const slots = buildBoxSlots(
+            dims,
+            capacity,
+            product.gridCols,
+            product.gridRows
+        );
+
         return {
             supportedModes: ["2d", "3d"],
+
             view2d: {
                 boxCode: product.code,
                 boxName: product.name,
                 theme: product.theme,
                 closedImageUrl: product.imageUrl,
-                openImageUrl: spec.openImageUrl,
+                openImageUrl: null,
+
                 dimensions: {
                     sizeLabel: product.size,
-                    widthCm: spec.dimensions.widthCm,
-                    heightCm: spec.dimensions.heightCm,
-                    depthCm: spec.dimensions.depthCm,
-                    canvasWidth: spec.dimensions.canvasWidth,
-                    canvasHeight: spec.dimensions.canvasHeight,
-                    capacity: spec.dimensions.capacity
+                    widthCm: dims.widthCm,
+                    heightCm: dims.heightCm,
+                    depthCm: dims.depthCm,
+                    canvasWidth: Math.round(dims.widthCm * 20),
+                    canvasHeight: Math.round(dims.depthCm * 20),
+                    capacity
                 },
+
                 pricing: {
                     price: product.price,
                     stock: product.stock,
                     inStock: product.inStock,
                     maxQuantity: product.maxQuantity
                 },
-                slots: spec.slots.map((s) => ({
+
+                slots: slots.map((s) => ({
                     slotIndex: s.slotIndex,
                     label: s.label
                 })),
+
                 presetContents: product.contents || []
             },
+
             view3d: {
                 boxCode: product.code,
                 boxName: product.name,
-                shape: spec.shape,
+                shape: BOX_3D_DEFAULT.shape,
+
                 dimensions: {
-                    widthCm: spec.dimensions.widthCm,
-                    heightCm: spec.dimensions.heightCm,
-                    depthCm: spec.dimensions.depthCm
+                    widthCm: dims.widthCm,
+                    heightCm: dims.heightCm,
+                    depthCm: dims.depthCm
                 },
-                colors: spec.colors,
-                textures: spec.textures,
-                slots: spec.slots
+
+                colors: {
+                    ...BOX_3D_DEFAULT.colors,
+                    primary:
+                        product.colorHex ||
+                        BOX_3D_DEFAULT.colors.primary
+                },
+
+                textures: BOX_3D_DEFAULT.textures,
+                slots
             }
         };
     }
 
+    // COMBO
     if (type === "combo") {
         const profile = getComboVisualProfile(product);
-        const placedComponents = compute3DComponentPlacements(product.components || [], profile.dimensions);
+
+        const placedComponents = compute3DComponentPlacements(
+            product.components || [],
+            profile.dimensions
+        );
 
         return {
             supportedModes: ["2d", "3d"],
+
             view2d: {
                 comboCode: product.code,
                 comboName: product.name,
                 boxImageUrl: product.imageUrl,
                 openImageUrl: "/images/giftboxes/g01-open.png",
                 dimensions: profile.dimensions,
+
                 pricing: {
                     price: product.price,
                     discountPercent: product.discountPercent,
@@ -334,6 +556,7 @@ function buildShowcaseMetadata(type, product) {
                     inStock: product.inStock,
                     maxQuantity: product.maxQuantity
                 },
+
                 items: placedComponents.map((c) => ({
                     code: c.code,
                     name: c.name,
@@ -343,6 +566,7 @@ function buildShowcaseMetadata(type, product) {
                     stock: c.stock
                 }))
             },
+
             view3d: {
                 comboCode: product.code,
                 comboName: product.name,
@@ -350,21 +574,34 @@ function buildShowcaseMetadata(type, product) {
                 dimensions: profile.dimensions,
                 colors: profile.colors,
                 textures: profile.textures,
-                componentCount: placedComponents.reduce((sum, c) => sum + c.quantity, 0),
+
+                componentCount: placedComponents.reduce(
+                    (sum, c) => sum + c.quantity,
+                    0
+                ),
+
                 components: placedComponents
             }
         };
     }
 
-    // Món lẻ (item) hoặc Thiệp (card)
-    const visual = getItemVisualProfile(product.category, product.code);
+    // MÓN LẺ / THIỆP
+    // Chỗ 5b: truyền dimensions của product
+    const visual = getItemVisualProfile(
+        product.category,
+        product.code,
+        product.dimensions
+    );
+
     return {
         supportedModes: ["2d", "3d"],
+
         view2d: {
             itemCode: product.code,
             itemName: product.name,
             imageUrl: product.imageUrl,
             pngImageUrl: visual.pngImageUrl,
+
             dimensions: {
                 widthCm: visual.dimensions.widthCm,
                 heightCm: visual.dimensions.heightCm,
@@ -372,6 +609,7 @@ function buildShowcaseMetadata(type, product) {
                 widthPx: visual.dimensions.widthPx,
                 heightPx: visual.dimensions.heightPx
             },
+
             pricing: {
                 price: product.price,
                 stock: product.stock,
@@ -379,15 +617,18 @@ function buildShowcaseMetadata(type, product) {
                 maxQuantity: product.maxQuantity
             }
         },
+
         view3d: {
             itemCode: product.code,
             itemName: product.name,
             shape: visual.shape,
+
             dimensions: {
                 widthCm: visual.dimensions.widthCm,
                 heightCm: visual.dimensions.heightCm,
                 depthCm: visual.dimensions.depthCm
             },
+
             colors: visual.colors,
             textureUrl: visual.textureUrl,
             defaultPosition: { x: 0, y: 0.5, z: 0 },
@@ -397,7 +638,10 @@ function buildShowcaseMetadata(type, product) {
     };
 }
 
-// Cách sắp xếp được phép (chỉ nhận các giá trị này, tránh SQL injection)
+// =====================================================================
+// CÁC HÀM SẮP XẾP
+// =====================================================================
+
 function getSorts(conf) {
     return {
         default: `t.${conf.idCol} ASC`,
@@ -409,14 +653,18 @@ function getSorts(conf) {
     };
 }
 
-// ---------- Hàm đọc tham số ----------
+// =====================================================================
+// HÀM ĐỌC THAM SỐ
+// =====================================================================
 
 function readText(value) {
     if (value === undefined || value === null) {
         return "";
     }
 
-    const text = Array.isArray(value) ? value.join(",") : String(value);
+    const text = Array.isArray(value)
+        ? value.join(",")
+        : String(value);
 
     return text.trim();
 }
@@ -462,7 +710,9 @@ function readBoolean(value, name) {
         return 0;
     }
 
-    throw new ValidationError(`${name} chỉ nhận true hoặc false`);
+    throw new ValidationError(
+        `${name} chỉ nhận true hoặc false`
+    );
 }
 
 function readPositiveInt(value, name, fallback, max) {
@@ -475,7 +725,9 @@ function readPositiveInt(value, name, fallback, max) {
     const number = Number(text);
 
     if (!Number.isInteger(number) || number < 1) {
-        throw new ValidationError(`${name} phải là số nguyên từ 1 trở lên`);
+        throw new ValidationError(
+            `${name} phải là số nguyên từ 1 trở lên`
+        );
     }
 
     return Math.min(number, max);
@@ -497,7 +749,9 @@ function getType(value) {
     return type;
 }
 
-// ---------- Câu truy vấn ----------
+// =====================================================================
+// XÂY DỰNG BỘ LỌC
+// =====================================================================
 
 function buildFilters(type, query) {
     const conf = TYPES[type];
@@ -544,7 +798,10 @@ function buildFilters(type, query) {
             }
         }
 
-        const vegetarian = readBoolean(query.vegetarian, "vegetarian");
+        const vegetarian = readBoolean(
+            query.vegetarian,
+            "vegetarian"
+        );
 
         if (vegetarian !== null) {
             where.push("t.is_vegetarian = ?");
@@ -573,6 +830,10 @@ function buildFilters(type, query) {
 
     return { where, params };
 }
+
+// =====================================================================
+// JOIN ĐÁNH GIÁ
+// =====================================================================
 
 function ratingJoin(conf) {
     return `
@@ -603,6 +864,10 @@ function selectColumns(conf) {
     ].join(", ");
 }
 
+// =====================================================================
+// CHUYỂN DỮ LIỆU DB THÀNH OBJECT
+// =====================================================================
+
 function mapRow(type, row) {
     const product = {
         id: row.id,
@@ -614,10 +879,17 @@ function mapRow(type, row) {
         stock: Number(row.stock),
         inStock: Number(row.stock) > 0,
         imageUrl: row.imageUrl,
-        rating: row.rating === null || row.rating === undefined
-            ? null
-            : Math.round(Number(row.rating) * 10) / 10,
-        maxQuantity: Math.max(0, Math.min(Number(row.stock), MAX_CART_QUANTITY)),
+
+        rating:
+            row.rating === null || row.rating === undefined
+                ? null
+                : Math.round(Number(row.rating) * 10) / 10,
+
+        maxQuantity: Math.max(
+            0,
+            Math.min(Number(row.stock), MAX_CART_QUANTITY)
+        ),
+
         reviewCount: Number(row.reviewCount)
     };
 
@@ -625,9 +897,13 @@ function mapRow(type, row) {
         product.category = row.category;
         product.taste = row.taste;
         product.recipient = row.recipient;
-        product.isVegetarian = row.isVegetarian === null
-            ? null
-            : Boolean(row.isVegetarian);
+
+        product.isVegetarian =
+            row.isVegetarian === null ||
+                row.isVegetarian === undefined
+                ? null
+                : Boolean(row.isVegetarian);
+
         product.shelfLifeDays = row.shelfLifeDays;
     } else {
         product.size = row.size;
@@ -635,15 +911,51 @@ function mapRow(type, row) {
     }
 
     if (type === "combo") {
-        product.discountPercent = row.discountPercent === null
-            ? null
-            : Number(row.discountPercent);
+        product.discountPercent =
+            row.discountPercent === null ||
+                row.discountPercent === undefined
+                ? null
+                : Number(row.discountPercent);
+    }
+
+    // Chỗ 5c: tạo dimensions từ kích thước DB
+    if (row.lengthCm !== undefined && row.lengthCm !== null) {
+        product.dimensions = {
+            widthCm: Number(row.lengthCm),
+            depthCm: Number(row.widthCm),
+            heightCm: Number(row.heightCm)
+        };
+    }
+
+    // Thông tin bổ sung của hộp
+    if (type === "box") {
+        product.capacity =
+            row.capacitySlots === null ||
+                row.capacitySlots === undefined
+                ? null
+                : Number(row.capacitySlots);
+
+        product.gridCols =
+            row.gridCols === null ||
+                row.gridCols === undefined
+                ? null
+                : Number(row.gridCols);
+
+        product.gridRows =
+            row.gridRows === null ||
+                row.gridRows === undefined
+                ? null
+                : Number(row.gridRows);
+
+        product.colorHex = row.colorHex || null;
     }
 
     return product;
 }
 
-// ---------- Các hàm API ----------
+// =====================================================================
+// API: DANH SÁCH SẢN PHẨM
+// =====================================================================
 
 async function listProducts(query) {
     const type = getType(query.type);
@@ -658,7 +970,13 @@ async function listProducts(query) {
         );
     }
 
-    const page = readPositiveInt(query.page, "page", 1, 100000);
+    const page = readPositiveInt(
+        query.page,
+        "page",
+        1,
+        100000
+    );
+
     const limit = readPositiveInt(
         query.limit,
         "limit",
@@ -667,6 +985,7 @@ async function listProducts(query) {
     );
 
     const { where, params } = buildFilters(type, query);
+
     const whereSql = where.length > 0
         ? `WHERE ${where.join(" AND ")}`
         : "";
@@ -674,7 +993,9 @@ async function listProducts(query) {
     const pool = getPool();
 
     const [[countRow]] = await pool.query(
-        `SELECT COUNT(*) AS total FROM ${conf.table} t ${whereSql}`,
+        `SELECT COUNT(*) AS total
+         FROM ${conf.table} t
+         ${whereSql}`,
         params
     );
 
@@ -684,7 +1005,10 @@ async function listProducts(query) {
         FROM ${conf.table} t
         ${ratingJoin(conf)}
         ${whereSql}
-        ORDER BY ${sorts[sortKey]}${sortKey === "default" ? "" : `, t.${conf.idCol} ASC`}
+        ORDER BY ${sorts[sortKey]}${sortKey === "default"
+            ? ""
+            : `, t.${conf.idCol} ASC`
+        }
         LIMIT ? OFFSET ?
         `,
         [...params, limit, (page - 1) * limit]
@@ -698,6 +1022,7 @@ async function listProducts(query) {
             item.showcase = buildShowcaseMetadata(type, item);
             return item;
         }),
+
         pagination: {
             page,
             limit,
@@ -707,6 +1032,10 @@ async function listProducts(query) {
     };
 }
 
+// =====================================================================
+// API: CÁC TÙY CHỌN BỘ LỌC
+// =====================================================================
+
 async function getFilterOptions(query) {
     const type = getType(query.type);
     const conf = TYPES[type];
@@ -715,7 +1044,9 @@ async function getFilterOptions(query) {
     const baseSql = conf.baseWhere.length > 0
         ? `WHERE ${conf.baseWhere.join(" AND ")}`
         : "";
-    const notNull = (column) => `${baseSql}${baseSql ? " AND" : "WHERE"} t.${column} IS NOT NULL`;
+
+    const notNull = (column) =>
+        `${baseSql}${baseSql ? " AND" : "WHERE"} t.${column} IS NOT NULL`;
 
     async function distinct(column) {
         const [rows] = await pool.query(
@@ -729,15 +1060,25 @@ async function getFilterOptions(query) {
     }
 
     const [[range]] = await pool.query(
-        `SELECT MIN(t.price) AS minPrice, MAX(t.price) AS maxPrice
-         FROM ${conf.table} t ${baseSql}`
+        `SELECT
+            MIN(t.price) AS minPrice,
+            MAX(t.price) AS maxPrice
+         FROM ${conf.table} t
+         ${baseSql}`
     );
 
     const options = {
         type,
         price: {
-            min: range.minPrice === null ? null : Number(range.minPrice),
-            max: range.maxPrice === null ? null : Number(range.maxPrice)
+            min:
+                range.minPrice === null
+                    ? null
+                    : Number(range.minPrice),
+
+            max:
+                range.maxPrice === null
+                    ? null
+                    : Number(range.maxPrice)
         }
     };
 
@@ -750,7 +1091,8 @@ async function getFilterOptions(query) {
             `SELECT
                 MIN(t.shelf_life_days) AS minDays,
                 MAX(t.shelf_life_days) AS maxDays
-             FROM ${conf.table} t ${baseSql}`
+             FROM ${conf.table} t
+             ${baseSql}`
         );
 
         options.shelfLifeDays = {
@@ -765,10 +1107,18 @@ async function getFilterOptions(query) {
     return options;
 }
 
-// Sản phẩm liên quan: cùng loại, ưu tiên cùng danh mục, rồi đến điểm đánh giá cao
+// =====================================================================
+// API: SẢN PHẨM LIÊN QUAN
+// =====================================================================
+
 async function getRelatedProducts(pool, type, row) {
     const conf = TYPES[type];
-    const where = [...conf.baseWhere, `t.${conf.idCol} <> ?`];
+
+    const where = [
+        ...conf.baseWhere,
+        `t.${conf.idCol} <> ?`
+    ];
+
     const params = [row.id];
     let sameCategoryFirst = "";
 
@@ -783,7 +1133,10 @@ async function getRelatedProducts(pool, type, row) {
         FROM ${conf.table} t
         ${ratingJoin(conf)}
         WHERE ${where.join(" AND ")}
-        ORDER BY ${sameCategoryFirst}COALESCE(r.avg_rating, 0) DESC, t.${conf.idCol} ASC
+        ORDER BY
+            ${sameCategoryFirst}
+            COALESCE(r.avg_rating, 0) DESC,
+            t.${conf.idCol} ASC
         LIMIT ${RELATED_LIMIT}
         `,
         params
@@ -792,7 +1145,10 @@ async function getRelatedProducts(pool, type, row) {
     return rows.map((related) => mapRow(type, related));
 }
 
-// Chi tiết một sản phẩm theo mã (SP-001, TH-001, CB-001, GB-001) + dữ liệu Showcase 2D/3D
+// =====================================================================
+// API: CHI TIẾT SẢN PHẨM THEO MÃ
+// =====================================================================
+
 async function getProductByCode(rawCode) {
     const code = readText(rawCode);
 
@@ -804,7 +1160,11 @@ async function getProductByCode(rawCode) {
 
     for (const type of Object.keys(TYPES)) {
         const conf = TYPES[type];
-        const where = [...conf.baseWhere, `t.${conf.codeCol} = ?`];
+
+        const where = [
+            ...conf.baseWhere,
+            `t.${conf.codeCol} = ?`
+        ];
 
         const [rows] = await pool.query(
             `
@@ -824,18 +1184,31 @@ async function getProductByCode(rawCode) {
         const product = mapRow(type, rows[0]);
         const id = rows[0].id;
 
-        // Combo gồm những món lẻ nào (kèm category để suy xuất hình dạng/texture 3D)
+        // COMBO: Lấy các món thành phần
         if (type === "combo") {
             const [parts] = await pool.query(
-                `SELECT p.product_code AS code, p.name, p.price, p.stock,
-                        p.image_url AS imageUrl, cp.quantity
-                 FROM Combo_Products cp
-                 JOIN Products p ON p.product_id = cp.product_id
-                 WHERE cp.combo_id = ?
-                 ORDER BY p.product_id`,
+                `
+                SELECT
+                    p.product_code AS code,
+                    p.name,
+                    p.category AS category,
+                    p.price,
+                    p.stock,
+                    p.image_url AS imageUrl,
+                    cp.quantity,
+                    p.length_cm AS lengthCm,
+                    p.width_cm AS widthCm,
+                    p.height_cm AS heightCm
+                FROM Combo_Products cp
+                JOIN Products p
+                    ON p.product_id = cp.product_id
+                WHERE cp.combo_id = ?
+                ORDER BY p.product_id
+                `,
                 [id]
             );
 
+            // Chỗ 5: sửa category và bổ sung dimensions cho từng món
             product.components = parts.map((part) => ({
                 code: part.code,
                 name: part.name,
@@ -843,70 +1216,151 @@ async function getProductByCode(rawCode) {
                 price: Number(part.price),
                 stock: Number(part.stock),
                 imageUrl: part.imageUrl,
-                quantity: part.quantity
+                quantity: part.quantity,
+
+                dimensions:
+                    part.lengthCm === null ||
+                        part.lengthCm === undefined
+                        ? null
+                        : {
+                            widthCm: Number(part.lengthCm),
+                            depthCm: Number(part.widthCm),
+                            heightCm: Number(part.heightCm)
+                        }
             }));
         }
 
-        // Hộp quà gồm những món lẻ hoặc combo nào (kèm ảnh & tồn kho cho Showcase 2D)
+        // HỘP QUÀ: Lấy các món hoặc Combo bên trong
         if (type === "box") {
             const [parts] = await pool.query(
-                `SELECT
+                `
+                SELECT
                     gi.quantity,
-                    p.product_code AS productCode, p.name AS productName,
-                    p.category AS productCategory, p.price AS productPrice,
-                    p.stock AS productStock, p.image_url AS productImageUrl,
-                    c.combo_code AS comboCode, c.name AS comboName,
-                    c.price AS comboPrice, c.stock AS comboStock,
+
+                    p.product_code AS productCode,
+                    p.name AS productName,
+                    p.category AS productCategory,
+                    p.price AS productPrice,
+                    p.stock AS productStock,
+                    p.image_url AS productImageUrl,
+                    p.length_cm AS productLengthCm,
+                    p.width_cm AS productWidthCm,
+                    p.height_cm AS productHeightCm,
+
+                    c.combo_code AS comboCode,
+                    c.name AS comboName,
+                    c.price AS comboPrice,
+                    c.stock AS comboStock,
                     c.image_url AS comboImageUrl
-                 FROM GiftBox_Items gi
-                 LEFT JOIN Products p ON p.product_id = gi.product_id
-                 LEFT JOIN Combos c ON c.combo_id = gi.combo_id
-                 WHERE gi.giftbox_id = ?
-                 ORDER BY gi.giftbox_item_id`,
+
+                FROM GiftBox_Items gi
+
+                LEFT JOIN Products p
+                    ON p.product_id = gi.product_id
+
+                LEFT JOIN Combos c
+                    ON c.combo_id = gi.combo_id
+
+                WHERE gi.giftbox_id = ?
+                ORDER BY gi.giftbox_item_id
+                `,
                 [id]
             );
 
             product.contents = parts.map((part) => {
                 const isCombo = part.comboCode !== null;
-                const itemCode = isCombo ? part.comboCode : part.productCode;
-                const visual = isCombo ? null : getItemVisualProfile(part.productCategory, itemCode);
+
+                const itemCode = isCombo
+                    ? part.comboCode
+                    : part.productCode;
+
+                const visual = isCombo
+                    ? null
+                    : getItemVisualProfile(
+                        part.productCategory,
+                        itemCode,
+                        part.productLengthCm == null
+                            ? null
+                            : {
+                                widthCm: Number(part.productLengthCm),
+                                depthCm: Number(part.productWidthCm),
+                                heightCm: Number(part.productHeightCm)
+                            }
+                    );
 
                 return {
                     kind: isCombo ? "combo" : "item",
                     code: itemCode,
-                    name: isCombo ? part.comboName : part.productName,
-                    price: Number(isCombo ? part.comboPrice : part.productPrice),
-                    stock: Number(isCombo ? part.comboStock : part.productStock),
-                    imageUrl: isCombo ? part.comboImageUrl : part.productImageUrl,
-                    pngImageUrl: visual ? visual.pngImageUrl : part.comboImageUrl,
+
+                    name: isCombo
+                        ? part.comboName
+                        : part.productName,
+
+                    price: Number(
+                        isCombo
+                            ? part.comboPrice
+                            : part.productPrice
+                    ),
+
+                    stock: Number(
+                        isCombo
+                            ? part.comboStock
+                            : part.productStock
+                    ),
+
+                    imageUrl: isCombo
+                        ? part.comboImageUrl
+                        : part.productImageUrl,
+
+                    pngImageUrl: visual
+                        ? visual.pngImageUrl
+                        : part.comboImageUrl,
+
                     quantity: part.quantity
                 };
             });
         }
 
-        // Gắn metadata Showcase 2D & 3D cho GET /api/products/:code
+        // Gắn metadata Showcase 2D & 3D
         product.showcase = buildShowcaseMetadata(type, product);
 
         // Đánh giá mới nhất
         const [reviews] = await pool.query(
-            `SELECT rv.review_id AS id, u.full_name AS userName,
-                    rv.rating, rv.comment, rv.created_at AS createdAt
-             FROM Reviews rv
-             JOIN Users u ON u.user_id = rv.user_id
-             WHERE rv.${conf.idCol} = ?
-             ORDER BY rv.created_at DESC
-             LIMIT 10`,
+            `
+            SELECT
+                rv.review_id AS id,
+                u.full_name AS userName,
+                rv.rating,
+                rv.comment,
+                rv.created_at AS createdAt
+            FROM Reviews rv
+            JOIN Users u
+                ON u.user_id = rv.user_id
+            WHERE rv.${conf.idCol} = ?
+            ORDER BY rv.created_at DESC
+            LIMIT 10
+            `,
             [id]
         );
 
         product.reviews = reviews;
-        product.related = await getRelatedProducts(pool, type, rows[0]);
+
+        // Sản phẩm liên quan
+        product.related = await getRelatedProducts(
+            pool,
+            type,
+            rows[0]
+        );
 
         return product;
     }
 
     return null;
 }
+
+// =====================================================================
+// EXPORT
+// =====================================================================
 
 module.exports = {
     ValidationError,

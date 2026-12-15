@@ -13,6 +13,7 @@ require("dotenv").config({
 // Import Routes
 const healthRoutes = require("./src/routes/health.routes");
 const productRoutes = require("./src/routes/products");
+const recommendationRoutes = require("./src/routes/recommendations");
 const authRoutes = require("./src/auth/auth.routes");
 const shippingRoutes = require("./src/routes/shipping");
 
@@ -94,13 +95,21 @@ app.use("/api/health", healthRoutes);
 
 // Đăng ký Products API
 app.use("/api/products", productRoutes);
+app.use("/api/recommendations", recommendationRoutes);
+const reviewRoutes = require("./src/routes/reviews");
+app.use("/api/reviews", reviewRoutes);
 app.use("/api/vouchers", voucherRoutes);
 app.use("/api/auth", authRoutes);
+
+const accountRoutes = require("./src/routes/account");
+app.use("/api/account", accountRoutes);
 
 const cartRoutes = require("./src/routes/cart");
 app.use("/api/cart", cartRoutes);
 const orderRoutes = require("./src/routes/orders");
 app.use("/api/orders", orderRoutes);
+const paymentRoutes = require("./src/routes/payments");
+app.use("/api/payments", paymentRoutes);
 
 // Đăng ký Shipping API
 app.use("/api/shipping", shippingRoutes);
@@ -110,11 +119,23 @@ const { customBoxRouter, pricingRouter } = require("./src/routes/pricing");
 app.use("/api/custom-box", customBoxRouter);
 app.use("/api/pricing", pricingRouter);
 
+// Đăng ký Chatbot tư vấn từ MySQL (Task 53)
+const chatbotRoutes = require("./src/routes/chatbot");
+app.use("/api/chatbot", chatbotRoutes);
+
 // Đăng ký Admin Quản lý sản phẩm & danh mục (gắn requireAuth để đọc cookie phiên đăng nhập)
 const adminProductsRoutes = require("./src/routes/admin/products");
 app.use("/api/admin/products", requireAuth, adminProductsRoutes);
 const adminCategoriesRoutes = require("./src/routes/admin/categories");
 app.use("/api/admin/categories", requireAuth, adminCategoriesRoutes);
+const adminPromotionsRoutes = require("./src/routes/admin/promotions");
+app.use("/api/admin/promotions", requireAuth, adminPromotionsRoutes);
+const adminOrdersRoutes = require("./src/routes/admin/orders");
+app.use("/api/admin/orders", requireAuth, adminOrdersRoutes);
+const adminDashboardRoutes = require("./src/routes/admin/dashboard");
+app.use("/api/admin/dashboard", requireAuth, adminDashboardRoutes);
+const adminUsersRoutes = require("./src/routes/admin/users");
+app.use("/api/admin/users", requireAuth, adminUsersRoutes);
 
 // Xử lý API không tồn tại và lỗi
 app.use(notFound);

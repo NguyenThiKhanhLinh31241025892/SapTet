@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản lý Khuyến mãi &amp; Voucher - Admin Sắp Tết</title>
+    <meta name="theme-color" content="#701214">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/hover-motion.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="st-admin" data-admin-page="promotions">
+<main class="container">
+        <div id="global-alert" class="alert"></div>
+
+        <div class="page-head">
+            <h2>Quản lý Mã Khuyến Mãi &amp; Voucher</h2>
+        </div>
+
+        <!-- Thanh lọc & Thêm mới -->
+        <div class="toolbar st-glass-panel st-glass-panel--cream">
+            <input type="text" id="filter-q" placeholder="Tìm theo mã voucher (TET2026...) hoặc tên chương trình..." />
+            <select id="filter-status">
+                <option value="all">Tất cả trạng thái</option>
+                <option value="active">Đang áp dụng</option>
+                <option value="locked">Đã khóa / Tắt mã</option>
+                <option value="upcoming">Sắp diễn ra</option>
+                <option value="expired">Đã hết hạn</option>
+            </select>
+            <button class="btn btn-secondary" id="btn-search">Lọc</button>
+            <button class="btn btn-primary" id="btn-open-create">+ Tạo mã khuyến mãi</button>
+        </div>
+
+        <!-- Bảng danh sách mã -->
+        <div class="card st-glass-panel st-glass-panel--cream">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Mã Code</th>
+                        <th>Chương trình khuyến mãi</th>
+                        <th>Mức giảm</th>
+                        <th>Điều kiện áp dụng</th>
+                        <th>Thời hạn</th>
+                        <th>Lượt dùng</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="promotions-tbody">
+                    <tr><td colspan="8">Đang tải dữ liệu...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Modal Thêm / Sửa Voucher -->
+    <div class="modal-backdrop st-modal" id="promotion-modal">
+        <div class="modal st-modal__dialog st-glass-panel st-glass-panel--cream">
+            <h3 id="modal-title">Tạo mã khuyến mãi mới</h3>
+            <div id="modal-alert" class="alert alert-error"></div>
+
+            <form id="promotion-form">
+                <input type="hidden" id="f-mode" value="create" />
+                <input type="hidden" id="f-id" value="" />
+
+                <div class="grid-2">
+                    <div class="form-group st-field">
+                        <label>Mã Voucher *</label>
+                        <input type="text" id="f-code" placeholder="VD: TET2026, SAPTET50K" maxlength="30" required style="text-transform: uppercase;" />
+                        <div class="field-error" data-err="code"></div>
+                    </div>
+                    <div class="form-group st-field">
+                        <label>Đối tượng áp dụng *</label>
+                        <select id="f-audience">
+                            <option value="Tất cả">Tất cả khách hàng</option>
+                            <option value="Khách mới">Khách mới (chưa có đơn)</option>
+                            <option value="Khách đã mua">Khách đã mua hàng</option>
+                        </select>
+                        <div class="field-error" data-err="audience"></div>
+                    </div>
+                </div>
+
+                <div class="form-group st-field">
+                    <label>Tên chương trình khuyến mãi *</label>
+                    <input type="text" id="f-description" placeholder="VD: Ưu đãi khai xuân giảm 15% đơn từ 500k" maxlength="255" required />
+                    <div class="field-error" data-err="description"></div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group st-field">
+                        <label>Loại giảm giá *</label>
+                        <select id="f-discountType">
+                            <option value="Phần trăm">Phần trăm (%)</option>
+                            <option value="Cố định">Số tiền cố định (VNĐ)</option>
+                        </select>
+                        <div class="field-error" data-err="discountType"></div>
+                    </div>
+                    <div class="form-group st-field">
+                        <label id="lbl-discountValue">Mức giảm (%) *</label>
+                        <input type="number" id="f-discountValue" min="1" step="any" placeholder="VD: 15" required />
+                        <div class="field-error" data-err="discountValue"></div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group st-field" id="wrap-maxDiscount">
+                        <label>Giảm tối đa (VNĐ — bỏ trống nếu không giới hạn)</label>
+                        <input type="number" id="f-maxDiscountValue" min="1000" step="1000" placeholder="VD: 100000" />
+                        <div class="field-error" data-err="maxDiscountValue"></div>
+                    </div>
+                    <div class="form-group st-field">
+                        <label>Đơn hàng tối thiểu (VNĐ — bỏ trống = 0đ)</label>
+                        <input type="number" id="f-minOrderValue" min="0" step="1000" placeholder="VD: 300000" />
+                        <div class="field-error" data-err="minOrderValue"></div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group st-field">
+                        <label>Ngày bắt đầu *</label>
+                        <input type="date" id="f-startDate" required />
+                        <div class="field-error" data-err="startDate"></div>
+                    </div>
+                    <div class="form-group st-field">
+                        <label>Ngày kết thúc *</label>
+                        <input type="date" id="f-endDate" required />
+                        <div class="field-error" data-err="endDate"></div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group st-field">
+                        <label>Tổng lượt sử dụng (bỏ trống = không giới hạn)</label>
+                        <input type="number" id="f-usageLimit" min="1" step="1" placeholder="VD: 100" />
+                        <div class="field-error" data-err="usageLimit"></div>
+                    </div>
+                    <div class="form-group st-field">
+                        <label>Số lượt tối đa / mỗi khách *</label>
+                        <input type="number" id="f-usageLimitPerUser" min="1" step="1" value="1" required />
+                        <div class="field-error" data-err="usageLimitPerUser"></div>
+                    </div>
+                </div>
+
+                <div class="form-group st-field">
+                    <label>
+                        <input type="checkbox" id="f-isActive" checked style="width:auto;" />
+                        Kích hoạt mã ngay (bỏ tích để khóa / tạm ngưng)
+                    </label>
+                </div>
+
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+                    <button type="button" class="btn btn-secondary" id="btn-close-modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary" id="btn-save">Lưu mã khuyến mãi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/api-config.js"></script>
+    <script src="../js/api-client.js"></script>
+    <script src="./js/promotions.js"></script>
+    <script src="../js/shared-ui.js"></script>
+    <script src="js/admin-shell.js"></script>
+    <script src="js/admin-ui.js"></script>
+</body>
+</html>

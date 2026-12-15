@@ -22,16 +22,20 @@
   const cardMessageEl = $("#card-message");
   const cardCountEl = $("#card-count");
   const cardPreviewEl = $("#card-preview");
+  const suggestBtn = $("#suggest-btn");
+  const suggestBox = $("#suggest-box");
+  const suggestMsg = $("#suggest-msg");
+  const suggestList = $("#suggest-list");
 
   // Class lọc danh mục đang dùng trong customize.css (bộ lọc vẫn là CSS thuần).
   const CATEGORY_CLASS = {
-    "Mứt Tết": "cat-banh",
-    "Trà & mật ong": "cat-tra",
-    "Hạt dinh dưỡng": "cat-hat",
-    "Bánh kẹo": "cat-uong",
+    "Mứt": "cat-banh",
+    "Trà": "cat-tra",
+    "Hạt": "cat-hat",
+    "Bánh": "cat-uong",
+    "Kẹo": "cat-uong",
     "Trái cây sấy": "cat-khac"
   };
-
   const grid = document.querySelector("#product-grid");
   const pickedCountEl = document.querySelector("#picked-count");
   const boxLabelEl = document.querySelector("#box-label");
@@ -140,13 +144,12 @@
   const emptyState = document.querySelector(".products-panel .empty-state");
   const CATEGORY_BY_RADIO = {
     "f-all": null,
-    "f-banh": "Mứt Tết",
-    "f-tra": "Trà & mật ong",
-    "f-hat": "Hạt dinh dưỡng",
-    "f-uong": "Bánh kẹo",
-    "f-khac": "Trái cây sấy"
+    "f-banh": ["Mứt"],
+    "f-tra": ["Trà"],
+    "f-hat": ["Hạt"],
+    "f-uong": ["Bánh", "Kẹo"],
+    "f-khac": ["Trái cây sấy"]
   };
-
   function normalizeText(value) {
     return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .replace(/đ/g, "d").replace(/Đ/g, "D").toLocaleLowerCase("vi-VN").trim();
@@ -168,7 +171,7 @@
       if (!card) return;
       grid.appendChild(card);
       const visible = normalizeText(product.name).includes(search) &&
-        (!selectedCategory || product.category === selectedCategory);
+        (!selectedCategory || selectedCategory.includes(product.category))
       card.hidden = !visible;
       card.style.display = visible ? "" : "none";
       if (visible) matched++;
@@ -208,9 +211,13 @@
       const label = document.querySelector(`label[for="${input.id}"]`);
       if (!label) return;
       const nameEl = label.querySelector(".box-name");
-      const priceEl = label.querySelector(".box-price");
       if (nameEl) nameEl.textContent = box.name;
-      if (priceEl) priceEl.textContent = formatVND(box.price);
+      const thumb = label.querySelector("img");
+      if (thumb && box.image) {
+        thumb.src = box.image;
+        thumb.alt = box.name;
+        thumb.onerror = () => { thumb.onerror = null; thumb.src = "images/logo-sap-tet.png"; };
+      }
     });
   }
 
@@ -302,17 +309,85 @@
       { label: "Từ trên xuống", url: `images/showcase/topdown/${box.id}.png` }
     ];
   }
+  const angleProbe = new Map();
 
-  function renderAngle() {
+  function probeImage(url) {
+    if (angleProbe.has(url)) {
+      return Promise.resolve(angleProbe.get(url));
+    }
+
+    return new Promise((resolve) => {
+      const im = new Image();
+
+      im.onload = () => {
+        angleProbe.set(url, true);
+        resolve(true);
+      };
+
+      im.onerror = () => {
+        angleProbe.set(url, false);
+        resolve(false);
+      };
+
+      im.src = url;
+    });
+  }
+
+  async function renderAngle() {
     const img = $("#box-angle-img");
     const box = getSelectedBox();
+
     if (!img || !box) return;
-    const angle = boxAngles(box)[angleIndex];
-    img.onerror = () => { img.onerror = null; img.src = box.image; }; // thiếu ảnh -> ảnh hộp chính
-    img.src = angle.url;
-    img.alt = `${box.name} - ${angle.label}`;
+
+    const angles = boxAngles(box);
+    const ok = await Promise.all(angles.map((a) => probeImage(a.url)));
+
+    if (getSelectedBox() !== box) return;
+
+    const available = angles
+      .map((_, i) => (ok[i] ? i : -1))
+      .filter((i) => i >= 0);
+
+    if (!available.includes(angleIndex)) {
+      angleIndex = available.length ? available[0] : 0;
+    }
+
+    const chain = [
+      ok[angleIndex] ? angles[angleIndex].url : "",
+      box.image,
+      "images/logo-sap-tet.png"
+    ].filter(Boolean);
+
+    let step = 0;
+
+    img.onerror = () => {
+      step += 1;
+
+      if (step < chain.length) {
+        img.src = chain[step];
+      } else {
+        img.onerror = null;
+      }
+    };
+
+    img.src = chain[0];
+    img.alt = ok[angleIndex]
+      ? `${box.name} - ${angles[angleIndex].label}`
+      : box.name;
+
+    const tabs = $(".angle-tabs");
+
+    if (tabs) {
+      tabs.hidden = available.length < 2;
+    }
+
     document.querySelectorAll("[data-angle]").forEach((button) => {
-      const active = Number(button.dataset.angle) === angleIndex;
+      const idx = Number(button.dataset.angle);
+
+      button.hidden = !ok[idx];
+
+      const active = idx === angleIndex;
+
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", String(active));
     });
@@ -412,6 +487,103 @@
     }
     onCardChange();
   }
+  /* ===== Gợi ý món theo ngân sách ===== */
+
+  function showSuggestMessage(text, isError) {
+    suggestBox.hidden = false;
+    suggestMsg.textContent = text;
+    suggestMsg.classList.toggle("is-error", Boolean(isError));
+  }
+
+  function renderSuggestions(list) {
+    suggestList.innerHTML = list.map((raw) => {
+      const id = escapeHTML(String(raw.code || raw.id));
+      const name = escapeHTML(raw.name);
+      return `
+        <li class="suggest-item">
+          <img src="${escapeHTML(resolveImageURL(raw.imageUrl))}" alt="" loading="lazy">
+          <div><strong>${name}</strong><span>${formatVND(Number(raw.price) || 0)}</span></div>
+          <button type="button" data-suggest-add="${id}" aria-label="Thêm ${name} vào hộp">+ Thêm</button>
+        </li>`;
+    }).join("");
+  }
+
+  async function handleSuggest() {
+    if (budget <= 0) {
+      showSuggestMessage("Hãy nhập ngân sách dự kiến trước để nhận gợi ý.", true);
+      suggestList.innerHTML = "";
+      budgetInput.focus();
+      return;
+    }
+    const remaining = budget - getTotals().grandTotal;
+    if (remaining <= 0) {
+      showSuggestMessage("Hộp đã hết hoặc vượt ngân sách, không còn chỗ để gợi ý thêm.", true);
+      suggestList.innerHTML = "";
+      return;
+    }
+
+    suggestBtn.disabled = true;
+    showSuggestMessage("Đang tìm món phù hợp...");
+    suggestList.innerHTML = "";
+    try {
+      const data = await window.apiRequest(`/recommendations?remainingBudget=${remaining}`);
+      // Bỏ món đã có trong hộp
+      const fresh = (Array.isArray(data?.items) ? data.items : [])
+        .filter((raw) => !quantities.has(String(raw.code || raw.id)));
+      if (fresh.length === 0) {
+        showSuggestMessage(`Không có món mới phù hợp với ${formatVND(remaining)} còn lại.`, true);
+        return;
+      }
+      window.cacheProductsFromApi?.(fresh);
+      renderSuggestions(fresh);
+      showSuggestMessage(`Còn ${formatVND(remaining)}. Gợi ý ${fresh.length} món vừa ngân sách:`);
+    } catch (error) {
+      showSuggestMessage(error.message || "Không lấy được gợi ý. Hãy thử lại.", true);
+    } finally {
+      suggestBtn.disabled = false;
+    }
+  }
+
+  function handleSuggestAdd(event) {
+    const button = event.target.closest("[data-suggest-add]");
+    if (!button) return;
+    const id = button.dataset.suggestAdd;
+    if (!findItem(id)) {
+      showSuggestMessage("Món này chưa có trong danh sách chọn. Hãy tải lại trang.", true);
+      return;
+    }
+    const before = getQuantity(id);
+    setQuantity(id, before + 1); // tự kiểm sức chứa, cập nhật hộp và tổng tiền
+    if (getQuantity(id) > before) {
+      button.disabled = true;
+      button.textContent = "Đã thêm";
+    }
+    const remaining = budget - getTotals().grandTotal;
+    showSuggestMessage(remaining >= 0
+      ? `Đã thêm. Còn ${formatVND(remaining)} trong ngân sách.`
+      : `Đã thêm. Vượt ngân sách ${formatVND(-remaining)}.`, remaining < 0);
+  }
+  /* ===== Showcase 2D ===== */
+  function refreshShowcase() {
+    if (!window.Showcase2D) return;
+    const box = getSelectedBox();
+    const dims = box && boxDims.get(box.id);
+    const entries = [];
+    quantities.forEach((qty, id) => {
+      const p = findItem(id);
+      if (p) entries.push({ id, name: p.name, w: p.size.w, d: p.size.d, qty });
+    });
+    const card = getSelectedCard();
+    window.Showcase2D.render({
+      box: box && dims ? { id: box.id, name: box.name, width: dims.width, depth: dims.depth } : null,
+      entries,
+      card: card ? { id: card.id, name: card.name } : null,
+      message: card ? cardMessageEl.value.trim() : ""
+    }, {
+      onChange: (id, delta) => setQuantity(id, getQuantity(id) + delta),
+      onClear: (id) => setQuantity(id, 0)
+    });
+  }
   /* ===== Tính tổng ===== */
 
   function getTotals() {
@@ -483,11 +655,12 @@
   function updateSummary() {
     const totals = getTotals();
     pickedCountEl.textContent = totals.count;
-    boxLabelEl.textContent = totals.box ? `${totals.box.name} (${formatVND(totals.boxPrice)})` : "Chưa chọn";
+    boxLabelEl.textContent = totals.box ? totals.box.name : "Chưa chọn";
     itemsTotalEl.textContent = formatVND(totals.itemsTotal);
     pickedTotalEl.textContent = formatVND(totals.grandTotal);
     updateBudgetStatus(totals.grandTotal);
     saveDraft();
+    refreshShowcase();
   }
 
   /* ===== Thao tác chọn ===== */
@@ -613,9 +786,9 @@
         return;
       }
     }
-        if (editId) {
+    if (editId) {
       if (typeof window.updateCustomInCart !== "function" ||
-          !window.updateCustomInCart(editId, selection)) {
+        !window.updateCustomInCart(editId, selection)) {
         showCartStatus("Không cập nhật được hộp trong giỏ. Hãy thử lại.");
         return;
       }
@@ -633,7 +806,7 @@
       showCartStatus("Không thể thêm hộp quà vào giỏ. Hãy thử lại.");
       return;
     }
-    try { sessionStorage.removeItem(DRAFT_KEY); } catch (_) {}
+    try { sessionStorage.removeItem(DRAFT_KEY); } catch (_) { }
     showCartStatus("Đã thêm hộp quà tự phối vào giỏ.", "success");
     window.location.href = "cart.html";
   }
@@ -758,6 +931,8 @@
     budgetInput.addEventListener("input", handleBudgetInput);
     if (addCustomButton) addCustomButton.addEventListener("click", handleAddCustomToCart);
     if (editId && addCustomButton) addCustomButton.textContent = "Lưu thay đổi hộp quà";
+    if (suggestBtn) suggestBtn.addEventListener("click", handleSuggest);
+    if (suggestList) suggestList.addEventListener("click", handleSuggestAdd);
     loadCatalogFromAPI();
   }
 

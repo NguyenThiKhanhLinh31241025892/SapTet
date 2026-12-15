@@ -1,5 +1,5 @@
-
 const bcrypt = require("bcryptjs");
+const { OAuth2Client } = require("google-auth-library");
 
 const {
     randomBytes,
@@ -15,6 +15,7 @@ const {
 } = require("./auth.validation");
 
 const BCRYPT_ROUNDS = 12;
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 // Hash giả dùng để hạn chế khác biệt thời gian
 // kiểm tra giữa email tồn tại và không tồn tại
@@ -155,6 +156,99 @@ async function login(body) {
     };
 }
 
+// Đăng nhập bằng Google
+async function loginWithGoogle(credential) {
+    if (!process.env.GOOGLE_CLIENT_ID) {
+        throw new AuthError(
+            500,
+            "OAUTH_NOT_CONFIGURED",
+            "Máy chủ chưa cấu hình Google OAuth."
+        );
+    }
+
+    if (typeof credential !== "string" || !credential.trim()) {
+        throw new AuthError(
+            400,
+            "INVALID_GOOGLE_TOKEN",
+            "Thiếu mã xác thực từ Google."
+        );
+    }
+
+    let payload;
+    try {
+        const ticket = await googleClient.verifyIdToken({
+            idToken: credential,
+            audience: process.env.GOOGLE_CLIENT_ID
+        });
+        payload = ticket.getPayload();
+    } catch (error) {
+        throw new AuthError(
+            401,
+            "INVALID_GOOGLE_TOKEN",
+            "Phiên xác thực Google không hợp lệ hoặc đã hết hạn."
+        );
+    }
+
+    const email = String(payload?.email || "").trim().toLowerCase();
+    if (!email || !payload?.email_verified) {
+        throw new AuthError(
+            401,
+            "UNVERIFIED_GOOGLE_EMAIL",
+            "Tài khoản Google chưa xác minh email."
+        );
+    }
+
+    let user = await model.findUserByEmail(email);
+
+    // Nếu chưa có tài khoản thì tự động tạo khách hàng mới
+    if (!user) {
+        const fullName = String(payload.name || email.split("@")[0]).trim().slice(0, 100);
+        const randomPasswordHash = await bcrypt.hash(
+            randomBytes(32).toString("hex"),
+            BCRYPT_ROUNDS
+        );
+
+        try {
+            const created = await model.createCustomer(
+                fullName,
+                email,
+                randomPasswordHash
+            );
+            user = { ...created, is_active: 1 };
+        } catch (error) {
+            if (error.code === "ER_DUP_ENTRY" || error.errno === 1062) {
+                user = await model.findUserByEmail(email);
+            } else {
+                throw error;
+            }
+        }
+    }
+
+    if (!Number(user.is_active)) {
+        throw new AuthError(
+            403,
+            "ACCOUNT_DISABLED",
+            "Tài khoản đã bị khóa."
+        );
+    }
+
+    const safeUser = publicUser(user);
+    const sessionToken = randomBytes(32).toString("hex");
+    const csrfToken = randomBytes(32).toString("hex");
+
+    await model.createSession(
+        hashToken(sessionToken),
+        user.user_id,
+        csrfToken
+    );
+
+    return {
+        user: safeUser,
+        sessionToken,
+        csrfToken
+    };
+}
+
 // Đọc phiên đăng nhập
 async function getSession(token) {
     if (
@@ -186,6 +280,7 @@ async function logout(sessionHash) {
 module.exports = {
     register,
     login,
+    loginWithGoogle,
     getSession,
     logout
 };

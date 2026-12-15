@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tổng quan Dashboard - Admin Sắp Tết</title>
+    <meta name="theme-color" content="#701214">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/hover-motion.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="st-admin" data-admin-page="index">
+<div class="container">
+        <div class="page-head">
+            <div>
+                <h1>Dashboard Tổng Quan Kinh Doanh</h1>
+                <p id="last-updated">Số liệu tổng hợp trực tiếp từ cơ sở dữ liệu MySQL (Orders, Payments, Order_Items, Users)</p>
+            </div>
+            <button id="btn-refresh" class="btn">Làm mới số liệu</button>
+        </div>
+
+        <div id="dash-alert" class="alert"></div>
+
+        <!-- 5 THẺ KPI CHÍNH -->
+        <section class="kpi-grid">
+            <div class="kpi-card st-glass-card st-glass-card--cream">
+                <div class="kpi-label">1. Doanh thu thực thu</div>
+                <div class="kpi-value" id="kpi-revenue">—</div>
+                <div class="kpi-sub">Giao dịch thanh toán thành công</div>
+            </div>
+
+            <div class="kpi-card gold">
+                <div class="kpi-label">2. Số đơn hàng</div>
+                <div class="kpi-value" id="kpi-orders">—</div>
+                <div class="kpi-sub" id="kpi-orders-sub">Đang tải...</div>
+            </div>
+
+            <div class="kpi-card st-glass-card st-glass-card--cream">
+                <div class="kpi-label">3. Bán chạy nhất</div>
+                <div class="kpi-value" id="kpi-bestseller" style="font-size: 18px;">—</div>
+                <div class="kpi-sub" id="kpi-bestseller-sub">Đang tải...</div>
+            </div>
+
+            <div class="kpi-card warn">
+                <div class="kpi-label">4. Đơn chờ xử lý</div>
+                <div class="kpi-value" id="kpi-pending">—</div>
+                <div class="kpi-sub">Trạng thái: Chờ xác nhận</div>
+            </div>
+
+            <div class="kpi-card gold">
+                <div class="kpi-label">5. Số khách hàng</div>
+                <div class="kpi-value" id="kpi-customers">—</div>
+                <div class="kpi-sub">Tài khoản vai trò Khách hàng</div>
+            </div>
+        </section>
+
+        <!-- BẢNG ĐỐI CHIẾU CHI TIẾT -->
+        <section class="grid-2">
+            <div class="card st-glass-panel st-glass-panel--cream">
+                <h2>Top 5 Sản phẩm / Combo bán chạy</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Tên mặt hàng</th>
+                            <th>Loại</th>
+                            <th>Đã bán</th>
+                            <th>Doanh số</th>
+                        </tr>
+                    </thead>
+                    <tbody id="top-selling-tbody">
+                        <tr><td colspan="5">Đang tải dữ liệu...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card st-glass-panel st-glass-panel--cream">
+                <h2>Đơn hàng đang chờ xác nhận</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Khách nhận</th>
+                            <th>Tổng tiền</th>
+                            <th>Thanh toán</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pending-orders-tbody">
+                        <tr><td colspan="4">Đang tải dữ liệu...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script src="../js/api-config.js"></script>
+    <script src="../js/api-client.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="../js/shared-ui.js"></script>
+    <script src="js/admin-shell.js"></script>
+    <script src="js/admin-ui.js"></script>
+</body>
+</html>

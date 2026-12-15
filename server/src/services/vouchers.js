@@ -573,11 +573,45 @@ async function releaseVoucher(input) {
         connection.release();
     }
 }
+// Lấy danh sách voucher đang hoạt động để khách chọn ở giỏ hàng
+async function listAvailableVouchers() {
+    const pool = getPool();
+    const [rows] = await pool.query(
+        `SELECT
+            v.code,
+            v.description,
+            v.discount_type AS discountType,
+            v.discount_value AS discountValue,
+            v.max_discount_value AS maxDiscountValue,
+            v.min_order_value AS minOrderValue,
+            DATE_FORMAT(v.start_date, '%Y-%m-%d') AS startDate,
+            DATE_FORMAT(v.end_date, '%Y-%m-%d') AS endDate,
+            v.audience
+         FROM Vouchers v
+         WHERE v.is_active = 1
+           AND CURDATE() >= v.start_date
+           AND CURDATE() <= v.end_date
+           AND (v.usage_limit IS NULL OR v.used_count < v.usage_limit)
+         ORDER BY v.min_order_value ASC, v.discount_value DESC`
+    );
 
+    return rows.map((row) => ({
+        code: row.code,
+        description: row.description,
+        discountType: row.discountType,
+        discountValue: Number(row.discountValue),
+        maxDiscountValue: row.maxDiscountValue === null ? null : Number(row.maxDiscountValue),
+        minOrderValue: row.minOrderValue === null ? null : Number(row.minOrderValue),
+        startDate: row.startDate,
+        endDate: row.endDate,
+        audience: row.audience
+    }));
+}
 module.exports = {
     VoucherError,
     evaluateVoucher,
     calculateDiscount,
+    listAvailableVouchers,
     validateVoucher,
     redeemVoucher,
     releaseVoucher

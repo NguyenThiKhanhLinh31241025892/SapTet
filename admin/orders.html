@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản lý Đơn hàng - Admin Sắp Tết</title>
+    <meta name="theme-color" content="#701214">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/hover-motion.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="st-admin" data-admin-page="orders">
+<main class="container">
+        <h2 class="page-title">Quản lý Đơn hàng &amp; Giao vận</h2>
+        <div id="global-alert" class="alert"></div>
+
+        <!-- Tabs lọc nhanh trạng thái -->
+        <div class="tabs" id="status-tabs">
+            <button type="button" class="tab-btn active" data-status="all">Tất cả đơn</button>
+            <button type="button" class="tab-btn" data-status="Chờ xác nhận">Chờ xác nhận</button>
+            <button type="button" class="tab-btn" data-status="Đang giao">Đang giao</button>
+            <button type="button" class="tab-btn" data-status="Hoàn tất">Hoàn tất</button>
+            <button type="button" class="tab-btn" data-status="Đã hủy">Đã hủy</button>
+        </div>
+
+        <!-- Thanh tìm kiếm -->
+        <div class="toolbar st-glass-panel st-glass-panel--cream">
+            <input type="text" id="filter-q" placeholder="Tìm theo mã đơn (DH-0001), tên người nhận, số điện thoại..." />
+            <button type="button" class="btn btn-secondary" id="btn-search">Tìm kiếm</button>
+        </div>
+
+        <!-- Bảng danh sách đơn hàng -->
+        <div class="card st-glass-panel st-glass-panel--cream">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Ngày đặt</th>
+                        <th>Người nhận &amp; Giao hàng</th>
+                        <th>Loại đơn</th>
+                        <th>Thanh toán</th>
+                        <th>Tổng thanh toán</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="orders-tbody">
+                    <tr><td colspan="8">Đang tải danh sách đơn hàng...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Modal Chi tiết đơn hàng & Cập nhật trạng thái -->
+    <div class="modal-backdrop st-modal" id="order-modal">
+        <div class="modal st-modal__dialog st-glass-panel st-glass-panel--cream">
+            <div class="modal-header">
+                <h3 id="modal-order-title">Chi tiết đơn hàng</h3>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-close-modal">Đóng</button>
+            </div>
+
+            <div id="modal-alert" class="alert"></div>
+            <div id="modal-body">Đang tải chi tiết...</div>
+        </div>
+    </div>
+
+    <script src="../js/api-config.js"></script>
+    <script src="../js/api-client.js"></script>
+    <script src="./js/orders.js"></script>
+    <script src="../js/shared-ui.js"></script>
+    <script src="js/admin-shell.js"></script>
+    <script src="js/admin-ui.js"></script>
+</body>
+</html>
