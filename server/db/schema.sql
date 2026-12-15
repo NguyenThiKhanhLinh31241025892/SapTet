@@ -163,7 +163,6 @@ CREATE TABLE GiftBoxes (
   image_url   VARCHAR(255)  NULL,
   stock       INT           NOT NULL DEFAULT 0,
   capacity_slots INT        NOT NULL DEFAULT 6,   -- sức chứa tối đa (số ô = tổng số món lẻ)
-  CONSTRAINT uq_giftboxes_code UNIQUE (box_code),
   CONSTRAINT chk_giftboxes_capacity CHECK (capacity_slots > 0),
   -- Showcase 2D/3D
   image_top_url     VARCHAR(255)  NULL,
