@@ -1,5 +1,5 @@
 /* SẮP TẾT — Authentication interactions.
- * Authentication requests are isolated from the presentation layer for backend integration.
+- Authentication requests are isolated from the presentation layer for backend integration.
  */
 (() => {
   "use strict";
@@ -32,6 +32,7 @@
     if (error) error.textContent = message || "";
   };
   const validEmail = value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
   document.querySelectorAll("[data-toggle-password]").forEach(button => {
     button.addEventListener("click", () => {
       const input = document.getElementById(button.dataset.togglePassword);
@@ -44,6 +45,7 @@
         : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
     });
   });
+
   document.querySelectorAll("[data-open-panel]").forEach(button => {
     button.addEventListener("click", () => {
       const target = button.dataset.openPanel;
@@ -56,9 +58,98 @@
       if (target === "forgot") $("#forgot-email").value = $("#login-email")?.value || "";
     });
   });
-  document.querySelectorAll("[data-social]").forEach(button => button.addEventListener("click", () => {
-    toast("Đăng nhập Google sẽ được tích hợp khi backend cấu hình OAuth.", "info");
-  }));
+
+  // Xử lý đăng nhập Google OAuth
+  const handleGoogleCredentialResponse = async (response) => {
+    if (!response?.credential) {
+      toast("Không nhận được phản hồi xác thực từ Google.", "error");
+      return;
+    }
+
+    try {
+      await window.apiRequest("/auth/google", {
+        method: "POST",
+        body: { credential: response.credential }
+      });
+
+      const me = await window.apiRequest("/auth/me");
+      if (!me?.user) throw new Error("Không xác minh được phiên đăng nhập.");
+
+      const role = String(me.user.role || "").trim().toLowerCase();
+      if (role === "admin" || role === "quản trị viên") {
+        toast("Đăng nhập Quản trị viên thành công.", "success");
+        location.href = "admin/products.html";
+        return;
+      }
+
+      toast("Đăng nhập Google thành công.", "success");
+      const next = new URLSearchParams(location.search).get("next");
+      location.href = next === "checkout.html" ? "checkout.html" : "account.html";
+    } catch (error) {
+      toast(error.message || "Đăng nhập Google thất bại.", "error");
+    }
+  };
+
+  const initGoogleSignIn = async () => {
+    const container = document.getElementById("google-signin-container");
+    const fallbackBtn = document.querySelector('[data-social="google"]');
+    if (!container && !fallbackBtn) return;
+
+    try {
+      const cfg = await window.apiRequest("/auth/google-config");
+      const clientId = cfg?.clientId;
+
+      if (!clientId) {
+        if (fallbackBtn) {
+          fallbackBtn.addEventListener("click", () => {
+            toast("Hệ thống chưa cấu hình GOOGLE_CLIENT_ID.", "error");
+          });
+        }
+        return;
+      }
+
+      // Đợi thư viện Google GSI tải xong
+      const waitForGoogle = () => new Promise((resolve) => {
+        if (window.google?.accounts?.id) return resolve(true);
+        let tries = 0;
+        const timer = setInterval(() => {
+          tries++;
+          if (window.google?.accounts?.id) {
+            clearInterval(timer);
+            resolve(true);
+          } else if (tries > 30) {
+            clearInterval(timer);
+            resolve(false);
+          }
+        }, 150);
+      });
+
+      const loaded = await waitForGoogle();
+      if (!loaded) return;
+
+      window.google.accounts.id.initialize({
+        client_id: clientId,
+        callback: handleGoogleCredentialResponse
+      });
+
+      if (container) {
+        container.innerHTML = "";
+        window.google.accounts.id.renderButton(container, {
+          theme: "outline",
+          size: "large",
+          text: "continue_with",
+          shape: "rectangular",
+          width: container.offsetWidth || 360,
+          locale: "vi"
+        });
+      }
+    } catch (err) {
+      console.warn("Không thể tải cấu hình Google OAuth:", err);
+    }
+  };
+
+  initGoogleSignIn();
+
   document.querySelectorAll("[data-static-link]").forEach(link => link.addEventListener("click", e => {
     e.preventDefault(); toast("Trang nội dung này sẽ được bổ sung theo chính sách của website.", "info");
   }));
@@ -79,14 +170,13 @@
         body: {
           email: email.value.trim(),
           password: password.value,
-
           remember: $("#login-remember")?.checked === true
         }
       });
       // Login 200 chưa đủ: xác nhận trình duyệt thật sự giữ Cookie.
       const me = await window.apiRequest("/auth/me");
       if (!me?.user) throw new Error("Không xác minh được phiên đăng nhập.");
-     const role = String(me.user.role || "").trim().toLowerCase();
+      const role = String(me.user.role || "").trim().toLowerCase();
       if (role === "admin" || role === "quản trị viên") {
         toast("Đăng nhập Quản trị viên thành công.", "success");
         location.href = "admin/products.html";
@@ -102,7 +192,6 @@
       setError(password, message);
       toast(message, "error");
     } finally { setLoading(button, false); }
-
   });
 
   const forgot = $("#forgot-form");
@@ -111,7 +200,6 @@
     const email = $("#forgot-email");
     if (!validEmail(email.value.trim())) { setError(email, "Vui lòng nhập email hợp lệ."); return; }
     setError(email, "Chức năng gửi OTP chưa được kết nối. Vui lòng thử lại khi hệ thống hoàn thiện.");
-
   });
 
   const register = $("#register-form");
@@ -157,6 +245,5 @@
       setError(field, error.message || "Không thể đăng ký.");
       toast(error.message || "Không thể đăng ký.", "error");
     } finally { setLoading(button, false); }
-
   });
 })();

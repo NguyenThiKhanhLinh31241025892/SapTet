@@ -20,6 +20,7 @@
   <script defer src="js/api-config.js"></script>
   <script defer src="js/api-client.js"></script>
   <script defer src="js/shared-ui.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script defer src="js/auth.js"></script>
 </head>
 
@@ -58,9 +59,7 @@
           <div class="auth-form-meta">
             <label class="auth-check">
               <input type="checkbox" name="remember" id="login-remember">
-
               <span class="auth-check-mark"></span>
-
               <span>Ghi nhớ đăng nhập</span>
             </label>
             <button class="auth-text-button" type="button" data-open-panel="forgot">Quên mật khẩu?</button>
@@ -68,8 +67,10 @@
           <button class="st-btn st-btn-primary auth-submit" type="submit"><span class="auth-button-label">Đăng
               nhập</span><span class="auth-spinner" aria-hidden="true"></span></button>
           <div class="auth-divider"><span></span><b>HOẶC</b><span></span></div>
-          <button class="auth-social-button" type="button" data-social="google"><span
-              class="auth-google-mark">G</span>Tiếp tục với Google</button>
+          <div id="google-signin-container" style="display: flex; justify-content: center; width: 100%;">
+            <button class="auth-social-button" type="button" data-social="google"><span
+                class="auth-google-mark">G</span>Tiếp tục với Google</button>
+          </div>
           <p class="auth-switch-copy">Chưa có tài khoản? <a href="register.html">Đăng ký ngay</a></p>
         </form>
 
@@ -110,7 +111,6 @@
         <span class="auth-visual-kicker">MỘT MÓN QUÀ NHỎ</span>
         <h2>Gửi trọn<br><em>yêu thương</em></h2>
         <p>Mỗi món quà là một lời chúc, mỗi lần trở về là một niềm vui.</p>
-
       </div>
     </aside>
   </main>

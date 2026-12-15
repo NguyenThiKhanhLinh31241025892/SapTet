@@ -1,4 +1,3 @@
-
 const authService = require("./auth.service");
 
 const {
@@ -26,7 +25,6 @@ async function register(req, res) {
 }
 
 // POST /api/auth/login
-
 async function login(req, res) {
     const result = await authService.login(req.body);
 
@@ -55,6 +53,28 @@ async function login(req, res) {
     });
 }
 
+// POST /api/auth/google
+async function googleLogin(req, res) {
+    const result = await authService.loginWithGoogle(req.body?.credential);
+
+    const options = cookieOptions();
+    options.maxAge = 8 * 60 * 60 * 1000;
+
+    res.cookie(
+        COOKIE_NAME,
+        result.sessionToken,
+        options
+    );
+
+    return res.status(200).json({
+        success: true,
+        message: "Đăng nhập Google thành công.",
+        data: {
+            user: result.user,
+            csrfToken: result.csrfToken
+        }
+    });
+}
 
 // GET /api/auth/me
 async function me(req, res) {
@@ -91,6 +111,7 @@ async function logout(req, res) {
 module.exports = {
     register,
     login,
+    googleLogin,
     me,
     logout
 };
