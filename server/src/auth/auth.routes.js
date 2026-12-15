@@ -1,4 +1,3 @@
-
 const express = require("express");
 const { rateLimit } = require("express-rate-limit");
 
@@ -52,6 +51,16 @@ function requireJson(req, res, next) {
     return next();
 }
 
+// Trả về Client ID công khai cho Frontend khởi tạo nút Google
+router.get("/google-config", (req, res) => {
+    return res.status(200).json({
+        success: true,
+        data: {
+            clientId: process.env.GOOGLE_CLIENT_ID || ""
+        }
+    });
+});
+
 router.post(
     "/register",
     requireTrustedOrigin,
@@ -66,6 +75,14 @@ router.post(
     requireJson,
     createLimiter(20),
     controller.login
+);
+
+router.post(
+    "/google",
+    requireTrustedOrigin,
+    requireJson,
+    createLimiter(20),
+    controller.googleLogin
 );
 
 router.get(
