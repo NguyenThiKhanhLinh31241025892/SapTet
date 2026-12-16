@@ -7,6 +7,8 @@ const {
     PAID_ORDERS_FILTER, DAY_RANGES, isDateKey, getSalesSeries, getSalesDay
 } = require("../../services/admin-sales");
 
+const { getAnalytics } = require("../../services/admin-analytics");
+
 router.use(requireAuth, requireAdmin);
 
 router.get("/", async (req, res, next) => {
@@ -143,6 +145,20 @@ router.get("/sales/day", async (req, res, next) => {
     try {
         const detail = await getSalesDay(getPool(), date, page);
         res.json({ success: true, data: detail });
+    } catch (err) {
+        next(err);
+    }
+});
+
+// GET /api/admin/dashboard/analytics?days=30
+router.get("/analytics", async (req, res, next) => {
+    const rawDays = req.query.days ?? "30";
+    const days = typeof rawDays === "string" ? Number(rawDays) : NaN;
+    if (!DAY_RANGES.includes(days)) {
+        return res.status(400).json({ success: false, message: "Khoảng thời gian phải là 7, 30 hoặc 90 ngày." });
+    }
+    try {
+        res.json({ success: true, data: await getAnalytics(getPool(), days) });
     } catch (err) {
         next(err);
     }

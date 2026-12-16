@@ -118,10 +118,12 @@
         const ok = await ensureAdminAccess();
         if (!ok) return;
         window.SapTetSalesChart?.init();
+        window.SapTetAnalytics?.init();
         await loadDashboard();
         document.getElementById("btn-refresh").addEventListener("click", () => {
             loadDashboard();
             window.SapTetSalesChart?.refresh();
+            window.SapTetAnalytics?.refresh();
         });
     });
 })();

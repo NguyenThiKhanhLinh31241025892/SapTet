@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="../css/hover-motion.css">
     <link rel="stylesheet" href="css/admin.css">
     <link rel="stylesheet" href="css/sales-chart.css">
+    <link rel="stylesheet" href="css/analytics.css">
 </head>
 <body class="st-admin" data-admin-page="index">
 <div class="container">
@@ -111,6 +112,59 @@
             </div>
         </section>
 
+        <!-- PHÂN TÍCH HOẠT ĐỘNG BÁN HÀNG -->
+        <section class="analytics-section" id="analytics-section" aria-labelledby="analytics-title">
+            <div class="analytics-heading">
+                <div>
+                    <h2 id="analytics-title">Phân tích hoạt động bán hàng</h2>
+                    <p id="analytics-period" role="status">Đang tải dữ liệu...</p>
+                </div>
+                <div class="analytics-range">
+                    <label for="analytics-range">Khoảng thời gian</label>
+                    <select id="analytics-range">
+                        <option value="7">7 ngày</option>
+                        <option value="30" selected>30 ngày</option>
+                        <option value="90">90 ngày</option>
+                    </select>
+                </div>
+            </div>
+            <p id="analytics-error" class="analytics-error" role="alert" hidden></p>
+            <div class="analytics-grid" id="analytics-grid" aria-busy="true">
+                <article class="card st-glass-panel st-glass-panel--cream analytics-card">
+                    <div class="analytics-card-head">
+                        <h3>Số lượng đơn hàng theo ngày</h3>
+                        <p>Tính theo ngày đặt hàng, bao gồm cả đơn đã hủy</p>
+                    </div>
+                    <div id="analytics-daily" class="analytics-daily"></div>
+                    <p id="analytics-daily-detail" class="analytics-detail" aria-live="polite"></p>
+                </article>
+                <article class="card st-glass-panel st-glass-panel--cream analytics-card">
+                    <div class="analytics-card-head">
+                        <h3>Top 5 mặt hàng bán chạy</h3>
+                        <p>Số lượng đặt trong các đơn không bị hủy</p>
+                    </div>
+                    <div id="analytics-top" class="analytics-top"></div>
+                    <p id="analytics-top-detail" class="analytics-detail" aria-live="polite"></p>
+                </article>
+                <article class="card st-glass-panel st-glass-panel--cream analytics-card">
+                    <div class="analytics-card-head">
+                        <h3>Cơ cấu trạng thái đơn hàng</h3>
+                        <p>Trạng thái hiện tại của các đơn trong kỳ</p>
+                    </div>
+                    <div id="analytics-status" class="analytics-donut-layout"></div>
+                    <p id="analytics-status-detail" class="analytics-detail" aria-live="polite"></p>
+                </article>
+                <article class="card st-glass-panel st-glass-panel--cream analytics-card">
+                    <div class="analytics-card-head">
+                        <h3>Doanh thu theo phương thức thanh toán</h3>
+                        <p>Chỉ tính thanh toán thành công, không tính đơn đã hủy</p>
+                    </div>
+                    <div id="analytics-payment" class="analytics-donut-layout"></div>
+                    <p id="analytics-payment-detail" class="analytics-detail" aria-live="polite"></p>
+                </article>
+            </div>
+        </section>
+
         <!-- BẢNG ĐỐI CHIẾU CHI TIẾT -->
         <section class="grid-2">
             <div class="card st-glass-panel st-glass-panel--cream">
@@ -153,6 +207,7 @@
     <script src="../js/api-config.js"></script>
     <script src="../js/api-client.js"></script>
     <script src="js/sales-chart.js"></script>
+    <script src="js/analytics.js"></script>
     <script src="js/dashboard.js"></script>
     <script src="../js/shared-ui.js"></script>
     <script src="js/admin-shell.js"></script>

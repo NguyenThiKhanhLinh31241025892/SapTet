@@ -1,0 +1,86 @@
+/* Dashboard analytics: phạm vi riêng, giữ nguyên giao diện và chart doanh thu cũ. */
+.st-admin .analytics-section { margin: 24px 0; min-width: 0; }
+.st-admin .analytics-heading {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; margin: 0 0 14px;
+}
+.st-admin .analytics-heading h2 { margin: 0; font-size: 20px; color: var(--st-color-red-dark); font-weight: 800; }
+.st-admin .analytics-heading p { margin: 6px 0 0; font-size: 12px; color: var(--st-color-text-muted); }
+.st-admin .analytics-range { display: flex; align-items: center; gap: 8px; }
+.st-admin .analytics-range select { min-width: 100px; width: auto; }
+.st-admin .analytics-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.st-admin .analytics-card { min-width: 0; margin: 0; overflow: hidden; display: flex; flex-direction: column; }
+.st-admin .analytics-card-head { margin-bottom: 16px; }
+.st-admin .analytics-card-head h3 { font-size: 15px; line-height: 1.45; margin: 0 0 4px; color: var(--st-color-red-dark); }
+.st-admin .analytics-card-head p { font-size: 11px; line-height: 1.55; margin: 0; }
+.st-admin .analytics-detail {
+    margin: 14px 0 0; padding: 9px 11px; border-radius: 8px; border: 1px solid rgba(200,161,90,.28);
+    background: rgba(255,253,248,.74); min-height: 36px; font-size: 11px; line-height: 1.55; color: #701214;
+}
+.st-admin .analytics-daily, .st-admin .analytics-top, .st-admin .analytics-donut-layout { flex: 1; min-width: 0; }
+.st-admin .analytics-error { color: #9a1708; font-size: 12px; padding: 10px; border: 1px solid #c8a15a; border-radius: 8px; }
+.st-admin .analytics-section [hidden] { display: none !important; }
+.st-admin .analytics-empty { display: grid; min-height: 160px; place-items: center; color: var(--st-color-text-muted); font-size: 12px; text-align: center; }
+
+/* Biểu đồ cột: cột xếp chồng, cuộn trong thẻ nếu 90 ngày. */
+.st-admin .analytics-daily-scroll { overflow-x: auto; padding: 3px 3px 7px; }
+.st-admin .analytics-columns {
+    display: grid; grid-template-columns: repeat(var(--days), minmax(19px,1fr)); gap: 4px;
+    min-width: calc(var(--days) * 23px); height: 174px;
+    border-bottom: 1px solid rgba(200,161,90,.55);
+    background: repeating-linear-gradient(to top, transparent 0, transparent calc(25% - 1px), rgba(200,161,90,.19) calc(25% - 1px), rgba(200,161,90,.19) 25%);
+}
+.st-admin .analytics-card button.analytics-hit {
+    appearance: none; min-height: 0; min-width: 0; height: auto; margin: 0; padding: 0;
+    border: 0; box-shadow: none; background: transparent; border-radius: 5px; color: #701214;
+    cursor: pointer; font: inherit; letter-spacing: normal; text-align: left; text-transform: none;
+    transform: none; display: flex; align-items: center; justify-content: initial; gap: 0;
+}
+.st-admin .analytics-card button.analytics-hit:hover,
+.st-admin .analytics-card button.analytics-hit:focus-visible { outline: 2px solid #c8a15a; outline-offset: 2px; background: rgba(200,161,90,.10); }
+.st-admin .analytics-card button.analytics-hit[aria-pressed="true"] { outline: 1px solid rgba(112,18,20,.5); background: rgba(200,161,90,.13); }
+.st-admin .analytics-card button.analytics-column { flex-direction: column; align-items: stretch; justify-content: flex-end; position: relative; height: 100%; }
+.st-admin .analytics-stack { display: flex; flex-direction: column-reverse; justify-content: flex-start; height: 100%; margin: 0 2px; }
+.st-admin .analytics-active, .st-admin .analytics-cancelled { display: block; flex-shrink: 0; min-height: 0; }
+.st-admin .analytics-active { background: #892320; border-radius: 3px 3px 0 0; }
+.st-admin .analytics-cancelled { background: #a99b80; border-radius: 3px 3px 0 0; }
+.st-admin .analytics-column-labels { display: grid; grid-template-columns: repeat(var(--days), minmax(19px,1fr)); gap: 4px; min-width: calc(var(--days)*23px); font-size: 9px; color:#75685a; margin-top: 5px; }
+.st-admin .analytics-column-labels span { text-align: center; white-space: nowrap; }
+.st-admin .analytics-axis { display: flex; justify-content: space-between; font-size: 10px; color:#75685a; margin-bottom: 6px; }
+.st-admin .analytics-inline-legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:8px; font-size:10px; color:#75685a; }
+.st-admin .analytics-inline-legend span { display:flex; align-items:center; gap:5px; }
+.st-admin .analytics-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: 0 0 9px; }
+
+/* Xếp hạng theo số lượng */
+.st-admin .analytics-top { display:flex; flex-direction:column; gap:9px; }
+.st-admin .analytics-card button.analytics-ranking { display:block; width:100%; padding:5px; }
+.st-admin .analytics-rank-label { display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-size:11px; }
+.st-admin .analytics-rank-name { overflow-wrap:anywhere; color:#701214; font-weight:650; }
+.st-admin .analytics-rank-value { flex-shrink:0; color:#75685a; font-variant-numeric:tabular-nums; }
+.st-admin .analytics-track { display:block; width:100%; height:11px; border-radius:8px; background:#eee3d0; margin-top:5px; overflow:hidden; }
+.st-admin .analytics-fill { display:block; min-height:100%; border-radius:8px; background:linear-gradient(90deg,#701214,#b45441); }
+
+/* Donut CSS + chú giải (legend có thể chọn để đọc giá trị chính xác). */
+.st-admin .analytics-donut-layout { display:grid; grid-template-columns: minmax(112px,155px) minmax(0,1fr); gap:15px; align-items:center; }
+.st-admin .analytics-donut {
+    aspect-ratio:1; width:100%; max-width:155px; border-radius:50%; display:grid; place-items:center; position:relative; margin:auto;
+}
+.st-admin .analytics-donut::before {
+    content:""; position:absolute; inset:20%; border-radius:50%; background:#fff9ed;
+}
+.st-admin .analytics-donut-center { z-index:1; text-align:center; max-width:63%; min-width:0; }
+.st-admin .analytics-donut-center strong { display:block; color:#701214; font-size:clamp(13px,1.4vw,20px); line-height:1.15; overflow-wrap:anywhere; }
+.st-admin .analytics-donut-center small { display:block; color:#75685a; font-size:9px; margin-top:5px; }
+.st-admin .analytics-legend { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.st-admin .analytics-card button.analytics-legend-row { display:grid; grid-template-columns:9px minmax(0,1fr) auto; gap:7px; padding:5px; width:100%; font-size:11px; }
+.st-admin .analytics-legend-name { overflow-wrap:anywhere; }
+.st-admin .analytics-legend-val { font-size:10px; text-align:right; color:#75685a; font-variant-numeric:tabular-nums; }
+@media (max-width: 1050px) {
+    .st-admin .analytics-grid { grid-template-columns:1fr; }
+    .st-admin .analytics-donut-layout { grid-template-columns:minmax(120px,160px) minmax(0,1fr); }
+}
+@media (max-width: 480px) {
+    .st-admin .analytics-donut-layout { grid-template-columns:1fr; }
+    .st-admin .analytics-donut { max-width:125px; }
+    .st-admin .analytics-heading h2 { font-size:17px; }
+}
