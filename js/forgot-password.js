@@ -1,12 +1,11 @@
 (function () {
     "use strict";
 
-    // Cấu hình 3 API Backend (chỉ cần chỉnh đúng endpoint khi Linh merge BE)
-    const API_BASE = (window.API_CONFIG && window.API_CONFIG.BASE_URL) || "http://127.0.0.1:8080/api";
+    // Dùng chung window.apiRequest từ api-client.js (có fallback fetch nếu gọi độc lập)
     const AUTH_ENDPOINTS = {
-        forgotPassword: `${API_BASE}/auth/forgot-password`,
-        verifyOtp: `${API_BASE}/auth/verify-otp`,
-        resetPassword: `${API_BASE}/auth/reset-password`
+        forgotPassword: "/auth/forgot-password",
+        verifyOtp: "/auth/verify-otp",
+        resetPassword: "/auth/reset-password"
     };
 
     const state = {
@@ -76,8 +75,17 @@
         });
     }
 
-    async function postJson(url, payload) {
-        const res = await fetch(url, {
+    async function postJson(endpoint, payload) {
+        if (typeof window.apiRequest === "function") {
+            const data = await window.apiRequest(endpoint, {
+                method: "POST",
+                body: payload
+            });
+            return data || {};
+        }
+
+        const apiBase = (window.API_CONFIG && window.API_CONFIG.BASE_URL) || "http://127.0.0.1:8080/api";
+        const res = await fetch(`${apiBase}${endpoint}`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -87,20 +95,14 @@
             body: JSON.stringify(payload)
         });
 
-        let data = {};
-        try {
-            data = await res.json();
-        } catch (_) {
-            data = {};
-        }
-
-        if (!res.ok || data.success === false) {
-            const err = new Error(data.message || "Có lỗi xảy ra. Vui lòng thử lại.");
+        const result = await res.json().catch(() => ({}));
+        if (!res.ok || !result.success) {
+            const err = new Error(result.message || "Có lỗi xảy ra. Vui lòng thử lại.");
             err.status = res.status;
-            err.code = data.error && data.error.code;
+            err.code = result.error && result.error.code;
             throw err;
         }
-        return data;
+        return result.data || {};
     }
 
     // Đếm ngược gửi lại OTP sau 60s
