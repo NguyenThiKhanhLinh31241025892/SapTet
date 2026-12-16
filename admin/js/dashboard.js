@@ -117,7 +117,11 @@
     document.addEventListener("DOMContentLoaded", async () => {
         const ok = await ensureAdminAccess();
         if (!ok) return;
+        window.SapTetSalesChart?.init();
         await loadDashboard();
-        document.getElementById("btn-refresh").addEventListener("click", loadDashboard);
+        document.getElementById("btn-refresh").addEventListener("click", () => {
+            loadDashboard();
+            window.SapTetSalesChart?.refresh();
+        });
     });
 })();

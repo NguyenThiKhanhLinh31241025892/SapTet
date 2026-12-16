@@ -3,6 +3,9 @@ const router = express.Router();
 const { getPool } = require("../../../db");
 const { requireAuth } = require("../../middleware/auth.middleware");
 const { requireAdmin } = require("../../middleware/admin.middleware");
+const {
+    PAID_ORDERS_FILTER, DAY_RANGES, isDateKey, getSalesSeries, getSalesDay
+} = require("../../services/admin-sales");
 
 router.use(requireAuth, requireAdmin);
 
@@ -10,13 +13,12 @@ router.get("/", async (req, res, next) => {
     try {
         const pool = getPool();
 
-        // KPI 1: Tổng doanh thu thực thu (Payments có trạng thái 'Thành công' & đơn không bị hủy)
+        // KPI 1: Tổng doanh thu thực thu (thanh toán thành công, đơn không bị hủy).
         const [[revenueRow]] = await pool.query(`
             SELECT COALESCE(SUM(p.amount), 0) AS total_revenue
             FROM Payments p
             JOIN Orders o ON o.order_id = p.order_id
-            WHERE p.status = 'Thành công'
-              AND o.status <> 'Đã hủy'
+            WHERE ${PAID_ORDERS_FILTER}
         `);
 
         // KPI 2: Tổng số đơn hàng hợp lệ (không tính đơn đã hủy) & tổng tất cả đơn
@@ -110,6 +112,37 @@ router.get("/", async (req, res, next) => {
                 pending_list: pendingOrdersList
             }
         });
+    } catch (err) {
+        next(err);
+    }
+});
+
+// GET /api/admin/dashboard/sales?days=30
+router.get("/sales", async (req, res, next) => {
+    const rawDays = req.query.days ?? "30";
+    const days = typeof rawDays === "string" ? Number(rawDays) : NaN;
+    if (!DAY_RANGES.includes(days)) {
+        return res.status(400).json({ success: false, message: "Khoảng thời gian phải là 7, 30 hoặc 90 ngày." });
+    }
+    try {
+        const series = await getSalesSeries(getPool(), days);
+        res.json({ success: true, data: { series } });
+    } catch (err) {
+        next(err);
+    }
+});
+
+// GET /api/admin/dashboard/sales/day?date=2026-12-15&page=1
+router.get("/sales/day", async (req, res, next) => {
+    const date = req.query.date;
+    const rawPage = req.query.page ?? "1";
+    const page = typeof rawPage === "string" ? Number(rawPage) : NaN;
+    if (!isDateKey(date) || !Number.isSafeInteger(page) || page < 1) {
+        return res.status(400).json({ success: false, message: "Ngày hoặc số trang không hợp lệ." });
+    }
+    try {
+        const detail = await getSalesDay(getPool(), date, page);
+        res.json({ success: true, data: detail });
     } catch (err) {
         next(err);
     }

@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/hover-motion.css">
     <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/sales-chart.css">
 </head>
 <body class="st-admin" data-admin-page="index">
 <div class="container">
@@ -57,6 +58,59 @@
             </div>
         </section>
 
+        <!-- DOANH SỐ THEO NGÀY -->
+        <section class="card st-glass-panel st-glass-panel--cream sales-card" id="sales-card" aria-labelledby="sales-title">
+            <div class="sales-heading">
+                <div>
+                    <h2 id="sales-title">Doanh số bán hàng theo ngày</h2>
+                    <p>Doanh thu thực thu (VNĐ) · Không tính đơn đã hủy</p>
+                </div>
+                <div class="sales-range">
+                    <label for="sales-range">Khoảng thời gian</label>
+                    <select id="sales-range">
+                        <option value="7">7 ngày</option>
+                        <option value="30" selected>30 ngày</option>
+                        <option value="90">90 ngày</option>
+                    </select>
+                </div>
+            </div>
+            <p id="sales-chart-status" role="status">Đang tải biểu đồ...</p>
+            <div class="sales-chart-scroll" id="sales-chart-scroll">
+                <canvas id="sales-chart" tabindex="0" role="img"
+                    aria-label="Biểu đồ doanh thu theo ngày. Dùng phím trái, phải hoặc ô chọn ngày để xem chi tiết."
+                    hidden></canvas>
+            </div>
+            <div class="sales-detail-head">
+                <div>
+                    <h3>Chi tiết ngày <span id="sales-selected-date">—</span></h3>
+                    <p>Chọn một điểm trên biểu đồ để xem các đơn đã thanh toán.</p>
+                </div>
+                <div class="sales-date-picker">
+                    <label for="sales-date-select">Chọn ngày</label>
+                    <select id="sales-date-select" disabled><option>Đang tải...</option></select>
+                </div>
+            </div>
+            <div class="sales-summary" aria-live="polite">
+                <div><span>Doanh thu thực thu</span><strong id="sales-day-revenue">—</strong></div>
+                <div><span>Số đơn đã thanh toán</span><strong id="sales-day-orders">—</strong></div>
+                <div><span>Giá trị trung bình/đơn</span><strong id="sales-day-average">—</strong></div>
+            </div>
+            <div class="sales-table-scroll">
+                <table aria-label="Danh sách đơn đã thanh toán trong ngày">
+                    <thead>
+                        <tr><th>Mã đơn</th><th>Giờ ghi nhận</th><th>Phương thức</th><th>Trạng thái đơn</th><th>Số tiền thực thu</th></tr>
+                    </thead>
+                    <tbody id="sales-orders-tbody"><tr><td colspan="5">Đang tải dữ liệu...</td></tr></tbody>
+                </table>
+            </div>
+            <p id="sales-detail-status" role="status"></p>
+            <div id="sales-pagination" class="sales-pagination" hidden>
+                <button type="button" class="btn btn-secondary" id="sales-prev">Trang trước</button>
+                <span id="sales-page"></span>
+                <button type="button" class="btn btn-secondary" id="sales-next">Trang sau</button>
+            </div>
+        </section>
+
         <!-- BẢNG ĐỐI CHIẾU CHI TIẾT -->
         <section class="grid-2">
             <div class="card st-glass-panel st-glass-panel--cream">
@@ -98,6 +152,7 @@
 
     <script src="../js/api-config.js"></script>
     <script src="../js/api-client.js"></script>
+    <script src="js/sales-chart.js"></script>
     <script src="js/dashboard.js"></script>
     <script src="../js/shared-ui.js"></script>
     <script src="js/admin-shell.js"></script>
