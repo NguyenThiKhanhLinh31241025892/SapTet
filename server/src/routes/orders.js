@@ -18,6 +18,10 @@ function handleError(res, err) {
     });
 }
 
+router.use((req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+});
 router.use(optionalAuth);
 
 // POST /api/orders — Tạo đơn hàng (Guest hoặc Customer)

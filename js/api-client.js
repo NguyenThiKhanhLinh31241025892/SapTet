@@ -26,6 +26,10 @@
             Accept: "application/json"
         };
 
+        if (typeof options.orderToken === "string" && /^[a-f0-9]{64}$/i.test(options.orderToken)) {
+            headers["X-Order-Token"] = options.orderToken;
+        }
+
         const changesData = ![
             "GET", "HEAD", "OPTIONS"
         ].includes(method);

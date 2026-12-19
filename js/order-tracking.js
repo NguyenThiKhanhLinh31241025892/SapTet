@@ -6,11 +6,37 @@
   const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const GUEST_KEY = "sapTetGuestOrders";
   const params = new URLSearchParams(location.search);
+  const fragment = new URLSearchParams(location.hash.slice(1));
+  const incomingToken = fragment.get("token") || params.get("token") || "";
+  // Không giữ mã bí mật trên thanh địa chỉ hoặc gửi đi trong Referer.
+  if (params.has("token") || fragment.has("token")) {
+    const cleanUrl = new URL(location.href);
+    cleanUrl.searchParams.delete("token");
+    if (fragment.has("token")) cleanUrl.hash = "";
+    history.replaceState(null, "", cleanUrl.href);
+  }
   const result = $("#ot-result"), banner = $("#ot-banner");
+  const orderInput = $("#ot-order"), tokenInput = $("#ot-token"), submitButton = $("#ot-submit"), copyButton = $("#ot-copy");
   let current = { orderId: null, token: "" };
+  let sequence = 0;
 
   function readGuestTokens() {
-    try { return JSON.parse(localStorage.getItem(GUEST_KEY) || "{}") || {}; } catch (_) { return {}; }
+    const all = {};
+    for (const storageName of ["localStorage", "sessionStorage"]) {
+      try {
+        Object.assign(all, JSON.parse(window[storageName].getItem(GUEST_KEY) || "{}") || {});
+      } catch (_) { /* trình duyệt có thể chặn Web Storage */ }
+    }
+    return all;
+  }
+
+  function rememberToken(orderId, token) {
+    if (!token) return;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(GUEST_KEY) || "{}") || {};
+      saved[orderId] = token;
+      sessionStorage.setItem(GUEST_KEY, JSON.stringify(saved));
+    } catch (_) { /* vẫn cho xem và sao chép mã trong trang */ }
   }
   function showBanner(text, kind) {
     banner.textContent = text; banner.dataset.kind = kind; banner.hidden = !text;
@@ -73,47 +99,110 @@
     }
   }
 
-  async function loadOrder(orderId, token) {
+  function parseOrderId(text) {
+    const match = /^(?:ST-)?(\d+)$/i.exec(String(text || "").trim());
+    if (!match) return null;
+    const n = Number(match[1]);
+    return Number.isSafeInteger(n) && n > 0 ? n : null;
+  }
+
+  async function loadOrder(orderId, token, context = {}) {
+    const call = ++sequence;
+    current = { orderId, token };
+    result.hidden = false;
     result.innerHTML = '<p class="ot-loading">Đang tải đơn hàng...</p>';
+    submitButton.disabled = true;
+    copyButton.hidden = true;
+    showBanner("", "");
     try {
-      const query = token ? `?token=${encodeURIComponent(token)}` : "";
-      const order = await window.apiRequest(`/orders/${orderId}${query}`);
+      const order = await window.apiRequest(`/orders/${orderId}`, { orderToken: token });
+      if (call !== sequence) return;
       renderOrder(order);
+      if (token) {
+        // Giữ mã tra cứu trong phiên trình duyệt sau khi API trả về đơn hợp lệ.
+        rememberToken(orderId, token);
+        tokenInput.value = token;
+        copyButton.hidden = false;
+      }
+      if (context.vnpay === "success" && ["Đã thanh toán", "Thành công"].includes(order.payment.status)) {
+        showBanner("Thanh toán VNPay thành công. Cảm ơn bạn!", "success");
+      } else if (context.vnpay && order.payment.status === "Chờ thanh toán") {
+        showBanner("Thanh toán VNPay chưa hoàn tất. Bạn có thể thanh toán lại bên dưới.", "error");
+      } else if (context.vnpay && order.status === "Đã hủy") {
+        showBanner("Giao dịch không thành công và đơn hàng đã bị hủy.", "error");
+      } else if (context.pay === "failed" && order.payment.status === "Chờ thanh toán") {
+        showBanner("Đơn hàng đã được tạo nhưng chưa mở được cổng VNPay. Bạn có thể thử lại.", "error");
+      } else if (context.created === "1") {
+        showBanner("Đặt hàng thành công! Hãy lưu mã đơn và mã tra cứu (nếu có).", "success");
+      }
+      orderInput.value = order.orderCode;
     } catch (error) {
-      result.innerHTML = `<p class="ot-error">${escapeHTML(error.message || "Không tìm thấy đơn hàng.")}</p>`;
+      if (call !== sequence) return;
+      const message = [401, 403, 404].includes(error.status)
+        ? "Không thể truy cập đơn hàng. Hãy kiểm tra mã đơn, đăng nhập đúng tài khoản hoặc nhập mã tra cứu còn hiệu lực."
+        : (error.message || "Không thể tải đơn hàng.");
+      result.innerHTML = `<p class="ot-error">${escapeHTML(message)}</p>`;
+    } finally {
+      if (call === sequence) submitButton.disabled = false;
     }
   }
 
-  function parseOrderId(text) {
-    const n = Number(String(text || "").replace(/\D/g, ""));
-    return Number.isInteger(n) && n > 0 ? n : null;
+  function lookup(orderId, rawToken, context = {}) {
+    const token = String(rawToken || "").trim().toLowerCase();
+    if (token && !/^[a-f0-9]{64}$/.test(token)) {
+      result.hidden = true;
+      copyButton.hidden = true;
+      showBanner("Mã tra cứu không hợp lệ. Vui lòng dán đầy đủ mã được cấp khi đặt hàng.", "error");
+      return;
+    }
+    loadOrder(orderId, token, context);
   }
 
   $("#ot-lookup").addEventListener("submit", (event) => {
     event.preventDefault();
-    const id = parseOrderId($("#ot-order").value);
-    if (!id) { showBanner("Vui lòng nhập mã đơn hàng hợp lệ.", "error"); return; }
+    const id = parseOrderId(orderInput.value);
+    if (!id) {
+      result.hidden = true;
+      copyButton.hidden = true;
+      showBanner("Vui lòng nhập mã đơn hàng hợp lệ.", "error");
+      return;
+    }
+    const token = tokenInput.value.trim() || readGuestTokens()[id] || "";
     const url = new URL(location.href);
     url.search = "";
+    url.hash = "";
     url.searchParams.set("orderId", id);
-    const token = $("#ot-token").value.trim();
-    if (token) url.searchParams.set("token", token);
-    location.href = url.href;
+    history.replaceState(null, "", url.href);
+    lookup(id, token);
+  });
+
+  orderInput.addEventListener("change", () => {
+    const id = parseOrderId(orderInput.value);
+    // Khi tra cứu đơn khác, không mang mã của đơn vừa xem sang.
+    if (id !== current.orderId && tokenInput.value === current.token) {
+      tokenInput.value = readGuestTokens()[id] || "";
+    }
+  });
+
+  copyButton.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(current.token);
+      showBanner("Đã sao chép mã tra cứu. Hãy giữ mã này riêng tư.", "success");
+    } catch (_) {
+      tokenInput.focus();
+      tokenInput.select();
+      showBanner("Hãy sao chép mã tra cứu đang được chọn.", "success");
+    }
   });
 
   document.addEventListener("DOMContentLoaded", () => {
     const orderId = parseOrderId(params.get("orderId"));
-    const status = params.get("vnpay");
-    if (status === "success") showBanner("Thanh toán VNPay thành công. Cảm ơn bạn!", "success");
-    else if (status) showBanner(params.get("message") || "Thanh toán VNPay chưa thành công. Bạn có thể thanh toán lại bên dưới.", "error");
-    else if (params.get("pay") === "failed") showBanner("Đơn hàng đã được tạo nhưng chưa mở được cổng VNPay. Bấm nút thanh toán bên dưới để thử lại.", "error");
-    else if (orderId) showBanner("Đặt hàng thành công! Hãy lưu lại mã đơn để tra cứu sau.", "success");
-
-    if (!orderId) { result.innerHTML = '<p class="ot-loading">Nhập mã đơn hàng để xem trạng thái.</p>'; return; }
-    const token = params.get("token") || readGuestTokens()[orderId] || "";
-    current = { orderId, token };
-    if (token) $("#ot-token").value = token;
-    $("#ot-order").value = orderId;
-    loadOrder(orderId, token);
+    if (!orderId) return;
+    const token = incomingToken || readGuestTokens()[orderId] || "";
+    orderInput.value = `ST-${String(orderId).padStart(6, "0")}`;
+    tokenInput.value = token;
+    lookup(orderId, token, {
+      vnpay: params.get("vnpay"), pay: params.get("pay"), created: params.get("created")
+    });
   });
 })();

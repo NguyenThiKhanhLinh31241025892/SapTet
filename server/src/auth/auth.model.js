@@ -45,27 +45,38 @@ async function createCustomer(
 async function createSession(
     sessionHash,
     userId,
-    csrfToken
+    csrfToken,
+    expectedPasswordHash
 ) {
-    await getPool().execute(
-        `INSERT INTO Sessions
-            (
-                session_hash,
-                user_id,
-                csrf_token,
-                created_at,
-                expires_at
-            )
-         VALUES (
-            ?, ?, ?,
-            UTC_TIMESTAMP(),
-            DATE_ADD(
-                UTC_TIMESTAMP(),
-                INTERVAL 8 HOUR
-            )
-         )`,
-        [sessionHash, userId, csrfToken]
-    );
+    const sql = `INSERT INTO Sessions
+            (session_hash, user_id, csrf_token, created_at, expires_at)
+         VALUES (?, ?, ?, UTC_TIMESTAMP(), DATE_ADD(UTC_TIMESTAMP(), INTERVAL 8 HOUR))`;
+    if (expectedPasswordHash === undefined) {
+        await getPool().execute(sql, [sessionHash, userId, csrfToken]);
+        return true;
+    }
+    // Không tạo phiên mới bằng mật khẩu cũ nếu reset diễn ra cùng lúc.
+    // Dùng cùng thứ tự khoá Users -> Sessions như transaction reset mật khẩu.
+    const connection = await getPool().getConnection();
+    try {
+        await connection.beginTransaction();
+        const [rows] = await connection.execute(
+            "SELECT password_hash, is_active FROM Users WHERE user_id = ? FOR UPDATE", [userId]
+        );
+        const user = rows[0];
+        if (!user || !Number(user.is_active) || user.password_hash !== expectedPasswordHash) {
+            await connection.rollback();
+            return false;
+        }
+        await connection.execute(sql, [sessionHash, userId, csrfToken]);
+        await connection.commit();
+        return true;
+    } catch (error) {
+        await connection.rollback();
+        throw error;
+    } finally {
+        connection.release();
+    }
 }
 
 // Tìm phiên còn hiệu lực và tài khoản chưa bị khóa

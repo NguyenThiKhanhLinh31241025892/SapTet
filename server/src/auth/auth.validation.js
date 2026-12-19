@@ -28,6 +28,20 @@ function validateEmail(email) {
     }
 }
 
+function validatePassword(password) {
+    if (
+        typeof password !== "string" ||
+        password.length < 12 ||
+        Buffer.byteLength(password, "utf8") > 72
+    ) {
+        throw new AuthError(
+            400,
+            "INVALID_PASSWORD",
+            "Mật khẩu cần ít nhất 12 ký tự và không quá 72 byte."
+        );
+    }
+}
+
 function validateRegister(body) {
     const fullName =
         typeof body?.fullName === "string"
@@ -47,17 +61,7 @@ function validateRegister(body) {
 
     validateEmail(email);
 
-    if (
-        typeof password !== "string" ||
-        password.length < 12 ||
-        Buffer.byteLength(password, "utf8") > 72
-    ) {
-        throw new AuthError(
-            400,
-            "INVALID_PASSWORD",
-            "Mật khẩu cần ít nhất 12 ký tự và không quá 72 byte."
-        );
-    }
+    validatePassword(password);
 
     // Không nhận role từ Frontend
     return { fullName, email, password };
@@ -86,6 +90,9 @@ function validateLogin(body) {
 
 module.exports = {
     AuthError,
+    normalizeEmail,
+    validateEmail,
+    validatePassword,
     validateRegister,
     validateLogin
 };

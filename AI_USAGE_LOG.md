@@ -46,3 +46,11 @@ Từ kết quả phản biện, nhóm được đề xuất giữ lại các ch�
 - Thu gọn khoảng cách dọc ở các section hộp quà nổi bật, lý do chọn Sắp Tết và ưu đãi; đổi mũi tên chéo hướng lên thành mũi tên ngang trên trang.
 - Gắn shared UI vào các trang quản trị còn thiếu để hiệu ứng con trỏ dùng được trên các trang đó.
 - Giữ nguyên nội dung trang, dữ liệu, API và tài nguyên của branch; không tạo commit.
+
+## 18/12/2026 – Khôi phục mật khẩu và kết nối tra cứu đơn hàng
+
+- Yêu cầu nhóm: hoàn thiện FE/API/DB cho luồng quên mật khẩu đã có, bổ sung lối vào Order Tracking.
+- AI hỗ trợ rà source ở nhánh main, đề xuất migration không xóa dữ liệu, OTP băm HMAC, token reset dùng một lần, giới hạn gửi/thử và thu hồi phiên sau khi đổi mật khẩu.
+- AI hỗ trợ nối menu, footer, lịch sử đơn và giữ xác minh Guest qua mã tra cứu; không thay đổi phân quyền sở hữu đơn hàng.
+- Kiểm thử: 8 kịch bản service/model giả lập và 4 kịch bản DOM/API giả lập đạt; chưa chạy email/DB thật hay trình duyệt thật.
+- Các thay đổi cần nhóm review, chạy migration trên DB thử nghiệm và cấu hình nhà cung cấp email trước khi merge/deploy. Không ghi giá trị bí mật vào repo.

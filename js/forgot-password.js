@@ -34,7 +34,6 @@
     const otpError = document.getElementById("fp-otp-error");
     const verifyBtn = document.getElementById("fp-verify-btn");
     const resendBtn = document.getElementById("fp-resend-btn");
-    const timerEl = document.getElementById("fp-timer");
     const countdownTextEl = document.getElementById("fp-countdown-text");
     const changeEmailBtn = document.getElementById("fp-change-email-btn");
 
@@ -263,8 +262,11 @@
                 otp
             });
 
-            // Lưu token 1 lần từ backend (nếu có) và mở khóa bước đặt mật khẩu mới
-            state.resetToken = data.resetToken || (data.data && data.data.resetToken) || data.token || "";
+            // Chỉ chuyển bước khi backend cấp reset token hợp lệ.
+            if (typeof data.resetToken !== "string" || !/^[a-f0-9]{64}$/.test(data.resetToken)) {
+                throw new Error("Không nhận được phiên đặt lại mật khẩu. Vui lòng thử lại.");
+            }
+            state.resetToken = data.resetToken;
             state.otpVerified = true;
             clearInterval(state.timerId);
             goToStep(3);
@@ -280,7 +282,7 @@
     // BƯỚC 3: Đặt mật khẩu mới
     resetForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        if (!state.otpVerified) {
+        if (!state.otpVerified || !state.resetToken) {
             goToStep(2);
             return;
         }
@@ -292,8 +294,8 @@
         setFieldError(newPassInput, newPassError, "");
         setFieldError(confirmPassInput, confirmPassError, "");
 
-        if (!newPassword || newPassword.length < 8) {
-            setFieldError(newPassInput, newPassError, "Mật khẩu mới phải có ít nhất 8 ký tự.");
+        if (newPassword.length < 12 || new TextEncoder().encode(newPassword).length > 72) {
+            setFieldError(newPassInput, newPassError, "Mật khẩu mới cần ít nhất 12 ký tự và không quá 72 byte.");
             hasError = true;
         }
 
@@ -307,21 +309,15 @@
         setLoading(resetBtn, true);
 
         try {
-            const payload = {
+            await postJson(AUTH_ENDPOINTS.resetPassword, {
                 email: state.email,
                 newPassword,
-                password: newPassword
-            };
-            if (state.resetToken) {
-                payload.resetToken = state.resetToken;
-                payload.token = state.resetToken;
-            } else {
-                payload.otp = getOtpValue();
-            }
-
-            await postJson(AUTH_ENDPOINTS.resetPassword, payload);
+                resetToken: state.resetToken
+            });
             state.otpVerified = false;
             state.resetToken = "";
+            newPassInput.value = "";
+            confirmPassInput.value = "";
             goToStep(4);
 
             // Tự động chuyển về trang đăng nhập sau 2.5 giây
@@ -329,7 +325,17 @@
                 window.location.href = "login.html";
             }, 2500);
         } catch (err) {
-            setFieldError(confirmPassInput, confirmPassError, err.message);
+            if (err.code === "INVALID_RESET_TOKEN") {
+                state.otpVerified = false;
+                state.resetToken = "";
+                clearOtpInputs();
+                goToStep(2);
+                resendBtn.disabled = false;
+                countdownTextEl.textContent = "Yêu cầu mã mới để tiếp tục.";
+                setFieldError(null, otpError, err.message);
+            } else {
+                setFieldError(confirmPassInput, confirmPassError, err.message);
+            }
         } finally {
             setLoading(resetBtn, false);
         }

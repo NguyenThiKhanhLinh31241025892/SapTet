@@ -25,6 +25,7 @@ DROP TABLE IF EXISTS Combos;
 DROP TABLE IF EXISTS Products;
 DROP TABLE IF EXISTS Vouchers;
 DROP TABLE IF EXISTS Sessions;
+DROP TABLE IF EXISTS Password_Reset_Challenges;
 DROP TABLE IF EXISTS Users;
 
 -- ---------------------------------------------------------------------
@@ -397,3 +398,4 @@ CREATE TABLE Sessions (
   revoked_at   DATETIME   NULL,
   CONSTRAINT fk_sessions_user FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+-- Để bật chức năng quên mật khẩu, chạy thêm server/db/password-reset.sql.
