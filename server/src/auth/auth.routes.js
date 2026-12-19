@@ -2,6 +2,7 @@ const express = require("express");
 const { rateLimit } = require("express-rate-limit");
 
 const controller = require("./auth.controller");
+const passwordReset = require("./password-reset.service");
 
 const {
     AuthError
@@ -84,6 +85,26 @@ router.post(
     createLimiter(20),
     controller.googleLogin
 );
+
+// Khôi phục mật khẩu cho Customer. Rate limit theo IP và theo tài khoản (trong DB).
+router.post("/forgot-password", requireTrustedOrigin, requireJson, createLimiter(10), async (req, res) => {
+    await passwordReset.requestOtp(req.body);
+    return res.json({
+        success: true,
+        message: "Nếu email có thể khôi phục mật khẩu, mã OTP sẽ được gửi.",
+        data: {}
+    });
+});
+
+router.post("/verify-otp", requireTrustedOrigin, requireJson, createLimiter(20), async (req, res) => {
+    const data = await passwordReset.verifyOtp(req.body);
+    return res.json({ success: true, data });
+});
+
+router.post("/reset-password", requireTrustedOrigin, requireJson, createLimiter(10), async (req, res) => {
+    await passwordReset.resetPassword(req.body);
+    return res.json({ success: true, message: "Đặt lại mật khẩu thành công.", data: {} });
+});
 
 router.get(
     "/me",

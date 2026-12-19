@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
   <meta name="description" content="Tra cứu trạng thái đơn hàng Sắp Tết.">
   <title>Tra cứu đơn hàng | Sắp Tết</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,6 +31,7 @@
         <a href="products.html" class="nav-link">Hộp quà Tết</a>
         <a href="customize.html" class="nav-link">Tự thiết kế hộp quà</a>
         <a href="about.html" class="nav-link">Về Sắp Tết</a>
+        <a href="order-tracking.html" class="nav-link active" aria-current="page">Tra cứu đơn</a>
         <a href="cart.html" class="nav-link cart-link" data-cart-link aria-label="Giỏ hàng">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
           <span class="cart-count" data-cart-count hidden>0</span>
@@ -43,14 +45,17 @@
     <h1>Tra cứu đơn hàng</h1>
     <p class="ot-banner" id="ot-banner" role="status" aria-live="polite" hidden></p>
 
-    <section class="ot-card" id="ot-result" aria-live="polite"></section>
+    <section class="ot-card" id="ot-result" aria-live="polite" hidden></section>
 
     <section class="ot-card" aria-labelledby="ot-lookup-title">
-      <h2 id="ot-lookup-title">Tra cứu đơn khác</h2>
+      <h2 id="ot-lookup-title">Nhập thông tin đơn hàng</h2>
+      <p>Khách đã đăng nhập có thể tra cứu đơn của mình bằng mã đơn. Nếu đặt hàng không đăng nhập, hãy nhập mã tra cứu được cấp khi đặt hàng.</p>
+      <p><a href="login.html">Đăng nhập</a> hoặc <a href="account.html">xem lịch sử đơn hàng</a>.</p>
       <form id="ot-lookup" class="ot-form" novalidate>
-        <label>Mã đơn hàng<input id="ot-order" placeholder="Ví dụ: ST-000012 hoặc 12" autocomplete="off"></label>
-        <label>Mã tra cứu (dành cho khách chưa đăng nhập)<input id="ot-token" placeholder="Dán mã tra cứu" autocomplete="off"></label>
-        <button type="submit" class="ot-btn">Tra cứu</button>
+        <label>Mã đơn hàng<input id="ot-order" placeholder="Ví dụ: ST-000012 hoặc 12" autocomplete="off" required maxlength="20"></label>
+        <label>Mã tra cứu (dành cho khách chưa đăng nhập)<input id="ot-token" placeholder="Dán mã tra cứu" autocomplete="off" maxlength="64"></label>
+        <button type="submit" class="ot-btn" id="ot-submit">Tra cứu</button>
+        <button type="button" class="ot-btn" id="ot-copy" hidden>Sao chép mã tra cứu</button>
       </form>
     </section>
   </main>

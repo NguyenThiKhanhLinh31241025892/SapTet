@@ -418,3 +418,7 @@ Sắp Tết được xây dựng với mục đích học tập và minh họa q
 **SẮP TẾT – Gói trọn yêu thương, trao gửi ngày xuân.**
 
 Đồ án môn Phát triển ứng dụng Thương mại điện tử – Nhóm 08 – UEH.
+
+### Quên mật khẩu và tra cứu đơn hàng
+
+Xem [hướng dẫn migration TiDB, cấu hình Resend và checklist kiểm thử](docs/password-reset-order-tracking.md). Không chạy lại schema.sql trên database có dữ liệu; chỉ chạy migration bổ sung.

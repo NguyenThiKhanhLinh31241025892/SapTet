@@ -143,11 +143,15 @@ async function login(body) {
     const csrfToken =
         randomBytes(32).toString("hex");
 
-    await model.createSession(
+    const created = await model.createSession(
         hashToken(sessionToken),
         user.user_id,
-        csrfToken
+        csrfToken,
+        user.password_hash
     );
+    if (!created) {
+        throw new AuthError(401, "INVALID_CREDENTIALS", "Email hoặc mật khẩu không đúng.");
+    }
 
     return {
         user: safeUser,

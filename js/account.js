@@ -85,7 +85,7 @@
     );
     mount.innerHTML = `<div class="account-user-wrap">
       <button class="account-user-button" type="button" aria-label="Mở tài khoản" title="Tài khoản" aria-expanded="false" aria-haspopup="true">${icon}<span class="login-text">${escapeHTML(user.name)}</span><svg class="account-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <div class="account-user-menu" hidden><span class="account-user-menu-name">${escapeHTML(user.name)}</span>${isAdmin ? `<a href="admin/products.html">Quản trị hệ thống</a>` : `<a href="account.html">Tài khoản của tôi</a>`}<button type="button" data-account-logout>Đăng xuất</button></div>
+      <div class="account-user-menu" hidden><span class="account-user-menu-name">${escapeHTML(user.name)}</span>${isAdmin ? `<a href="admin/products.html">Quản trị hệ thống</a>` : `<a href="account.html">Tài khoản của tôi</a><a href="order-tracking.html">Tra cứu đơn hàng</a>`}<button type="button" data-account-logout>Đăng xuất</button></div>
     </div>`;
     const button = $(".account-user-button", mount);
     const menu = $(".account-user-menu", mount);
@@ -272,6 +272,7 @@
 
           <div class="order-card__actions">
             <button type="button" class="account-btn account-btn--outline order-toggle-detail" data-toggle-order="${order.orderId}">Xem chi tiết đơn hàng</button>
+            <a class="account-btn account-btn--outline" href="order-tracking.html?orderId=${encodeURIComponent(order.orderId)}">Theo dõi đơn hàng</a>
           </div>
 
           <div class="order-card__detail" id="order-detail-${order.orderId}" hidden>

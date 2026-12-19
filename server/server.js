@@ -113,7 +113,8 @@ app.use(cors({
     allowedHeaders: [
         "Content-Type",
         "Authorization",
-        "X-CSRF-Token"
+        "X-CSRF-Token",
+        "X-Order-Token"
     ]
 }));
 

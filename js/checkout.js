@@ -225,7 +225,9 @@
   function trackingUrl(order, extra = {}) {
     const url = new URL("order-tracking.html", location.href);
     url.searchParams.set("orderId", order.orderId);
-    if (order.guestLookupToken) url.searchParams.set("token", order.guestLookupToken);
+    // Fragment không gửi lên web server; trang tra cứu sẽ đọc và xoá ngay.
+    if (order.guestLookupToken) url.hash = new URLSearchParams({ token: order.guestLookupToken }).toString();
+    url.searchParams.set("created", "1");
     Object.entries(extra).forEach(([k, v]) => url.searchParams.set(k, v));
     return url.href;
   }
@@ -306,7 +308,7 @@
     if (orderId) {
       url.searchParams.set("orderId", orderId);
       const token = readGuestTokens()[orderId];
-      if (token) url.searchParams.set("token", token);
+      if (token) url.hash = new URLSearchParams({ token }).toString();
     }
     url.searchParams.set("vnpay", status);
     if (p.get("message")) url.searchParams.set("message", p.get("message"));
