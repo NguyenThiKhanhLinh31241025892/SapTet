@@ -17,3 +17,5 @@ Thumbs.db
 
 # Temporary 3D optimization files
 /3D-Optimize/
+
+/dist/
